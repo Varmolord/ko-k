@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Motiv řídí color-scheme. Bez data-theme platí nastavení systému. */
+:root {
+  color-scheme: light dark;
+
+  --background: light-dark(#e8eff1, #0f2229);
+  --foreground: light-dark(#10272e, #e8f0f1);
+  --card: light-dark(#ffffff, #18323b);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: light-dark(#8a1550, #ff9fc6);
+  --primary-foreground: light-dark(#ffffff, #3d0522);
+  --secondary: light-dark(#d6e2e5, #24434d);
+  --secondary-foreground: var(--foreground);
+  --muted: light-dark(#d6e2e5, #24434d);
+  --muted-foreground: light-dark(#435a62, #abbfc5);
+  --accent: light-dark(#d6e2e5, #24434d);
+  --accent-foreground: var(--foreground);
+  --destructive: light-dark(#a8211a, #ffb3a9);
+  --positive: light-dark(#1b613c, #86d8a8);
+  --border: light-dark(#c3d1d5, #2f4d57);
+  --input: light-dark(#728a92, #7d969e);
+  --ring: light-dark(#8a1550, #ff9fc6);
+  --rail: light-dark(#a9bbc1, #3d5d68);
+
+  /* Papírová cenovka vypadá stejně ve dne i v noci. */
+  --paper: #ffffff;
+  --paper-sale: #ffd62e;
+  --paper-ink: #10272e;
+}
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-positive: var(--positive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-rail: var(--rail);
+  --color-paper: var(--paper);
+  --color-paper-sale: var(--paper-sale);
+  --color-paper-ink: var(--paper-ink);
+
+  --font-sans: "Sofia Sans Variable", system-ui, sans-serif;
+  --font-label: "Sofia Sans Extra Condensed Variable", "Arial Narrow", sans-serif;
+
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-background text-foreground font-sans text-[1.0625rem] leading-normal antialiased; }
+  h1, h2, h3 { @apply font-label font-bold text-balance; line-height: 1; }
+  h1 { font-size: clamp(2.75rem, 9vw, 4.75rem); letter-spacing: -0.01em; }
+  h2 { font-size: 2rem; }
+  h3 { font-size: 1.5rem; }
+  button:not(:disabled), [role="button"], select, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
