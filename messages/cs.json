@@ -3,7 +3,7 @@
     "name": "Košík",
     "description": "Open-source pomocník pro chytré nákupy",
     "skip": "Přeskočit na obsah",
-    "sample": "Ukázková data: obchody, produkty, ceny i slevy jsou smyšlené. Změny zmizí po obnovení stránky."
+    "sample": "Obchody, produkty, ceny, slevy a karty jsou zatím smyšlené ukázky. Profil a nákupní seznam jsou tvoje."
   },
   "nav": {
     "label": "Hlavní navigace",
@@ -83,14 +83,17 @@
     "openList": "Otevřít seznam",
     "expiring": "Brzy vyprší",
     "noExpiring": "V příštích třech dnech nic nevyprší.",
-    "openWallet": "Otevřít peněženku"
+    "openWallet": "Otevřít peněženku",
+    "listEmpty": "Seznam je zatím prázdný",
+    "guide": "Doporučení ti sednou víc, když vyplníš chuťový profil.",
+    "guideLink": "Vyplnit chuťový profil"
   },
   "rec": {
     "title": "Doporučení",
     "resultsFor": "Výsledky pro „{query}“",
     "clear": "Zrušit hledání",
     "hint": "Zatím se hledá jen v názvech ukázkových produktů. Doporučení od AI přijde ve fázi 3.",
-    "hidden": "{count, plural, one {Kvůli alergii skrytý # produkt} few {Kvůli alergii skryté # produkty} other {Kvůli alergii skryto # produktů}}: {allergens}",
+    "hidden": "{count, plural, one {Skrytý # produkt} few {Skryté # produkty} other {Skryto # produktů}} kvůli alergii nebo dietě: {reasons}",
     "contains": "Alergeny: {list}",
     "noAllergens": "Alergeny: žádné uvedené",
     "unverified": "Složení neověřeno, zkontroluj etiketu",
@@ -104,7 +107,10 @@
     "emptyTitle": "Tady nic nezbylo",
     "empty": "Zkus jinou chuť, nebo zobraz všechna doporučení.",
     "showAll": "Zobrazit vše",
-    "search": "Vyhledat: {term}"
+    "search": "Vyhledat: {term}",
+    "liked": "Máš v oblibě: {list}.",
+    "tastes": "Sedí ti chuť: {list}.",
+    "noProfile": "Zatím neznám tvůj vkus ani alergie, takže nic neřadím ani neskrývám."
   },
   "compare": {
     "title": "Porovnávač",
@@ -237,11 +243,16 @@
     "dislikesNote": "Tyhle věci se posunou na konec doporučení.",
     "allergies": "Alergie",
     "allergiesNote": "Tohle se v doporučeních nikdy neobjeví.",
-    "shopping": "Nákupy",
     "budget": "Měsíční rozpočet",
     "household": "Počet osob",
     "stores": "Oblíbené obchody",
-    "soon": "Profil je zatím ukázkový. Registrace, úpravy, export a smazání účtu přijdou ve fázi 2."
+    "hello": "Ahoj, {name}",
+    "diets": "Diety",
+    "edit": "Upravit",
+    "editRow": "Upravit: {name}",
+    "editTastes": "Upravit chutě",
+    "on": "zapnuto",
+    "off": "vypnuto"
   },
   "samples": {
     "stores": {
@@ -249,73 +260,56 @@
       "drugstore": "Vzorová drogerie",
       "electro": "Testovací elektro"
     },
-    "ingredients": {
-      "milk": "mléko",
-      "blueberry": "borůvky",
-      "chickpea": "cizrna",
-      "chili": "chilli",
-      "cabbage": "zelí",
-      "ginger": "zázvor",
-      "lemon": "citron",
-      "cocoa": "kakao",
-      "hazelnut": "lískové ořechy",
-      "caramel": "karamel",
-      "olive": "olivy",
-      "tomato": "rajčata",
-      "basil": "bazalka",
-      "elderflower": "bezový květ",
-      "dill": "kopr"
-    },
     "products": {
       "skyr": {
         "name": "Skyr s borůvkami",
-        "reason": "Kyselejší chuť, jakou máš v oblibě, a hodí se k cíli víc bílkovin.",
-        "term": "skyr borůvka"
+        "term": "skyr borůvka",
+        "description": "Svěží, lehce kyselý, vhodný ke snídani i po tréninku."
       },
       "chickpeas": {
         "name": "Pečená cizrna s chilli",
-        "reason": "Cizrnu máš mezi oblíbenými a pálivé hodnotíš nejvýš.",
-        "term": "pečená cizrna chilli"
+        "term": "pečená cizrna chilli",
+        "description": "Křupavá svačina, která pálí."
       },
       "kimchi": {
         "name": "Kimchi ze zelí",
-        "reason": "Spojuje pálivé, kyselé a umami, tři tvoje nejsilnější chutě.",
-        "term": "kimchi"
+        "term": "kimchi",
+        "description": "Kvašené zelí s chilli, výrazné a ostré."
       },
       "gingerade": {
         "name": "Zázvorová limonáda",
-        "reason": "Zázvor máš mezi oblíbenými a nápoj jemně pálí.",
-        "term": "zázvorová limonáda"
+        "term": "zázvorová limonáda",
+        "description": "Osvěžuje a jemně pálí."
       },
       "chocolate": {
         "name": "Hořká čokoláda",
-        "reason": "Sladké jen zlehka, spíš do hořka.",
-        "term": "hořká čokoláda"
+        "term": "hořká čokoláda",
+        "description": "Sladká jen zlehka, spíš do hořka."
       },
       "pralines": {
         "name": "Oříškové pralinky",
-        "reason": "Hodně sladké, s karamelem.",
-        "term": "oříškové pralinky"
+        "term": "oříškové pralinky",
+        "description": "Hodně sladké, s karamelem."
       },
       "olives": {
         "name": "Zelené olivy",
-        "reason": "Slané a trochu hořké, dobré k večeři i samotné.",
-        "term": "zelené olivy"
+        "term": "zelené olivy",
+        "description": "Slané a trochu hořké, dobré k večeři i samotné."
       },
       "soup": {
         "name": "Rajčatová polévka",
-        "reason": "Rajčata máš v oblibě a polévka má hodně umami.",
-        "term": "rajčatová polévka"
+        "term": "rajčatová polévka",
+        "description": "Hustá polévka s bazalkou, stačí ohřát."
       },
       "elderflower": {
         "name": "Bezinková voda",
-        "reason": "Lehce sladké pití, když nechceš nic výrazného.",
-        "term": "bezinková voda"
+        "term": "bezinková voda",
+        "description": "Lehce sladké pití bez výrazné chuti."
       },
       "dillSpread": {
         "name": "Koprová pomazánka",
-        "reason": "Slaná a svěží, ale s bylinkou, které se vyhýbáš.",
-        "term": "bylinková pomazánka"
+        "term": "bylinková pomazánka",
+        "description": "Slaná a svěží, na chleba."
       }
     },
     "compared": {
@@ -328,14 +322,6 @@
       "phonesC": "Vzor C Lite",
       "phonesD": "Vzor D Studio"
     },
-    "list": {
-      "tomatoes": "Rajčata",
-      "bananas": "Banány",
-      "butter": "Máslo",
-      "bread": "Chléb",
-      "rice": "Rýže",
-      "soap": "Mýdlo"
-    },
     "coupons": {
       "dairy20": "Na mléčné výrobky",
       "electro300": "Na sluchátka a reproduktory",
@@ -344,6 +330,291 @@
       "pubPantry": "Na trvanlivé potraviny, jen online",
       "pubHousehold": "Na úklid a domácnost, pro nové zákazníky",
       "pubElectro": "Na příslušenství"
+    }
+  },
+  "diets": {
+    "vegetarian": "vegetariánská",
+    "vegan": "veganská",
+    "glutenFree": "bezlepková",
+    "lactoseFree": "bezlaktózová"
+  },
+  "foods": {
+    "dill": "kopr",
+    "bellPepper": "paprika (zelenina)",
+    "paprikaSpice": "mletá paprika (koření)",
+    "onion": "cibule",
+    "garlic": "česnek",
+    "mushroom": "houby",
+    "spinach": "špenát",
+    "fish": "ryby",
+    "liver": "játra",
+    "tripe": "dršťky",
+    "tomato": "rajčata",
+    "chickpea": "cizrna",
+    "lentil": "čočka",
+    "pea": "hrách",
+    "bean": "fazole",
+    "cabbage": "zelí",
+    "cauliflower": "květák",
+    "broccoli": "brokolice",
+    "potato": "brambory",
+    "beetroot": "červená řepa",
+    "celeriac": "celer",
+    "eggplant": "lilek",
+    "zucchini": "cuketa",
+    "avocado": "avokádo",
+    "olive": "olivy",
+    "ginger": "zázvor",
+    "chili": "chilli",
+    "coriander": "koriandr",
+    "basil": "bazalka",
+    "blueCheese": "plísňový sýr",
+    "milk": "mléko",
+    "egg": "vejce",
+    "coconut": "kokos",
+    "cocoa": "kakao",
+    "caramel": "karamel",
+    "hazelnut": "lískové ořechy",
+    "blueberry": "borůvky",
+    "strawberry": "jahody",
+    "lemon": "citron",
+    "elderflower": "bezový květ"
+  },
+  "guide": {
+    "title": "Chuťový profil",
+    "progress": "Krok {step} z {total}",
+    "later": "Dokončit později",
+    "next": "Uložit a pokračovat",
+    "finish": "Dokončit",
+    "skip": "Přeskočit",
+    "back": "Zpět",
+    "saveError": "Uložení se nepovedlo. Zkontroluj připojení a zkus to znovu.",
+    "consentError": "Bez souhlasu alergie ani diety neuložím. Zaškrtni souhlas, nebo krok přeskoč.",
+    "about": {
+      "title": "Něco o tobě",
+      "why": "Všechno je nepovinné. Přezdívkou tě aplikace osloví."
+    },
+    "goals": {
+      "title": "O co ti jde?",
+      "why": "Podle cíle se budou doporučení řadit, až je zapojíme."
+    },
+    "tastes": {
+      "title": "Jaké chutě máš v oblibě?",
+      "why": "0 znamená vůbec, 5 nejvíc. Co nevyplníš, zůstane neuvedené a nepočítá se."
+    },
+    "likes": {
+      "title": "Co máš rád?",
+      "why": "Suroviny i celá jídla. Produkty s nimi dostanou přednost."
+    },
+    "dislikes": {
+      "title": "Co nemáš rád?",
+      "why": "Suroviny i jídla. Produkty s nimi půjdou na konec. Alergie sem nepatří, mají vlastní krok."
+    },
+    "health": {
+      "title": "Alergie a diety",
+      "why": "Co tu vybereš, aplikace z doporučení úplně vyřadí. Etiketu si přesto vždycky zkontroluj."
+    },
+    "shopping": {
+      "title": "Jak nakupuješ?",
+      "why": "Rozpočet a počet osob pomůžou s množstvím, obchody s výběrem slev."
+    },
+    "deals": {
+      "title": "Karty a slevy",
+      "why": "Obojí je vypnuté, dokud to nezapneš."
+    },
+    "nickname": "Jméno nebo přezdívka",
+    "city": "Město nebo PSČ",
+    "cityWhy": "Poslouží k výběru slev v okolí. Přesnou adresu nepotřebujeme.",
+    "goalsLegend": "Vyber jeden nebo víc cílů",
+    "common": "Časté volby",
+    "own": "Něco jiného",
+    "ownPlaceholder": "Třeba koprovka",
+    "add": "Přidat",
+    "removeFood": "Odebrat: {name}",
+    "which": "Co přesně znamená „{name}“?",
+    "both": "Obojí",
+    "cancel": "Zrušit",
+    "confirm": "{name}: je hlavní surovina {ingredient}? Když ji uložíš, bude platit i pro další jídla.",
+    "confirmYes": "Ano, uložit i surovinu ({ingredient})",
+    "confirmNo": "Ne, jen tohle jídlo",
+    "mainIngredient": "Jaká je hlavní surovina? ({name})",
+    "mainIngredientHint": "Nepovinné. Podle suroviny aplikace pozná podobná jídla.",
+    "saveFood": "Uložit",
+    "saveWithout": "Uložit bez suroviny",
+    "otherAllergy": "Jinou alergii zatím neumíme spolehlivě hlídat, protože ji výrobci nemusí na obalu zvýraznit.",
+    "healthConsent": "Souhlasím, aby Košík zpracoval moje alergie a diety kvůli filtrování doporučení.",
+    "healthConsentNote": "Jde o citlivé údaje. Bez účtu zůstanou jen v tomhle zařízení, s účtem se uloží do něj. Souhlas můžeš kdykoliv odvolat v profilu, tím se údaje smažou.",
+    "budget": "Měsíční rozpočet na nákupy (Kč)",
+    "otherStore": "Jiný obchod",
+    "loyalty": "Věrnostní karty",
+    "loyaltyNote": "Aplikace bude připomínat kartu, když máš na seznamu něco z daného obchodu. Karty půjde přidat ve fázi 5.",
+    "alerts": "Upozornění na slevy",
+    "alertsNote": "Zatím se jen uloží tvoje volba. Upozornění začnou chodit od fáze 5."
+  },
+  "account": {
+    "title": "Účet",
+    "signedInAs": "Přihlášený účet: {email}",
+    "guest": "Aplikaci používáš bez účtu, data jsou jen v tomhle prohlížeči. S účtem je uvidíš na všech zařízeních a to, co už máš vyplněné, se převede.",
+    "disabledTitle": "Účty ještě nejsou zapnuté",
+    "disabled": "Přihlášení zatím není nastavené. Aplikaci můžeš používat bez účtu, data zůstanou v tomhle prohlížeči.",
+    "toGuide": "Vyplnit chuťový profil",
+    "toApp": "Přejít do aplikace",
+    "signUp": "Založit účet",
+    "signIn": "Přihlásit se",
+    "signOut": "Odhlásit se",
+    "signUpIntro": "Stačí e-mail a heslo. Zbytek si vyplníš, až budeš chtít.",
+    "email": "E-mail",
+    "emailWhy": "Slouží k přihlášení a obnově hesla.",
+    "password": "Heslo",
+    "passwordHint": "Aspoň 10 znaků.",
+    "google": "Pokračovat přes Google",
+    "apple": "Pokračovat přes Apple",
+    "or": "nebo e-mailem",
+    "terms": "Souhlasím s <terms>podmínkami používání</terms> a beru na vědomí <privacy>zásady ochrany soukromí</privacy>.",
+    "marketing": "Chci dostávat e-maily s novinkami. Nepovinné, jde kdykoliv vypnout.",
+    "haveAccount": "Už účet máš?",
+    "noAccount": "Ještě účet nemáš?",
+    "forgot": "Zapomenuté heslo",
+    "checkEmail": "Zkontroluj e-mail",
+    "signUpSent": "Na {email} jsme poslali odkaz k ověření. Pokud už tam účet máš, přihlas se nebo si obnov heslo.",
+    "resend": "Poslat ověření znovu",
+    "resent": "Odkaz je znovu na cestě.",
+    "reset": "Obnova hesla",
+    "resetIntro": "Zadej e-mail účtu, pošleme ti odkaz k nastavení nového hesla.",
+    "resetSend": "Poslat odkaz",
+    "resetSent": "Pokud k {email} patří účet, najdeš tam odkaz k nastavení nového hesla.",
+    "newPassword": "Nové heslo",
+    "passwordAgain": "Nové heslo znovu",
+    "passwordSave": "Uložit heslo",
+    "passwordSaved": "Heslo je uložené",
+    "changePassword": "Změnit heslo",
+    "linkNotice": "Odkaz už neplatí, nebo byl otevřený v jiném prohlížeči. E-mail už ale může být ověřený, zkus se přihlásit.",
+    "oauthNotice": "Přihlášení se nedokončilo. Zkus to znovu, nebo použij e-mail.",
+    "termsTitle": "Ještě podmínky",
+    "termsIntro": "Než začneš účet používat, potřebujeme tvůj souhlas.",
+    "continue": "Pokračovat",
+    "saveFailed": "Poslední změna se neuložila.",
+    "reload": "Načíst znovu",
+    "retry": "Zkusit znovu",
+    "unavailableTitle": "Data účtu se nenačetla",
+    "unavailable": "Doporučení teď neukazujeme, protože bez načtených alergií by mohla být nebezpečná. Zkus to za chvíli znovu.",
+    "transferring": "Převádím tvoje data do účtu",
+    "transferFailedTitle": "Data se nepřevedla",
+    "transferFailed": "Převod se nepovedl. Data zůstala v tomhle zařízení, nic se neztratilo.",
+    "offerTitle": "V tomhle zařízení jsou data bez účtu",
+    "offer": "Můžeš je převést: položky přibudou do seznamu a alergie se sečtou s těmi v účtu. Profil v účtu zůstane, jak je.",
+    "offerYes": "Převést do účtu",
+    "offerNo": "Smazat ze zařízení",
+    "errors": {
+      "unavailable": "Přihlášení zatím není nastavené.",
+      "email": "Zkontroluj e-mail, takhle nevypadá platně.",
+      "password": "Heslo musí mít 10 až 72 znaků.",
+      "terms": "Bez souhlasu s podmínkami účet založit nejde.",
+      "mismatch": "Hesla se neshodují.",
+      "invalid_credentials": "E-mail nebo heslo nesedí.",
+      "email_not_confirmed": "E-mail ještě není ověřený. Otevři odkaz, který jsme ti poslali.",
+      "weak_password": "Heslo je moc slabé nebo uniklo na internet. Zvol jiné.",
+      "same_password": "Nové heslo musí být jiné než to současné.",
+      "rate_limit": "Moc pokusů za sebou. Chvíli počkej a zkus to znovu.",
+      "not_sent": "Na tuhle adresu zatím neumíme e-mail poslat.",
+      "session": "Odkaz vypršel. Nech si poslat nový.",
+      "generic": "Nepovedlo se to. Zkus to za chvíli znovu."
+    }
+  },
+  "privacy": {
+    "title": "Soukromí a data",
+    "policy": "Zásady ochrany soukromí",
+    "terms": "Podmínky používání",
+    "marketing": "E-maily s novinkami",
+    "marketingNote": "Souhlas je oddělený od podmínek a na používání aplikace nemá vliv.",
+    "health": "Uložené alergie a diety jsou tu s tvým souhlasem.",
+    "healthButton": "Odvolat souhlas",
+    "healthTitle": "Odvolat souhlas a smazat alergie?",
+    "healthText": "Alergie a diety se smažou. Doporučení pak můžou obsahovat i to, co jíst nesmíš.",
+    "export": "Všechna tvoje data v jednom souboru JSON.",
+    "exportButton": "Stáhnout moje data",
+    "delete": "Smazáním účtu zmizí profil, alergie, seznam i záznam souhlasů. Nejde to vrátit.",
+    "deleteButton": "Smazat účet",
+    "deleteTitle": "Opravdu smazat účet?",
+    "deleteText": "Smažou se všechna data účtu. Vrátit to nepůjde, případně si je nejdřív stáhni.",
+    "deleteWord": "smazat",
+    "typeWord": "Pro potvrzení napiš: {word}",
+    "clear": "Profil a seznam jsou jen v tomhle prohlížeči.",
+    "clearButton": "Smazat data ze zařízení",
+    "clearTitle": "Smazat data ze zařízení?",
+    "clearText": "Zmizí profil, alergie i nákupní seznam. Nejde to vrátit.",
+    "cancel": "Zrušit",
+    "failed": "Nepovedlo se to. Zkus to znovu."
+  },
+  "legal": {
+    "version": "Verze {version}",
+    "draft": "Pracovní návrh. Před ostrým spuštěním ho musí zkontrolovat provozovatel.",
+    "missing": "neuvedeno",
+    "terms": {
+      "title": "Podmínky používání",
+      "service": {
+        "title": "Co Košík je",
+        "text": "Košík je open-source pomocník pro nákupy. Provozuje ho {operator}, kontakt: {contact}. Používání je zdarma."
+      },
+      "account": {
+        "title": "Účet",
+        "text": "Aplikace jde používat i bez účtu. Pokud si ho založíš, chraň si heslo a používej vlastní e-mail. Účet můžeš kdykoliv smazat v profilu."
+      },
+      "advice": {
+        "title": "Alergie a zdraví",
+        "text": "Aplikace nenahrazuje etiketu ani lékaře. Údaje o složení můžou chybět nebo být chybné, před jídlem si vždycky ověř obal."
+      },
+      "prices": {
+        "title": "Ceny a slevy",
+        "text": "Ceny, dostupnost a slevy jsou orientační. Platí to, co uvádí obchod."
+      },
+      "license": {
+        "title": "Zdrojový kód",
+        "text": "Kód je dostupný pod licencí AGPL-3.0."
+      },
+      "changes": {
+        "title": "Změny podmínek",
+        "text": "O podstatné změně podmínek dáme předem vědět v aplikaci."
+      }
+    },
+    "privacy": {
+      "title": "Ochrana soukromí",
+      "controller": {
+        "title": "Kdo za data odpovídá",
+        "text": "Správcem údajů je {operator}, kontakt: {contact}."
+      },
+      "guest": {
+        "title": "Bez účtu",
+        "text": "Profil i seznam zůstávají jen v tvém prohlížeči. Na server je neposíláme, dokud si nezaložíš účet nebo se nepřihlásíš."
+      },
+      "data": {
+        "title": "Co ukládáme s účtem",
+        "text": "E-mail, zašifrovaný otisk hesla, chuťový profil, nákupní seznam a záznam souhlasů. Při přihlášení přes Google nebo Apple také základní údaje, které nám předají, například jméno."
+      },
+      "health": {
+        "title": "Alergie a diety",
+        "text": "Jsou to citlivé údaje. Zpracováváme je jen s výslovným souhlasem a jen kvůli filtrování doporučení. Odvoláním souhlasu v profilu se smažou."
+      },
+      "purpose": {
+        "title": "Proč údaje potřebujeme",
+        "text": "Účet, profil a seznam kvůli fungování služby, kterou založením účtu objednáváš. Novinky e-mailem jen se samostatným souhlasem."
+      },
+      "processors": {
+        "title": "Kdo data zpracovává za nás",
+        "text": "Supabase (databáze a přihlášení) a Vercel (provoz webu). Údaje neprodáváme."
+      },
+      "retention": {
+        "title": "Jak dlouho",
+        "text": "Dokud účet nesmažeš. Potom data z databáze zmizí hned, ze záloh po jejich pravidelném přepsání."
+      },
+      "rights": {
+        "title": "Tvoje práva",
+        "text": "Data si můžeš stáhnout, opravit i smazat přímo v profilu. Můžeš také vznést námitku nebo podat stížnost u Úřadu pro ochranu osobních údajů (uoou.gov.cz)."
+      },
+      "cookies": {
+        "title": "Cookies",
+        "text": "Používáme jen nezbytné cookies: jazyk, vzhled a přihlášení. Žádné sledování."
+      }
     }
   }
 }

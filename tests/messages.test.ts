@@ -1,8 +1,9 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import {
-  sampleCards, sampleComparisons, sampleCoupons, sampleListItems, samplePublicCoupons, sampleProducts,
+  sampleCards, sampleComparisons, sampleCoupons, samplePublicCoupons, sampleProducts,
 } from "@/data/samples";
+import { ingredientIds } from "@/lib/foods";
 import cs from "../messages/cs.json";
 import en from "../messages/en.json";
 
@@ -31,15 +32,17 @@ describe("překlady", () => {
     const today = "2026-01-01";
     const needed = [
       ...sampleProducts.flatMap((p) => [
-        ...["name", "reason", "term"].map((f) => `products.${p.id}.${f}`),
-        ...p.ingredients.map((i) => `ingredients.${i}`),
+        ...["name", "description", "term"].map((f) => `products.${p.id}.${f}`),
       ]),
       ...sampleComparisons.flatMap((s) => s.products.map((p) => `compared.${p.id}`)),
       ...[...sampleCoupons(today), ...samplePublicCoupons(today)].map((c) => `coupons.${c.id}`),
       ...sampleCards.map((c) => `stores.${c.store}`),
-      ...sampleListItems.flatMap((i) => ("sample" in i.name ? [i.name.sample] : [])),
     ];
     for (const key of needed) expect(csKeys.has(`samples.${key}`), key).toBe(true);
+  });
+
+  it("znají každou surovinu ze slovníku i z produktů", () => {
+    for (const id of [...ingredientIds, ...sampleProducts.flatMap((p) => p.ingredients)]) expect(csKeys.has(`foods.${id}`), id).toBe(true);
   });
 
   it("správně skloňují česky", () => {

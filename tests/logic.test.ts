@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { sampleComparisons, sampleProducts, sampleProfile } from "@/data/samples";
+import { sampleComparisons, sampleProducts } from "@/data/samples";
 import { couponStatus, sortByReliability } from "@/lib/coupons";
 import { addDays, daysBetween, todayInPrague } from "@/lib/dates";
 import { normalizeText, recommend } from "@/lib/matching";
 import { discountPercent, unitPrice } from "@/lib/pricing";
-import type { ComparedProduct, PublicCoupon } from "@/lib/schemas";
+import { matchFood } from "@/lib/foods";
+import { safePath } from "@/lib/safe-path";
+import { emptyProfile, emptyUserData, hasUserData, profileSchema, type ComparedProduct, type Health, type Profile, type PublicCoupon } from "@/lib/schemas";
 import { compare, findAlternatives, prosAndCons } from "@/lib/scoring";
 
 describe("ceny", () => {
@@ -24,25 +26,82 @@ describe("ceny", () => {
   });
 });
 
-describe("filtr alergenů", () => {
+const profile: Profile = {
+  ...emptyProfile,
+  tastes: { salty: 3, umami: 4, spicy: 5 },
+  likes: [{ label: "cizrna", kind: "ingredient", ingredient: "chickpea" }],
+  dislikes: [{ label: "koprovka", kind: "dish", ingredient: "dill" }],
+};
+const health = (patch: Partial<Health>) => ({ allergies: [], diets: [], ...patch });
+const run = (h: ReturnType<typeof health> | null, craving: Parameters<typeof recommend>[3] = null, p = profile) =>
+  recommend(sampleProducts, p, h, craving);
+
+describe("filtr alergenů a diet", () => {
   it("produkt s alergenem z profilu nikdy nepustí", () => {
     for (const craving of [null, "sweet", "salty", "spicy", "light", "drink"] as const) {
-      const ids = recommend(sampleProducts, sampleProfile, craving).items.map((r) => r.product.id);
-      expect(ids).not.toContain("pralines");
+      for (const { product } of run(health({ allergies: ["nuts", "milk"] }), craving).items) {
+        expect(product.allergens ?? []).not.toContain("nuts");
+        expect(product.allergens ?? []).not.toContain("milk");
+      }
     }
-    expect(recommend(sampleProducts, sampleProfile, "sweet").hidden.map((p) => p.id)).toEqual(["pralines"]);
+    expect(run(health({ allergies: ["nuts"] }), "sweet").hidden).toMatchObject([{ product: { id: "pralines" }, allergens: ["nuts"] }]);
+  });
+  it("oblíbená surovina alergii nepřebije", () => {
+    const likesNuts = { ...profile, likes: [{ label: "x", kind: "ingredient" as const, ingredient: "hazelnut" }] };
+    expect(run(health({ allergies: ["nuts"] }), null, likesNuts).items.some((r) => r.product.id === "pralines")).toBe(false);
+  });
+  it("nevhodné pro dietu skryje", () => {
+    const { items, hidden } = run(health({ diets: ["vegan"] }));
+    expect(hidden.map((h) => h.product.id)).toContain("kimchi");
+    expect(items.every((r) => r.dietUnknown || r.product.suitableFor?.includes("vegan"))).toBe(true);
   });
   it("neznámé složení označí, nevydává ho za bezpečné", () => {
-    const olives = recommend(sampleProducts, sampleProfile, null).items.find((r) => r.product.id === "olives");
-    expect(olives?.allergensUnknown).toBe(true);
+    const olives = run(health({ diets: ["vegan"] })).items.find((r) => r.product.id === "olives");
+    expect(olives).toMatchObject({ allergensUnknown: true, dietUnknown: true });
   });
-  it("nemám rád posune produkt na konec", () => {
-    const last = recommend(sampleProducts, sampleProfile, null).items.at(-1);
+  it("hlavní surovina nechtěného jídla posune produkt na konec", () => {
+    const last = run(null).items.at(-1);
     expect(last?.product.id).toBe("dillSpread");
     expect(last?.disliked).toEqual(["dill"]);
   });
+  it("důvody bere jen z profilu", () => {
+    expect(run(null).items.find((r) => r.product.id === "chickpeas")).toMatchObject({ liked: ["chickpea"], tastes: ["salty", "spicy"] });
+    for (const r of run(null, null, emptyProfile).items) expect([r.liked, r.tastes, r.disliked]).toEqual([[], [], []]);
+  });
   it("hledá bez diakritiky", () => {
     expect(normalizeText(" Zázvorová ")).toBe("zazvorova");
+  });
+});
+
+describe("slovník surovin", () => {
+  it("odvodí hlavní surovinu jídla", () => {
+    expect(matchFood("Koprovka")).toEqual({ type: "dish", id: "dill" });
+    expect(matchFood("  cesnecka ")).toEqual({ type: "dish", id: "garlic" });
+  });
+  it("u papriky se zeptá, přesný název pozná", () => {
+    expect(matchFood("paprika")).toEqual({ type: "ambiguous", options: ["bellPepper", "paprikaSpice"] });
+    expect(matchFood("mletá paprika")).toEqual({ type: "ingredient", id: "paprikaSpice" });
+    expect(matchFood("plněná paprika")).toEqual({ type: "dish", id: "bellPepper" });
+  });
+  it("neznámé nehádá", () => {
+    expect(matchFood("babiččina bašta")).toEqual({ type: "unknown" });
+    expect(matchFood("constructor")).toEqual({ type: "unknown" });
+  });
+});
+
+describe("profil", () => {
+  it("odmítne hodnoty mimo rozsah", () => {
+    expect(profileSchema.safeParse({ ...emptyProfile, tastes: { sweet: 6 } }).success).toBe(false);
+    expect(profileSchema.safeParse({ ...emptyProfile, householdSize: 0 }).success).toBe(false);
+    expect(profileSchema.safeParse(emptyProfile).success).toBe(true);
+  });
+  it("pozná, jestli má host co převádět", () => {
+    expect(hasUserData(emptyUserData)).toBe(false);
+    expect(hasUserData({ ...emptyUserData, profile })).toBe(true);
+  });
+  it("přesměruje jen na povolené adresy", () => {
+    expect(safePath("/pruvodce")).toBe("/pruvodce");
+    for (const evil of ["//evil.example", "https://evil.example", "/\\evil", "/profil@evil", null]) expect(safePath(evil)).toBe("/");
   });
 });
 

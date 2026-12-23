@@ -3,7 +3,7 @@
     "name": "Košík",
     "description": "Open-source helper for smarter shopping",
     "skip": "Skip to content",
-    "sample": "Sample data: shops, products, prices and discounts are made up. Changes disappear when you reload."
+    "sample": "Shops, products, prices, discounts and cards are made-up samples for now. Your profile and shopping list are real."
   },
   "nav": {
     "label": "Main navigation",
@@ -83,14 +83,17 @@
     "openList": "Open list",
     "expiring": "Expiring soon",
     "noExpiring": "Nothing expires in the next three days.",
-    "openWallet": "Open wallet"
+    "openWallet": "Open wallet",
+    "listEmpty": "Your list is empty",
+    "guide": "Recommendations fit you better once you fill in your taste profile.",
+    "guideLink": "Fill in taste profile"
   },
   "rec": {
     "title": "For you",
     "resultsFor": "Results for “{query}”",
     "clear": "Clear search",
     "hint": "For now this only searches sample product names. AI recommendations arrive in phase 3.",
-    "hidden": "{count, plural, one {# product hidden} other {# products hidden}} because of your allergy: {allergens}",
+    "hidden": "{count, plural, one {# product hidden} other {# products hidden}} because of your allergy or diet: {reasons}",
     "contains": "Allergens: {list}",
     "noAllergens": "Allergens: none listed",
     "unverified": "Ingredients not verified, check the label",
@@ -104,7 +107,10 @@
     "emptyTitle": "Nothing left here",
     "empty": "Try another craving, or show all recommendations.",
     "showAll": "Show all",
-    "search": "Search for: {term}"
+    "search": "Search for: {term}",
+    "liked": "You like: {list}.",
+    "tastes": "Tastes you enjoy: {list}.",
+    "noProfile": "I don't know your tastes or allergies yet, so nothing is ranked or hidden."
   },
   "compare": {
     "title": "Compare",
@@ -237,11 +243,16 @@
     "dislikesNote": "These move to the end of your recommendations.",
     "allergies": "Allergies",
     "allergiesNote": "These never appear in recommendations.",
-    "shopping": "Shopping",
     "budget": "Monthly budget",
     "household": "Household size",
     "stores": "Favourite shops",
-    "soon": "This profile is a sample. Sign-up, editing, export and account deletion arrive in phase 2."
+    "hello": "Hi, {name}",
+    "diets": "Diets",
+    "edit": "Edit",
+    "editRow": "Edit: {name}",
+    "editTastes": "Edit tastes",
+    "on": "on",
+    "off": "off"
   },
   "samples": {
     "stores": {
@@ -249,73 +260,56 @@
       "drugstore": "Demo Drugstore",
       "electro": "Test Electro"
     },
-    "ingredients": {
-      "milk": "milk",
-      "blueberry": "blueberries",
-      "chickpea": "chickpeas",
-      "chili": "chilli",
-      "cabbage": "cabbage",
-      "ginger": "ginger",
-      "lemon": "lemon",
-      "cocoa": "cocoa",
-      "hazelnut": "hazelnuts",
-      "caramel": "caramel",
-      "olive": "olives",
-      "tomato": "tomatoes",
-      "basil": "basil",
-      "elderflower": "elderflower",
-      "dill": "dill"
-    },
     "products": {
       "skyr": {
         "name": "Blueberry skyr",
-        "reason": "The tangy taste you like, and it suits your protein goal.",
-        "term": "blueberry skyr"
+        "term": "blueberry skyr",
+        "description": "Fresh and slightly tangy, good for breakfast or after training."
       },
       "chickpeas": {
         "name": "Roasted chilli chickpeas",
-        "reason": "Chickpeas are on your likes and spicy is your top taste.",
-        "term": "roasted chilli chickpeas"
+        "term": "roasted chilli chickpeas",
+        "description": "A crunchy snack with a kick."
       },
       "kimchi": {
         "name": "Cabbage kimchi",
-        "reason": "Spicy, sour and umami together, your three strongest tastes.",
-        "term": "kimchi"
+        "term": "kimchi",
+        "description": "Fermented cabbage with chilli, bold and hot."
       },
       "gingerade": {
         "name": "Ginger lemonade",
-        "reason": "Ginger is on your likes and the drink has a gentle kick.",
-        "term": "ginger lemonade"
+        "term": "ginger lemonade",
+        "description": "Refreshing with a gentle kick."
       },
       "chocolate": {
         "name": "Dark chocolate",
-        "reason": "Only lightly sweet, more on the bitter side.",
-        "term": "dark chocolate"
+        "term": "dark chocolate",
+        "description": "Only lightly sweet, more on the bitter side."
       },
       "pralines": {
         "name": "Hazelnut pralines",
-        "reason": "Very sweet, with caramel.",
-        "term": "hazelnut pralines"
+        "term": "hazelnut pralines",
+        "description": "Very sweet, with caramel."
       },
       "olives": {
         "name": "Green olives",
-        "reason": "Salty and slightly bitter, good with dinner or on their own.",
-        "term": "green olives"
+        "term": "green olives",
+        "description": "Salty and slightly bitter, good with dinner or on their own."
       },
       "soup": {
         "name": "Tomato soup",
-        "reason": "Tomatoes are on your likes and the soup is rich in umami.",
-        "term": "tomato soup"
+        "term": "tomato soup",
+        "description": "A thick soup with basil, just heat it up."
       },
       "elderflower": {
         "name": "Elderflower water",
-        "reason": "A lightly sweet drink when you want nothing too bold.",
-        "term": "elderflower water"
+        "term": "elderflower water",
+        "description": "A lightly sweet, mild drink."
       },
       "dillSpread": {
         "name": "Dill spread",
-        "reason": "Salty and fresh, but with a herb you avoid.",
-        "term": "herb spread"
+        "term": "herb spread",
+        "description": "Salty and fresh, for bread."
       }
     },
     "compared": {
@@ -328,14 +322,6 @@
       "phonesC": "Demo C Lite",
       "phonesD": "Demo D Studio"
     },
-    "list": {
-      "tomatoes": "Tomatoes",
-      "bananas": "Bananas",
-      "butter": "Butter",
-      "bread": "Bread",
-      "rice": "Rice",
-      "soap": "Soap"
-    },
     "coupons": {
       "dairy20": "On dairy products",
       "electro300": "On headphones and speakers",
@@ -344,6 +330,291 @@
       "pubPantry": "On pantry food, online only",
       "pubHousehold": "On household goods, new customers only",
       "pubElectro": "On accessories"
+    }
+  },
+  "diets": {
+    "vegetarian": "vegetarian",
+    "vegan": "vegan",
+    "glutenFree": "gluten-free",
+    "lactoseFree": "lactose-free"
+  },
+  "foods": {
+    "dill": "dill",
+    "bellPepper": "bell pepper",
+    "paprikaSpice": "ground paprika (spice)",
+    "onion": "onion",
+    "garlic": "garlic",
+    "mushroom": "mushrooms",
+    "spinach": "spinach",
+    "fish": "fish",
+    "liver": "liver",
+    "tripe": "tripe",
+    "tomato": "tomatoes",
+    "chickpea": "chickpeas",
+    "lentil": "lentils",
+    "pea": "peas",
+    "bean": "beans",
+    "cabbage": "cabbage",
+    "cauliflower": "cauliflower",
+    "broccoli": "broccoli",
+    "potato": "potatoes",
+    "beetroot": "beetroot",
+    "celeriac": "celeriac",
+    "eggplant": "aubergine",
+    "zucchini": "courgette",
+    "avocado": "avocado",
+    "olive": "olives",
+    "ginger": "ginger",
+    "chili": "chilli",
+    "coriander": "coriander",
+    "basil": "basil",
+    "blueCheese": "blue cheese",
+    "milk": "milk",
+    "egg": "eggs",
+    "coconut": "coconut",
+    "cocoa": "cocoa",
+    "caramel": "caramel",
+    "hazelnut": "hazelnuts",
+    "blueberry": "blueberries",
+    "strawberry": "strawberries",
+    "lemon": "lemon",
+    "elderflower": "elderflower"
+  },
+  "guide": {
+    "title": "Taste profile",
+    "progress": "Step {step} of {total}",
+    "later": "Finish later",
+    "next": "Save and continue",
+    "finish": "Finish",
+    "skip": "Skip",
+    "back": "Back",
+    "saveError": "Saving failed. Check your connection and try again.",
+    "consentError": "Allergies and diets can't be saved without consent. Tick the consent, or skip this step.",
+    "about": {
+      "title": "About you",
+      "why": "Everything is optional. The app greets you by your nickname."
+    },
+    "goals": {
+      "title": "What are you after?",
+      "why": "Your goal will shape the order of recommendations once they are connected."
+    },
+    "tastes": {
+      "title": "Which tastes do you enjoy?",
+      "why": "0 means not at all, 5 the most. Whatever you leave out stays blank and isn't counted."
+    },
+    "likes": {
+      "title": "What do you like?",
+      "why": "Ingredients or whole dishes. Products with them get priority."
+    },
+    "dislikes": {
+      "title": "What don't you like?",
+      "why": "Ingredients or dishes. Products with them go last. Allergies have their own step."
+    },
+    "health": {
+      "title": "Allergies and diets",
+      "why": "Whatever you pick here is removed from recommendations entirely. Always check the label anyway."
+    },
+    "shopping": {
+      "title": "How do you shop?",
+      "why": "Budget and household size help with amounts, shops with picking discounts."
+    },
+    "deals": {
+      "title": "Cards and discounts",
+      "why": "Both stay off until you turn them on."
+    },
+    "nickname": "Name or nickname",
+    "city": "City or postcode",
+    "cityWhy": "Used to pick discounts near you. We don't need your exact address.",
+    "goalsLegend": "Pick one or more goals",
+    "common": "Common picks",
+    "own": "Something else",
+    "ownPlaceholder": "Try hummus",
+    "add": "Add",
+    "removeFood": "Remove: {name}",
+    "which": "What exactly do you mean by “{name}”?",
+    "both": "Both",
+    "cancel": "Cancel",
+    "confirm": "{name}: is the main ingredient {ingredient}? If saved, it applies to other dishes too.",
+    "confirmYes": "Yes, save the ingredient too ({ingredient})",
+    "confirmNo": "No, just this dish",
+    "mainIngredient": "What is the main ingredient? ({name})",
+    "mainIngredientHint": "Optional. It helps the app recognise similar dishes.",
+    "saveFood": "Save",
+    "saveWithout": "Save without it",
+    "otherAllergy": "We can't reliably watch for other allergies yet, because producers don't have to highlight them on the label.",
+    "healthConsent": "I agree that Košík processes my allergies and diets to filter recommendations.",
+    "healthConsentNote": "This is sensitive data. Without an account it stays on this device; with one it is saved there. You can withdraw consent in your profile at any time, which deletes the data.",
+    "budget": "Monthly shopping budget (CZK)",
+    "otherStore": "Another shop",
+    "loyalty": "Loyalty cards",
+    "loyaltyNote": "The app will remind you of a card when your list has something from that shop. Adding cards arrives in phase 5.",
+    "alerts": "Discount alerts",
+    "alertsNote": "For now only your choice is saved. Alerts start in phase 5."
+  },
+  "account": {
+    "title": "Account",
+    "signedInAs": "Signed in: {email}",
+    "guest": "You're using the app without an account, so your data lives only in this browser. With an account you'll see it on all your devices, and what you've filled in moves over.",
+    "disabledTitle": "Accounts aren't turned on yet",
+    "disabled": "Sign-in isn't set up yet. You can use the app without an account; your data stays in this browser.",
+    "toGuide": "Fill in taste profile",
+    "toApp": "Go to the app",
+    "signUp": "Create account",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "signUpIntro": "An email and password are enough. Fill in the rest whenever you like.",
+    "email": "Email",
+    "emailWhy": "Used for signing in and resetting your password.",
+    "password": "Password",
+    "passwordHint": "At least 10 characters.",
+    "google": "Continue with Google",
+    "apple": "Continue with Apple",
+    "or": "or by email",
+    "terms": "I agree to the <terms>terms of use</terms> and acknowledge the <privacy>privacy policy</privacy>.",
+    "marketing": "Send me emails with news. Optional, you can turn it off any time.",
+    "haveAccount": "Already have an account?",
+    "noAccount": "No account yet?",
+    "forgot": "Forgotten password",
+    "checkEmail": "Check your email",
+    "signUpSent": "We sent a verification link to {email}. If you already have an account there, sign in or reset your password.",
+    "resend": "Resend verification",
+    "resent": "The link is on its way again.",
+    "reset": "Reset password",
+    "resetIntro": "Enter your account email and we'll send a link to set a new password.",
+    "resetSend": "Send link",
+    "resetSent": "If {email} has an account, you'll find a link there to set a new password.",
+    "newPassword": "New password",
+    "passwordAgain": "New password again",
+    "passwordSave": "Save password",
+    "passwordSaved": "Password saved",
+    "changePassword": "Change password",
+    "linkNotice": "The link has expired or was opened in another browser. Your email may already be verified, so try signing in.",
+    "oauthNotice": "Sign-in wasn't completed. Try again or use your email.",
+    "termsTitle": "One more thing",
+    "termsIntro": "We need your agreement before you start using your account.",
+    "continue": "Continue",
+    "saveFailed": "Your last change wasn't saved.",
+    "reload": "Reload",
+    "retry": "Try again",
+    "unavailableTitle": "Your account data didn't load",
+    "unavailable": "Recommendations are paused, because without your allergies loaded they could be unsafe. Try again shortly.",
+    "transferring": "Moving your data to your account",
+    "transferFailedTitle": "Your data wasn't moved",
+    "transferFailed": "The transfer failed. Your data is still on this device; nothing is lost.",
+    "offerTitle": "This device has data without an account",
+    "offer": "You can move them: items are added to your list and allergies are combined with those in your account. Your account profile stays as it is.",
+    "offerYes": "Move to account",
+    "offerNo": "Delete from device",
+    "errors": {
+      "unavailable": "Sign-in isn't set up yet.",
+      "email": "Check the email address, it doesn't look valid.",
+      "password": "The password must have 10 to 72 characters.",
+      "terms": "You need to agree to the terms to create an account.",
+      "mismatch": "The passwords don't match.",
+      "invalid_credentials": "The email or password is wrong.",
+      "email_not_confirmed": "Your email isn't verified yet. Open the link we sent you.",
+      "weak_password": "The password is too weak or has leaked online. Choose another.",
+      "same_password": "The new password must differ from the current one.",
+      "rate_limit": "Too many attempts. Wait a moment and try again.",
+      "not_sent": "We can't send email to this address yet.",
+      "session": "The link has expired. Request a new one.",
+      "generic": "That didn't work. Try again shortly."
+    }
+  },
+  "privacy": {
+    "title": "Privacy and data",
+    "policy": "Privacy policy",
+    "terms": "Terms of use",
+    "marketing": "News emails",
+    "marketingNote": "This consent is separate from the terms and doesn't affect how the app works.",
+    "health": "Your saved allergies and diets are here with your consent.",
+    "healthButton": "Withdraw consent",
+    "healthTitle": "Withdraw consent and delete allergies?",
+    "healthText": "Your allergies and diets will be deleted. Recommendations may then include things you must not eat.",
+    "export": "All your data in one JSON file.",
+    "exportButton": "Download my data",
+    "delete": "Deleting your account removes your profile, allergies, list and consent history. It can't be undone.",
+    "deleteButton": "Delete account",
+    "deleteTitle": "Really delete your account?",
+    "deleteText": "All account data will be deleted. This can't be undone, so download it first if you need it.",
+    "deleteWord": "delete",
+    "typeWord": "To confirm, type: {word}",
+    "clear": "Your profile and list are only in this browser.",
+    "clearButton": "Delete data from device",
+    "clearTitle": "Delete data from this device?",
+    "clearText": "Your profile, allergies and shopping list will be gone. This can't be undone.",
+    "cancel": "Cancel",
+    "failed": "That didn't work. Try again."
+  },
+  "legal": {
+    "version": "Version {version}",
+    "draft": "Working draft. The operator must review it before public launch.",
+    "missing": "not stated",
+    "terms": {
+      "title": "Terms of use",
+      "service": {
+        "title": "What Košík is",
+        "text": "Košík is an open-source shopping helper. It is run by {operator}, contact: {contact}. It is free to use."
+      },
+      "account": {
+        "title": "Account",
+        "text": "You can use the app without an account. If you create one, protect your password and use your own email. You can delete the account in your profile at any time."
+      },
+      "advice": {
+        "title": "Allergies and health",
+        "text": "The app does not replace the label or a doctor. Ingredient data may be missing or wrong, so always check the packaging before eating."
+      },
+      "prices": {
+        "title": "Prices and discounts",
+        "text": "Prices, availability and discounts are indicative. What the shop states applies."
+      },
+      "license": {
+        "title": "Source code",
+        "text": "The code is available under the AGPL-3.0 licence."
+      },
+      "changes": {
+        "title": "Changes",
+        "text": "We will announce material changes in the app in advance."
+      }
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "controller": {
+        "title": "Who is responsible",
+        "text": "The data controller is {operator}, contact: {contact}."
+      },
+      "guest": {
+        "title": "Without an account",
+        "text": "Your profile and list stay in your browser. We don't send them to the server until you create an account or sign in."
+      },
+      "data": {
+        "title": "What we store with an account",
+        "text": "Your email, a password hash, taste profile, shopping list and consent history. If you sign in with Google or Apple, also the basic details they pass on, such as your name."
+      },
+      "health": {
+        "title": "Allergies and diets",
+        "text": "This is sensitive data. We process it only with your explicit consent and only to filter recommendations. Withdrawing consent in your profile deletes it."
+      },
+      "purpose": {
+        "title": "Why we need it",
+        "text": "Account, profile and list to provide the service you asked for by signing up. News emails only with separate consent."
+      },
+      "processors": {
+        "title": "Who processes data for us",
+        "text": "Supabase (database and sign-in) and Vercel (hosting). We do not sell your data."
+      },
+      "retention": {
+        "title": "How long",
+        "text": "Until you delete your account. Data then leaves the database immediately, and backups once they are rotated."
+      },
+      "rights": {
+        "title": "Your rights",
+        "text": "You can download, correct and delete your data in your profile. You can also object or complain to the Czech data protection authority (uoou.gov.cz)."
+      },
+      "cookies": {
+        "title": "Cookies",
+        "text": "We only use essential cookies: language, appearance and sign-in. No tracking."
+      }
     }
   }
 }

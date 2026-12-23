@@ -13,6 +13,9 @@ export const allergenSchema = z.enum([
 ]);
 export type Allergen = z.infer<typeof allergenSchema>;
 
+export const dietSchema = z.enum(["vegetarian", "vegan", "glutenFree", "lactoseFree"]);
+export type Diet = z.infer<typeof dietSchema>;
+
 export const categorySchema = z.enum([
   "produce", "dairy", "bakery", "pantry", "snacks", "drinks", "household", "other",
 ]);
@@ -28,8 +31,6 @@ export const amountSchema = z.object({
 export type Amount = z.infer<typeof amountSchema>;
 
 const tasteLevel = z.number().int().min(0).max(5);
-export const tasteScaleSchema = z.record(tasteSchema, tasteLevel);
-export type TasteScale = z.infer<typeof tasteScaleSchema>;
 
 /** null vždy znamená "neuvedeno". Nikdy se nenahrazuje odhadem. */
 export const productSchema = z.object({
@@ -44,6 +45,7 @@ export const productSchema = z.object({
   tastes: z.partialRecord(tasteSchema, tasteLevel),
   ingredients: z.array(z.string()),
   allergens: z.array(allergenSchema).nullable(),
+  suitableFor: z.array(dietSchema).nullable(),
   price: z.number().nonnegative().nullable(),
   previousPrice: z.number().nonnegative().nullable(),
   amount: amountSchema.nullable(),
@@ -51,17 +53,49 @@ export const productSchema = z.object({
 });
 export type Product = z.infer<typeof productSchema>;
 
+export const goalSchema = z.enum(["save", "healthy", "protein", "quick", "discover"]);
+export type Goal = z.infer<typeof goalSchema>;
+
+/** Věc z "mám rád" nebo "nemám rád". U jídla nese i hlavní surovinu, kterou uživatel potvrdil. */
+export const foodEntrySchema = z.object({
+  label: z.string().trim().min(1).max(60),
+  kind: z.enum(["ingredient", "dish", "other"]),
+  /** Klíč ze slovníku surovin, nebo vlastní text uživatele. null = neuvedeno. */
+  ingredient: z.string().trim().min(1).max(60).nullable(),
+});
+export type FoodEntry = z.infer<typeof foodEntrySchema>;
+
 export const profileSchema = z.object({
-  goals: z.array(z.enum(["save", "healthy", "protein", "quick", "discover"])),
-  tastes: tasteScaleSchema,
-  likes: z.array(z.string()),
-  dislikes: z.array(z.string()),
-  allergies: z.array(allergenSchema),
-  monthlyBudget: z.number().nonnegative().nullable(),
-  householdSize: z.number().int().positive().nullable(),
-  stores: z.array(storeSchema),
+  nickname: z.string().trim().max(60).nullable(),
+  language: z.enum(["cs", "en"]).nullable(),
+  city: z.string().trim().max(80).nullable(),
+  goals: z.array(goalSchema).max(5),
+  /** Chuť bez hodnocení v záznamu chybí, nedoplňuje se střední hodnotou. */
+  tastes: z.partialRecord(tasteSchema, tasteLevel),
+  likes: z.array(foodEntrySchema).max(100),
+  dislikes: z.array(foodEntrySchema).max(100),
+  monthlyBudget: z.number().int().min(0).max(1_000_000).nullable(),
+  householdSize: z.number().int().min(1).max(20).nullable(),
+  stores: z.array(z.string().trim().min(1).max(60)).max(30),
+  loyaltyCards: z.boolean(),
+  dealAlerts: z.boolean(),
+  onboardedAt: z.iso.datetime({ offset: true }).nullable(),
 });
 export type Profile = z.infer<typeof profileSchema>;
+
+export const emptyProfile: Profile = {
+  nickname: null, language: null, city: null, goals: [], tastes: {}, likes: [], dislikes: [],
+  monthlyBudget: null, householdSize: null, stores: [], loyaltyCards: false, dealAlerts: false, onboardedAt: null,
+};
+
+/** Alergie a diety. Existují jen se souhlasem, jeho odvolání smaže celý záznam. */
+export const healthSchema = z.object({
+  allergies: z.array(allergenSchema).max(14),
+  diets: z.array(dietSchema).max(4),
+  consentVersion: z.string().min(1).max(20),
+  consentedAt: z.iso.datetime({ offset: true }),
+});
+export type Health = z.infer<typeof healthSchema>;
 
 export const prioritySchema = z.enum(["price", "quality", "composition", "durability", "warranty"]);
 export type Priority = z.infer<typeof prioritySchema>;
@@ -112,12 +146,24 @@ export const loyaltyCardSchema = z.object({
 export type LoyaltyCard = z.infer<typeof loyaltyCardSchema>;
 
 export const listItemSchema = z.object({
-  id: z.string(),
-  /** Ukázkové položky nesou klíč překladu, vlastní položky text od uživatele. */
-  name: z.union([z.object({ sample: z.string() }), z.object({ text: z.string().min(1).max(80) })]),
+  id: z.uuid(),
+  name: z.string().trim().min(1).max(80),
   category: categorySchema,
   quantity: z.number().int().min(1).max(99),
-  store: storeSchema.nullable(),
+  store: z.string().max(60).nullable(),
   done: z.boolean(),
 });
 export type ListItem = z.infer<typeof listItemSchema>;
+
+export const userDataSchema = z.object({
+  profile: profileSchema,
+  health: healthSchema.nullable(),
+  items: z.array(listItemSchema).max(500),
+});
+export type UserData = z.infer<typeof userDataSchema>;
+
+export const emptyUserData: UserData = { profile: emptyProfile, health: null, items: [] };
+
+export function hasUserData({ profile, health, items }: UserData): boolean {
+  return health !== null || items.length > 0 || JSON.stringify(profile) !== JSON.stringify(emptyProfile);
+}

@@ -1,0 +1,191 @@
+"use client";
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { deleteAccount, exportAccount, setMarketing, signOut } from "@/app/ucet/actions";
+import { Button } from "@/components/ui/button";
+import { CheckRow } from "@/components/ui/check-row";
+import {
+  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { useUserData } from "@/components/user-data";
+import { guestStore } from "@/lib/guest-store";
+import { hasUserData } from "@/lib/schemas";
+
+const link = "font-semibold text-primary underline underline-offset-4";
+
+export function AccountSection() {
+  const t = useTranslations("account");
+  const { account, accountsEnabled } = useUserData();
+  if (account) {
+    return (
+      <section className="grid justify-items-start gap-4">
+        <h2>{t("title")}</h2>
+        <p className="max-w-full break-words">{t("signedInAs", { email: account.email ?? "" })}</p>
+        <div className="flex flex-wrap gap-3">
+          <form action={signOut}><Button variant="outline">{t("signOut")}</Button></form>
+          <Button asChild variant="ghost"><Link href="/ucet/nove-heslo">{t("changePassword")}</Link></Button>
+        </div>
+      </section>
+    );
+  }
+  return (
+    <section className="grid justify-items-start gap-4">
+      <h2>{t("title")}</h2>
+      <p className="max-w-prose">{t(accountsEnabled ? "guest" : "disabled")}</p>
+      {accountsEnabled && (
+        <div className="flex flex-wrap gap-3">
+          <Button asChild><Link href="/ucet/registrace">{t("signUp")}</Link></Button>
+          <Button asChild variant="outline"><Link href="/ucet/prihlaseni">{t("signIn")}</Link></Button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function download(json: string) {
+  const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "kosik-moje-data.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function PrivacySection() {
+  const t = useTranslations("privacy");
+  const { account, data, saveHealth } = useUserData();
+  const [marketing, setMarketingState] = useState(account?.marketing ?? false);
+  const [failed, setFailed] = useState(false);
+
+  const run = async (action: () => Promise<boolean>) => {
+    setFailed(false);
+    const ok = await action().catch(() => false);
+    if (!ok) setFailed(true);
+    return ok;
+  };
+  const exportData = () =>
+    run(async () => {
+      if (!account) {
+        download(JSON.stringify({ exportedAt: new Date().toISOString(), ...data }, null, 2));
+        return true;
+      }
+      const result = await exportAccount();
+      if (result.ok) download(result.json);
+      return result.ok;
+    });
+
+  return (
+    <section className="grid justify-items-start gap-6">
+      <h2>{t("title")}</h2>
+      <p>
+        <Link href="/soukromi" className={link}>{t("policy")}</Link>, <Link href="/podminky" className={link}>{t("terms")}</Link>
+      </p>
+      {account && (
+        <CheckRow
+          checked={marketing}
+          note={t("marketingNote")}
+          onChange={async (e) => {
+            const value = e.target.checked;
+            setMarketingState(value);
+            if (!(await run(async () => (await setMarketing(value)).ok))) setMarketingState(!value);
+          }}
+        >
+          {t("marketing")}
+        </CheckRow>
+      )}
+      {data.health && (
+        <div className="grid justify-items-start gap-2">
+          <p className="max-w-prose">{t("health")}</p>
+          <Confirm title={t("healthTitle")} text={t("healthText")} button={t("healthButton")} onConfirm={() => run(() => saveHealth(null))} />
+        </div>
+      )}
+      {(account || hasUserData(data)) && (
+        <div className="grid justify-items-start gap-2">
+          <p className="max-w-prose">{t("export")}</p>
+          <Button variant="outline" onClick={exportData}>{t("exportButton")}</Button>
+        </div>
+      )}
+      <div role="alert">{failed && <p className="font-semibold text-destructive">{t("failed")}</p>}</div>
+      {account ? (
+        <div className="grid justify-items-start gap-2">
+          <p className="max-w-prose">{t("delete")}</p>
+          <Confirm
+            title={t("deleteTitle")} text={t("deleteText")} button={t("deleteButton")} word={t("deleteWord")}
+            onConfirm={() =>
+              run(async () => {
+                const { ok } = await deleteAccount();
+                // Plné načtení záměrně: vyčistí z paměti stránky všechna data účtu.
+                // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+                if (ok) window.location.assign("/");
+                return ok;
+              })
+            }
+          />
+        </div>
+      ) : (
+        hasUserData(data) && (
+          <div className="grid justify-items-start gap-2">
+            <p className="max-w-prose">{t("clear")}</p>
+            <Confirm
+              title={t("clearTitle")} text={t("clearText")} button={t("clearButton")}
+              onConfirm={async () => {
+                guestStore.set(null);
+                return true;
+              }}
+            />
+          </div>
+        )
+      )}
+    </section>
+  );
+}
+
+/** Potvrzení nevratné akce. S `word` ji odemkne až opsání slova. */
+function Confirm({ title, text, button, word, onConfirm }: {
+  title: string; text: string; button: string; word?: string; onConfirm: () => Promise<boolean>;
+}) {
+  const t = useTranslations("privacy");
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const blocked = word !== undefined && typed.trim().toLowerCase() !== word.toLowerCase();
+  return (
+    <Dialog open={open} onOpenChange={(value) => { setOpen(value); setTyped(""); setFailed(false); }}>
+      <DialogTrigger asChild>
+        <Button variant="outline" className="border-destructive text-destructive hover:text-destructive">{button}</Button>
+      </DialogTrigger>
+      <DialogContent closeLabel={t("cancel")}>
+        <DialogHeader className="pr-10 text-left">
+          <DialogTitle className="font-label text-3xl font-bold">{title}</DialogTitle>
+          <DialogDescription className="text-base text-foreground">{text}</DialogDescription>
+        </DialogHeader>
+        {word && (
+          <label className="grid gap-1 font-semibold">
+            {t("typeWord", { word })}
+            <Input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className="font-normal" />
+          </label>
+        )}
+        {failed && <p role="alert" className="font-semibold text-destructive">{t("failed")}</p>}
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="destructive" className="text-background" disabled={blocked || pending}
+            onClick={async () => {
+              setPending(true);
+              const ok = await onConfirm();
+              setPending(false);
+              if (ok) setOpen(false);
+              else setFailed(true);
+            }}
+          >
+            {button}
+          </Button>
+          <Button variant="outline" onClick={() => setOpen(false)}>{t("cancel")}</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

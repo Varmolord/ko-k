@@ -9,24 +9,25 @@ import { useSampleState } from "@/components/sample-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
-import { useItemName } from "@/components/use-item-name";
+import { useUserData } from "@/components/user-data";
 import { sampleCards } from "@/data/samples";
 import { couponStatus } from "@/lib/coupons";
-import { categorySchema, type Category, type ListItem } from "@/lib/schemas";
+import { categorySchema, storeSchema, type Category, type ListItem } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
 export function ListView() {
   const t = useTranslations();
-  const { items, addItem, clearDone } = useSampleState();
+  const { ready, data: { items }, addItem, removeItems } = useUserData();
   const [text, setText] = useState("");
   const [category, setCategory] = useState<Category>("other");
-  const done = items.filter((i) => i.done).length;
+  const doneIds = items.filter((i) => i.done).map((i) => i.id);
+  const done = doneIds.length;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const name = text.trim();
     if (!name) return;
-    addItem({ name: { text: name }, category, quantity: 1, store: null });
+    addItem({ name, category, quantity: 1, store: null });
     setText("");
   };
 
@@ -64,7 +65,7 @@ export function ListView() {
 
       <StoreHints items={items} />
 
-      {items.length === 0 ? (
+      {!ready ? null : items.length === 0 ? (
         <div className="grid justify-items-start gap-3">
           <h2>{t("list.empty")}</h2>
           <p>{t("list.emptyText")}</p>
@@ -83,7 +84,7 @@ export function ListView() {
             );
           })}
           {done > 0 && (
-            <Button variant="outline" className="justify-self-start" onClick={clearDone}>{t("list.clear")}</Button>
+            <Button variant="outline" className="justify-self-start" onClick={() => removeItems(doneIds)}>{t("list.clear")}</Button>
           )}
         </div>
       )}
@@ -97,7 +98,7 @@ function StoreHints({ items }: { items: ListItem[] }) {
   const format = useFormatter();
   const discountText = useDiscountText();
   const { coupons, today } = useSampleState();
-  const stores = [...new Set(items.filter((i) => !i.done).flatMap((i) => (i.store ? [i.store] : [])))];
+  const stores = [...new Set(items.filter((i) => !i.done).flatMap((i) => storeSchema.safeParse(i.store).data ?? []))];
   const hints = stores.flatMap((store) => {
     const deals = coupons
       .filter((c) => c.store === store && ["active", "expiring"].includes(couponStatus(c, today)))
@@ -123,8 +124,8 @@ function StoreHints({ items }: { items: ListItem[] }) {
 
 function Row({ item }: { item: ListItem }) {
   const t = useTranslations("list");
-  const { updateItem, removeItem } = useSampleState();
-  const name = useItemName()(item);
+  const { updateItem, removeItems } = useUserData();
+  const { name } = item;
   return (
     <li className="flex items-center gap-1 py-1">
       <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3">
@@ -147,7 +148,7 @@ function Row({ item }: { item: ListItem }) {
         disabled={item.quantity >= 99}
         onClick={() => updateItem(item.id, { quantity: item.quantity + 1 })}
       ><Plus aria-hidden /></Button>
-      <Button variant="ghost" size="icon" aria-label={t("remove", { name })} onClick={() => removeItem(item.id)}>
+      <Button variant="ghost" size="icon" aria-label={t("remove", { name })} onClick={() => removeItems([item.id])}>
         <X aria-hidden />
       </Button>
     </li>

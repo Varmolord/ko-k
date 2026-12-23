@@ -1,0 +1,142 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { acceptTerms, importGuest, signOut } from "@/app/ucet/actions";
+import { Button } from "@/components/ui/button";
+import { CheckRow } from "@/components/ui/check-row";
+import { useUserData } from "@/components/user-data";
+import { guestStore } from "@/lib/guest-store";
+import { hasUserData } from "@/lib/schemas";
+
+/** Hlídá stavy, ve kterých by obsah aplikace mátl: chybějící souhlas a nedokončený převod. */
+export function AccountGate({ children }: { children: ReactNode }) {
+  const t = useTranslations("account");
+  const { account, guest, saveFailed } = useUserData();
+  const pathname = usePathname();
+  const waiting = account !== null && !account.needsTerms && hasUserData(guest);
+
+  // Podmínky si musí jít přečíst i ten, kdo je ještě nepřijal.
+  if (pathname === "/podminky" || pathname === "/soukromi") return children;
+  if (account?.needsTerms) return <TermsForm />;
+  if (waiting && !account.hasProfile) return <AutoTransfer />;
+  return (
+    <>
+      {saveFailed && (
+        <div role="alert" className="mb-6 flex flex-wrap items-center gap-3 rounded-md border-2 border-destructive px-4 py-3">
+          <p className="font-semibold">{t("saveFailed")}</p>
+          <Button size="sm" variant="outline" onClick={() => window.location.reload()}>{t("reload")}</Button>
+        </div>
+      )}
+      {waiting && <TransferOffer />}
+      {children}
+    </>
+  );
+}
+
+export function AccountUnavailable() {
+  const t = useTranslations("account");
+  return (
+    <div role="alert" className="grid justify-items-start gap-5">
+      <h1>{t("unavailableTitle")}</h1>
+      <p className="max-w-prose">{t("unavailable")}</p>
+      <div className="flex flex-wrap gap-3">
+        <Button onClick={() => window.location.reload()}>{t("reload")}</Button>
+        <form action={signOut}><Button variant="outline">{t("signOut")}</Button></form>
+      </div>
+    </div>
+  );
+}
+
+function useTransfer() {
+  const { guest, replaceData } = useUserData();
+  const [state, setState] = useState<"idle" | "pending" | "failed">("idle");
+  const run = useCallback(async () => {
+    setState("pending");
+    const result = await importGuest(guest).catch(() => ({ ok: false as const }));
+    if (!result.ok) return setState("failed");
+    replaceData(result.data);
+    guestStore.set(null);
+  }, [guest, replaceData]);
+  return { state, run };
+}
+
+/** Nový účet: data z vyzkoušení se převedou sama. */
+function AutoTransfer() {
+  const t = useTranslations("account");
+  const { state, run } = useTransfer();
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void run();
+  }, [run]);
+  return (
+    <div role="status" className="grid justify-items-start gap-5">
+      <h1>{t(state === "failed" ? "transferFailedTitle" : "transferring")}</h1>
+      {state === "failed" && (
+        <>
+          <p className="max-w-prose">{t("transferFailed")}</p>
+          <Button onClick={run}>{t("retry")}</Button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Existující účet: data v zařízení mohou patřit někomu jinému, proto se ptáme. */
+function TransferOffer() {
+  const t = useTranslations("account");
+  const { state, run } = useTransfer();
+  return (
+    <section className="mb-10 grid justify-items-start gap-3 rounded-md border bg-card p-5">
+      <h2 className="text-2xl">{t("offerTitle")}</h2>
+      <p className="max-w-prose">{t("offer")}</p>
+      {state === "failed" && <p role="alert" className="font-semibold text-destructive">{t("transferFailed")}</p>}
+      <div className="flex flex-wrap gap-3">
+        <Button disabled={state === "pending"} onClick={run}>{t("offerYes")}</Button>
+        <Button disabled={state === "pending"} variant="outline" onClick={() => guestStore.set(null)}>{t("offerNo")}</Button>
+      </div>
+    </section>
+  );
+}
+
+function TermsForm() {
+  const t = useTranslations("account");
+  const router = useRouter();
+  const [terms, setTerms] = useState(false);
+  const [marketing, setMarketing] = useState(false);
+  const [state, setState] = useState<"idle" | "pending" | "failed">("idle");
+  const submit = async () => {
+    setState("pending");
+    const { ok } = await acceptTerms(marketing).catch(() => ({ ok: false }));
+    if (ok) router.refresh();
+    else setState("failed");
+  };
+  return (
+    <div className="grid max-w-xl gap-6">
+      <h1>{t("termsTitle")}</h1>
+      <p>{t("termsIntro")}</p>
+      <div className="grid gap-2">
+        <CheckRow checked={terms} onChange={(e) => setTerms(e.target.checked)}><TermsText /></CheckRow>
+        <CheckRow checked={marketing} onChange={(e) => setMarketing(e.target.checked)}>{t("marketing")}</CheckRow>
+      </div>
+      {state === "failed" && <p role="alert" className="font-semibold text-destructive">{t("errors.generic")}</p>}
+      <div className="flex flex-wrap gap-3">
+        <Button disabled={!terms || state === "pending"} onClick={submit}>{t("continue")}</Button>
+        <form action={signOut}><Button variant="ghost">{t("signOut")}</Button></form>
+      </div>
+    </div>
+  );
+}
+
+export function TermsText() {
+  const t = useTranslations("account");
+  const link = "font-semibold text-primary underline underline-offset-4";
+  return t.rich("terms", {
+    terms: (text) => <Link href="/podminky" target="_blank" className={link}>{text}</Link>,
+    privacy: (text) => <Link href="/soukromi" target="_blank" className={link}>{text}</Link>,
+  });
+}
