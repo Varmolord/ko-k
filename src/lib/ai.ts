@@ -53,7 +53,8 @@ Nikdy neuváděj ceny, slevy, dostupnost, obchody ani konkrétní značky.`,
     // Zpráva brány popisuje účet a model, dotaz uživatele v ní není.
     const { name, statusCode, message } = error as { name?: string; statusCode?: number; message?: string };
     console.error("AI selhala:", name, statusCode ?? "", GatewayError.isInstance(error) ? message?.slice(0, 200) : "");
-    return { ok: false, reason: "failed" };
+    // 402 a 403: chybí kredit nebo jeho aktivace. Opakování by nepomohlo.
+    return { ok: false, reason: statusCode === 402 || statusCode === 403 ? "off" : "failed" };
   }
 }
 

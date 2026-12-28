@@ -3,30 +3,37 @@ import { createHash } from "node:crypto";
 import { parseProductPage } from "../product-page";
 import { isAllowedByRobots } from "../robots";
 import { safeFetch, SafeFetchError, USER_AGENT } from "../safe-fetch";
-import type { LoadResult, ProductProvider } from "./types";
+import type { LoadProblem, LoadResult, ProductProvider } from "./types";
 
-const robotsCache = new Map<string, { until: number; text: string | null }>();
+const isRefusal = (status: number) => [401, 403, 429, 503].includes(status);
 
-/** null = robots.txt se nepodařilo ověřit, a proto stránku nestahujeme. Chybějící soubor nic nezakazuje. */
-async function robotsFor(origin: string): Promise<string | null> {
+type Robots = { text: string } | { problem: "refused" | "unreachable" };
+const robotsCache = new Map<string, { until: number; robots: Robots }>();
+
+/** Bez ověřeného robots.txt stránku nestahujeme. Chybějící soubor (404) nic nezakazuje. */
+async function robotsFor(origin: string): Promise<Robots> {
   const cached = robotsCache.get(origin);
-  if (cached && cached.until > Date.now()) return cached.text;
-  let text: string | null = null;
+  if (cached && cached.until > Date.now()) return cached.robots;
+  let robots: Robots = { problem: "unreachable" };
   try {
     const page = await safeFetch(`${origin}/robots.txt`, { accept: "text/plain,*/*", maxBytes: 600_000, timeout: 5000 });
-    if (page.status >= 200 && page.status < 300) text = page.body;
-    else if (page.status >= 400 && page.status < 500 && page.status !== 429) text = "";
+    // Místo pravidel přišla webová stránka nebo zákaz: obchod roboty zastavuje kontrolou.
+    if (isRefusal(page.status) || (page.status < 300 && /^\s*</.test(page.body))) robots = { problem: "refused" };
+    else if (page.status < 300) robots = { text: page.body };
+    else if (page.status >= 400 && page.status < 500) robots = { text: "" };
   } catch {
-    text = null;
+    // Zůstává "unreachable".
   }
   if (robotsCache.size > 500) robotsCache.clear();
-  robotsCache.set(origin, { until: Date.now() + (text === null ? 60_000 : 3_600_000), text });
-  return text;
+  robotsCache.set(origin, { until: Date.now() + ("text" in robots ? 3_600_000 : 60_000), robots });
+  return robots;
 }
-const allowed = async (url: URL) => {
+/** null = stránku smíme načíst. */
+async function obstacle(url: URL): Promise<LoadProblem | null> {
   const robots = await robotsFor(url.origin);
-  return robots !== null && isAllowedByRobots(robots, USER_AGENT, url.pathname + url.search);
-};
+  if ("problem" in robots) return robots.problem;
+  return isAllowedByRobots(robots.text, USER_AGENT, url.pathname + url.search) ? null : "robots";
+}
 
 /** Obecný adaptér pro stránku libovolného obchodu: schema.org/Product, pak Open Graph. */
 export const urlProvider: ProductProvider = {
@@ -34,11 +41,13 @@ export const urlProvider: ProductProvider = {
   accepts: () => true,
   async load(url): Promise<LoadResult> {
     try {
-      if (!(await allowed(url))) return { ok: false, problem: "robots" };
+      const before = await obstacle(url);
+      if (before) return { ok: false, problem: before };
       const page = await safeFetch(url.href);
       // Po přesměrování jinam platí pravidla cílového webu.
-      if (page.url.origin !== url.origin && !(await allowed(page.url))) return { ok: false, problem: "robots" };
-      if (page.status === 401 || page.status === 403 || page.status === 429 || page.status === 503) return { ok: false, problem: "refused" };
+      const after = page.url.origin === url.origin ? null : await obstacle(page.url);
+      if (after) return { ok: false, problem: after };
+      if (isRefusal(page.status)) return { ok: false, problem: "refused" };
       if (page.status !== 200) return { ok: false, problem: "unreachable" };
       const found = /html/i.test(page.type) ? parseProductPage(page.body) : null;
       if (!found) return { ok: false, problem: "noProduct" };

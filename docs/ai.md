@@ -4,7 +4,7 @@ AI rozepisuje jídla, která nemají vestavěný recept, a radí podle chuti. Be
 
 1. V Supabase v **SQL Editoru** spusť jednou `supabase/migrations/20261228200000_ai_limits.sql`. Bez téhle tabulky se AI nezavolá.
 2. Na Vercelu nic dalšího nastavovat nemusíš, AI Gateway pozná projekt sama. Jinde vyplň `AI_GATEWAY_API_KEY`.
-3. Ve Vercelu v části **AI Gateway** zkontroluj kredit a nastav rozpočet.
+3. Ve Vercelu v části **AI Gateway** aktivuj bezplatný kredit. Vercel k tomu vyžaduje platební kartu. Pak si nastav rozpočet.
 
 Model změníš proměnnou `AI_MODEL`. Výchozí je `google/gemini-2.5-flash-lite`, záložní `openai/gpt-5-mini`.
 
