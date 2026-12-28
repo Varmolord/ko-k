@@ -7,7 +7,7 @@ import { addDays, daysBetween, todayInPrague } from "@/lib/dates";
 import { recommend } from "@/lib/matching";
 import { discountPercent, unitPrice } from "@/lib/pricing";
 import { ingredientIds, ingredientInfo, ingredients, matchFood } from "@/lib/foods";
-import { buildShopping, findRecipe, parseDish, recipeIds, recipeLines, shoppingAmount } from "@/lib/recipes";
+import { buildShopping, clovesToGrams, findRecipe, parseDish, recipeIds, recipeLines, shoppingAmount } from "@/lib/recipes";
 import { normalizeText } from "@/lib/text";
 import cs from "../messages/cs.json";
 import { safePath } from "@/lib/safe-path";
@@ -132,6 +132,10 @@ describe("nákup podle jídla", () => {
     expect(by("flour")?.diets).toEqual(["glutenFree"]);
     expect(by("dill")).toMatchObject({ disliked: true, allergens: [], diets: [] });
     expect(by("potato")).toMatchObject({ disliked: false, allergens: [], diets: [] });
+  });
+  it("stroužky česneku přepočítá na gramy", () => {
+    expect(clovesToGrams({ name: "Česnek", perPerson: 1, unit: "pcs" })).toEqual({ name: "Česnek", perPerson: 5, unit: "g" });
+    expect(clovesToGrams({ name: "Cibule", perPerson: 1, unit: "pcs" })).toEqual({ name: "Cibule", perPerson: 1, unit: "pcs" });
   });
   it("alergen pozná i tam, kde ho AI zapomněla", () => {
     const [line] = buildShopping([{ ingredient: null, name: "Zakysaná smetana", perPerson: 50, unit: "g", category: "dairy", allergens: [] }], 1, emptyProfile, { allergies: ["milk"], diets: [] });

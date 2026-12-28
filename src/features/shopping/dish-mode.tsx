@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { useFoodLabel } from "@/components/use-food-label";
 import { useUserData } from "@/components/user-data";
 import { matchFood } from "@/lib/foods";
-import { buildShopping, findRecipe, parseDish, recipeIds, recipeLines, type RawLine, type ShoppingLine } from "@/lib/recipes";
+import { buildShopping, clovesToGrams, findRecipe, parseDish, recipeIds, recipeLines, type RawLine, type ShoppingLine } from "@/lib/recipes";
 import { categorySchema } from "@/lib/schemas";
 import { normalizeText } from "@/lib/text";
 import { cn } from "@/lib/utils";
@@ -57,10 +57,10 @@ export function DishMode() {
       fromAi: true,
       raw: answer.dish.ingredients.map((i) => {
         const match = matchFood(i.name);
-        return {
+        return clovesToGrams({
           ingredient: match.type === "ingredient" ? match.id : null,
           name: i.name, perPerson: i.amountPerPerson, unit: i.unit, category: i.category, allergens: i.allergens,
-        };
+        });
       }),
     });
   };

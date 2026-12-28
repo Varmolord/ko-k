@@ -70,6 +70,11 @@ export function recipeLines(id: RecipeId): RawLine[] {
   }));
 }
 
+/** Recepty počítají česnek na stroužky, obchod na palice. Stroužek má zhruba 5 g. */
+export function clovesToGrams<T extends { name: string; perPerson: number; unit: Unit }>(line: T): T {
+  return line.unit === "pcs" && /^(cesnek|strouzk\S* cesnek|garlic)/.test(normalizeText(line.name)) ? { ...line, perPerson: line.perPerson * 5, unit: "g" } : line;
+}
+
 /** Z receptu udělá nákup pro daný počet lidí a označí, co uživatel jíst nesmí nebo nechce. */
 export function buildShopping(
   raw: RawLine[],
