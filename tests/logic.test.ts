@@ -12,6 +12,7 @@ import { normalizeText } from "@/lib/text";
 import cs from "../messages/cs.json";
 import { safePath } from "@/lib/safe-path";
 import { emptyProfile, emptyUserData, hasUserData, profileSchema, type ComparedProduct, type Health, type Profile, type PublicCoupon } from "@/lib/schemas";
+import { numbersInText, unsupportedNumbers } from "@/lib/explain";
 import { compare, findAlternatives, prosAndCons } from "@/lib/scoring";
 
 describe("ceny", () => {
@@ -205,10 +206,15 @@ describe("skóre", () => {
   });
   it("najde levnější, lepší a nejvýhodnější alternativu", () => {
     const found = findAlternatives([a, b, c], "c");
-    expect(found.cheaper?.id).toBe("a");
-    expect(found.better?.id).toBe("b");
-    expect(found.value).toBeNull();
-    expect(findAlternatives([product("x", {}), a], "x")).toEqual({ cheaper: null, better: null, value: null });
+    expect(found).toEqual({ cheaper: "a", better: "b", value: null, by: "quality" });
+    expect(findAlternatives([product("x", {}), a], "x")).toEqual({ cheaper: null, better: null, value: null, by: null });
+  });
+  it("bez ceny najde aspoň lepší složení a dražší větší balení pozná jako levnější", () => {
+    const foods = [product("d", { composition: 25 }), product("a", { composition: 100 }), product("n", {})];
+    expect(findAlternatives(foods, "d")).toEqual({ cheaper: null, better: "a", value: null, by: "composition" });
+    const small = product("small", { price: 30, amount: { value: 100, unit: "g" }, quality: 80 });
+    const large = product("large", { price: 60, amount: { value: 400, unit: "g" }, quality: 78 });
+    expect(findAlternatives([small, large], "small")).toMatchObject({ cheaper: "large", better: null, value: "large" });
   });
   it("ukázkové sady jdou porovnat", () => {
     for (const set of sampleComparisons) expect(compare(set.products, ["price", "quality"]).winners.length).toBeGreaterThan(0);
@@ -242,4 +248,14 @@ describe("datum", () => {
     expect(addDays("2026-03-28", 2)).toBe("2026-03-30");
     expect(daysBetween("2026-10-24", "2026-10-26")).toBe(2);
   });
+});
+
+describe("vysvětlení od AI", () => {
+  it("odhalí číslo, které v podkladech není", () => {
+    const facts = { price: 39.9, score: 78, name: "Skyr 140 g" };
+    expect(unsupportedNumbers("Skyr stojí 39,90 Kč a má 78 bodů.", facts)).toEqual([]);
+    expect(unsupportedNumbers("Stojí 1 290 Kč.", { price: 1290 })).toEqual([]);
+    expect(unsupportedNumbers("Teď je o 20 % levnější.", facts)).toEqual([20]);
+  });
+  it("čte čísla česky i anglicky", () => expect(numbersInText("1 290,50 a 3.5 a 1,290")).toEqual([1290.5, 3.5, 1290]));
 });

@@ -6,6 +6,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("compare"))("title") };
 }
 
-export default function Page() {
-  return <CompareView />;
+/** Načtení cizí stránky a AI můžou trvat déle než výchozí limit. */
+export const maxDuration = 40;
+
+export default async function Page({ searchParams }: PageProps<"/porovnavac">) {
+  const { rezim } = await searchParams;
+  return <CompareView mode={rezim === "lepsi" ? "better" : "compare"} />;
 }

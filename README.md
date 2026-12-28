@@ -2,8 +2,8 @@
 
 Open-source aplikace pro chytré nákupy. Nastavíš, co máš a nemáš rád, a aplikace ti připraví nákupní seznam podle jídla nebo chuti.
 
-Hotové jsou fáze 1 až 3: kostra, účet, nákup s AI a skutečné produkty z Open Food Facts.
-Porovnávač a peněženka zatím ukazují smyšlená data.
+Hotové jsou fáze 1 až 4: kostra, účet, nákup s AI a porovnávač skutečných produktů podle názvu nebo odkazu.
+Peněženka zatím ukazuje smyšlená data.
 
 ## Spuštění
 
@@ -37,7 +37,9 @@ Aplikace poběží na http://localhost:3000. Bez proměnných prostředí běž�
 - `src/app/ucet/actions.ts` všechny zápisy do účtu, validované přes Zod
 - `src/lib/guest-store.ts` data hosta v prohlížeči
 - `supabase/migrations/` tabulky, RLS a souhlasy
-- `src/data/samples.ts` ukázková data porovnávače a peněženky
+- `src/lib/providers/` zdroje produktů pro porovnávač, návod v [docs/adaptery.md](docs/adaptery.md)
+- `src/lib/safe-fetch.ts` stahování cizích stránek s ochranou proti SSRF
+- `src/data/samples.ts` smyšlená data peněženky a ukázky v porovnávači
 - `src/features/` jednotlivé sekce
 - `src/components/shelf/` kreslené obaly
 - `src/components/ui/` komponenty shadcn/ui

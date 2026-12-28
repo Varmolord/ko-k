@@ -71,27 +71,31 @@ export function prosAndCons(products: ComparedProduct[], id: string, priorities:
   return { pros, cons };
 }
 
-export type Alternatives = Record<"cheaper" | "better" | "value", ComparedProduct | null>;
+export type Alternatives = Record<"cheaper" | "better" | "value", string | null>;
 
-/** Tři alternativy k jednomu produktu, spočítané jen ze známých údajů. */
-export function findAlternatives(products: ComparedProduct[], id: string): Alternatives {
-  const prices = criterionValues(products, "price");
-  const rows = products.map((product, i) => ({ product, price: prices[i] ?? null, quality: product.quality }));
-  const base = rows.find((r) => r.product.id === id);
-  const none: Alternatives = { cheaper: null, better: null, value: null };
-  if (!base || base.price === null) return none;
-  const basePrice = base.price;
-  const others = rows.filter(
-    (r): r is { product: ComparedProduct; price: number; quality: number | null } => r !== base && r.price !== null,
-  );
-  const cheaper = others.filter((r) => r.price < basePrice).sort((a, b) => a.price - b.price)[0];
-  if (base.quality === null) return { ...none, cheaper: cheaper?.product ?? null };
+/**
+ * Tři alternativy k jednomu produktu, spočítané jen ze známých údajů.
+ * "Lepší" se řídí hodnocením, a když ho produkt nemá, tak složením.
+ */
+export function findAlternatives(products: ComparedProduct[], id: string): Alternatives & { by: "quality" | "composition" | null } {
+  const base = products.find((p) => p.id === id);
+  const others = products.filter((p) => p.id !== id);
+  const by = base?.quality != null ? "quality" : base?.composition != null ? "composition" : null;
+  const result: ReturnType<typeof findAlternatives> = { cheaper: null, better: null, value: null, by };
+  if (!base) return result;
 
-  const baseQuality = base.quality;
-  const rated = others.flatMap((r) => (r.quality === null ? [] : [{ ...r, quality: r.quality }]));
-  const better = rated.filter((r) => r.quality > baseQuality).sort((a, b) => b.quality - a.quality)[0];
-  const value = rated
-    .filter((r) => r.quality / r.price > baseQuality / basePrice)
-    .sort((a, b) => b.quality / b.price - a.quality / a.price)[0];
-  return { cheaper: cheaper?.product ?? null, better: better?.product ?? null, value: value?.product ?? null };
+  // Ceny se porovnávají po dvojicích: cena za jednotku, když ji znají oba produkty.
+  const priced = others.flatMap((p) => {
+    const [own, other] = criterionValues([base, p], "price");
+    return own != null && other != null ? [{ p, own, other }] : [];
+  });
+  result.cheaper = priced.filter((x) => x.other < x.own).sort((a, b) => a.other / a.own - b.other / b.own)[0]?.p.id ?? null;
+  const baseScore = by && base[by];
+  if (by && baseScore != null) {
+    const rated = others.filter((p) => (p[by] ?? 0) > baseScore);
+    result.better = rated.sort((a, b) => b[by]! - a[by]!)[0]?.id ?? null;
+    const ratio = ({ p, own, other }: (typeof priced)[number]) => ((p[by] ?? 0) / Math.max(baseScore, 1)) * (own / other);
+    result.value = priced.filter((x) => ratio(x) > 1).sort((a, b) => ratio(b) - ratio(a))[0]?.p.id ?? null;
+  }
+  return result;
 }

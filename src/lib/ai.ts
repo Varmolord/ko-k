@@ -1,8 +1,10 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { GatewayError } from "@ai-sdk/gateway";
 import { generateText, Output } from "ai";
 import { headers } from "next/headers";
 import { z } from "zod";
+import { unsupportedNumbers } from "./explain";
 import { allergenSchema, categorySchema, type Profile } from "./schemas";
 import { createClient } from "./supabase/server";
 
@@ -48,7 +50,9 @@ Nikdy neuváděj ceny, slevy, dostupnost, obchody ani konkrétní značky.`,
     });
     return { ok: true, output: schema.parse(output) };
   } catch (error) {
-    console.error("AI selhala:", error instanceof Error ? error.name : "neznámá chyba");
+    // Zpráva brány popisuje účet a model, dotaz uživatele v ní není.
+    const { name, statusCode, message } = error as { name?: string; statusCode?: number; message?: string };
+    console.error("AI selhala:", name, statusCode ?? "", GatewayError.isInstance(error) ? message?.slice(0, 200) : "");
     return { ok: false, reason: "failed" };
   }
 }
@@ -128,4 +132,23 @@ Vynech, co má uživatel v "dislikes". Piš ${locale === "cs" ? "česky, tykej" 
     .filter((i) => i.name)
     .slice(0, 10);
   return { ok: true, output: { isFood: result.output.isFood, items } };
+}
+
+const explanationSchema = z.object({ text: z.string() });
+
+/** AI jen vysvětluje hotový výsledek. Když si přidá vlastní číslo, odpověď zahodíme. */
+export async function askForExplanation(facts: unknown, locale: "cs" | "en"): Promise<AiResult<string>> {
+  const result = await ask(
+    explanationSchema,
+    `Vysvětli 2 až 3 krátkými větami, proč porovnání dopadlo takhle. ${locale === "cs" ? "Piš česky, tykej." : "Piš anglicky."}
+Vycházej jen z dodaných údajů. Nepočítej rozdíly ani procenta, nic nedoplňuj a vítěze neměň. Upozorni na údaj, který chybí, pokud může být důležitý.`,
+    facts,
+  );
+  if (!result.ok) return result;
+  const text = short(result.output.text, 700);
+  if (!text || unsupportedNumbers(text, facts).length) {
+    console.error("AI přidala údaj, který v podkladech není");
+    return { ok: false, reason: "failed" };
+  }
+  return { ok: true, output: text };
 }

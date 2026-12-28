@@ -109,6 +109,37 @@ export const comparedProductSchema = z.object({
 });
 export type ComparedProduct = z.infer<typeof comparedProductSchema>;
 
+export const durabilityUnits = { hours: 1, days: 24, years: 8760 } as const;
+
+/** Produkt v porovnávači. Ke každému údaji je znát zdroj: `source`, nebo ruční zadání v `manual`. */
+export const compareItemSchema = z.object({
+  key: z.string().max(80),
+  name: z.string().trim().min(1).max(120),
+  brand: z.string().max(60).nullable(),
+  source: z.enum(["url", "off", "manual", "sample"]),
+  /** Odkud údaje jsou: adresa stránky a čas načtení. */
+  url: z.url({ protocol: /^https?$/ }).nullable(),
+  loadedAt: z.iso.datetime(),
+  price: z.number().positive().max(10_000_000).nullable(),
+  foreignCurrency: z.string().max(3).nullable(),
+  amount: amountSchema.nullable(),
+  quality: z.number().min(0).max(100).nullable(),
+  ratingCount: z.number().nullable(),
+  /** Složení podle Nutri-Score, písmeno se na body převádí v kódu. */
+  nutriscore: z.enum(["a", "b", "c", "d", "e"]).nullable(),
+  durability: z.object({ value: z.number().positive().max(100_000), unit: z.enum(["hours", "days", "years"]) }).nullable(),
+  warranty: z.number().positive().max(600).nullable(),
+  extra: z.array(z.object({ name: z.string().max(40), value: z.string().max(100) })).max(40),
+  allergens: z.array(allergenSchema).nullable(),
+  traces: z.array(allergenSchema),
+  ingredients: z.string().max(1500).nullable(),
+  /** Kategorie v Open Food Facts pro hledání podobných. */
+  category: z.string().max(80).nullable(),
+  /** Pole, která uživatel vyplnil nebo opravil ručně. */
+  manual: z.array(z.enum(["price", "amount", "quality", "composition", "durability", "warranty"])),
+});
+export type CompareItem = z.infer<typeof compareItemSchema>;
+
 const isoDate = z.iso.date();
 
 export const couponSchema = z.object({

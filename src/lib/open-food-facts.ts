@@ -19,7 +19,7 @@ const hitSchema = z.object({
   product_name: text, product_name_cs: text, quantity: text,
   brands: tags, allergens: tags, traces: tags,
   ingredients_text: text, ingredients_text_cs: text,
-  image_front_small_url: text,
+  image_front_small_url: text, nutriscore_grade: text, compared_to_category: text,
 });
 const responseSchema = z.object({ hits: z.array(z.unknown()) });
 
@@ -33,8 +33,12 @@ export const offProductSchema = z.object({
   traces: z.array(allergenSchema),
   ingredients: z.string().nullable(),
   image: z.string().nullable(),
+  nutriscore: z.enum(["a", "b", "c", "d", "e"]).nullable(),
+  category: z.string().nullable(),
 });
 export type OffProduct = z.infer<typeof offProductSchema>;
+
+const CATEGORY = /^[a-z]{2}:[a-z0-9-]{2,70}$/;
 
 const toAllergens = (list: string[] | null | undefined) => (list ?? []).flatMap((t) => tagToAllergen[t] ?? []);
 
@@ -55,23 +59,22 @@ export function parseHits(json: unknown): OffProduct[] {
       traces: toAllergens(hit.traces),
       ingredients: (hit.ingredients_text_cs || hit.ingredients_text)?.slice(0, 1500) || null,
       image: image?.startsWith("https://images.openfoodfacts.org/") ? image : null,
+      nutriscore: offProductSchema.shape.nutriscore.catch(null).parse(hit.nutriscore_grade),
+      category: hit.compared_to_category && CATEGORY.test(hit.compared_to_category) ? hit.compared_to_category : null,
     }];
   });
 }
 
 const BASE = process.env.OFF_BASE_URL || "https://search.openfoodfacts.org";
 
-export async function searchProducts(query: string): Promise<OffProduct[] | null> {
-  // Jen písmena a číslice: ostatní znaky mají ve vyhledávači zvláštní význam.
-  const words = query.replace(/[^\p{L}\p{N}]+/gu, " ").replace(/\b(AND|OR|NOT)\b/g, " ").trim().slice(0, 60);
-  if (words.length < 2) return [];
+async function query(search: string, extra: Record<string, string> = {}): Promise<OffProduct[] | null> {
   const params = new URLSearchParams({
-    q: `${words} countries:"en:czech-republic"`, langs: "cs,en", page_size: "12",
-    fields: Object.keys(hitSchema.shape).join(","),
+    q: `${search} countries:"en:czech-republic"`, langs: "cs,en", page_size: "12",
+    fields: Object.keys(hitSchema.shape).join(","), ...extra,
   });
   try {
     const response = await fetch(`${BASE}/search?${params}`, {
-      headers: { "User-Agent": `Kosik/0.3 (${process.env.OPERATOR_EMAIL || "https://github.com/Varmolord/ko-k"})` },
+      headers: { "User-Agent": `Kosik/0.4 (${process.env.OPERATOR_EMAIL || "https://github.com/Varmolord/ko-k"})` },
       signal: AbortSignal.timeout(8000),
       redirect: "error",
       next: { revalidate: 86_400 },
@@ -82,4 +85,15 @@ export async function searchProducts(query: string): Promise<OffProduct[] | null
     console.error("Open Food Facts neodpovídá:", error instanceof Error ? error.message : "chyba");
     return null;
   }
+}
+
+export async function searchProducts(input: string): Promise<OffProduct[] | null> {
+  // Jen písmena a číslice: ostatní znaky mají ve vyhledávači zvláštní význam.
+  const words = input.replace(/[^\p{L}\p{N}]+/gu, " ").replace(/\b(AND|OR|NOT)\b/g, " ").trim().slice(0, 60);
+  return words.length < 2 ? [] : query(words);
+}
+
+/** Nejznámější výrobky ze stejné kategorie. */
+export async function similarProducts(category: string): Promise<OffProduct[] | null> {
+  return CATEGORY.test(category) ? query(`categories:"${category}"`, { sort_by: "-unique_scans_n", page_size: "24" }) : [];
 }
