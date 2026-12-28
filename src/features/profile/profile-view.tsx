@@ -45,12 +45,16 @@ function TasteSection() {
   const words = (items: string[]) => (items.length ? format.list(items) : unknown);
   const yesNo = (value: boolean) => t(value ? "profile.on" : "profile.off");
 
+  const lovedFood = p.likes.filter((e) => e.love && isIngredient(e));
+
   const rows: { label: string; value: string; note?: string; section: SectionId }[] = [
     { label: t("guide.city"), value: p.city ?? unknown, section: "about" },
     { label: t("profile.goals"), value: words(p.goals.map((g) => t(`profile.goal.${g}`))), section: "goals" },
-    { label: t("profile.likesFood"), value: words(p.likes.filter(isIngredient).map(food.entry)), section: "ingredients" },
+    { label: t("profile.lovesDish"), value: words(p.likes.filter((e) => e.love && !isIngredient(e)).map(food.entry)), section: "dishes" },
+    ...(lovedFood.length ? [{ label: t("profile.lovesFood"), value: words(lovedFood.map(food.entry)), section: "ingredients" as const }] : []),
+    { label: t("profile.likesFood"), value: words(p.likes.filter((e) => !e.love && isIngredient(e)).map(food.entry)), section: "ingredients" },
     { label: t("profile.dislikesFood"), value: words(p.dislikes.filter(isIngredient).map(food.entry)), section: "ingredients" },
-    { label: t("profile.likesDish"), value: words(p.likes.filter((e) => !isIngredient(e)).map(food.entry)), section: "dishes" },
+    { label: t("profile.likesDish"), value: words(p.likes.filter((e) => !e.love && !isIngredient(e)).map(food.entry)), section: "dishes" },
     { label: t("profile.dislikesDish"), value: words(p.dislikes.filter((e) => !isIngredient(e)).map(food.entry)), note: t("profile.dislikesNote"), section: "dishes" },
     { label: t("profile.allergies"), value: words((health?.allergies ?? []).map((a) => t(`allergens.${a}`))), note: t("profile.allergiesNote"), section: "health" },
     { label: t("profile.diets"), value: words((health?.diets ?? []).map((d) => t(`diets.${d}`))), section: "health" },

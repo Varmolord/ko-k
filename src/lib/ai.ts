@@ -62,7 +62,8 @@ Nikdy neuváděj ceny, slevy, dostupnost, obchody ani konkrétní značky.`,
 const taste = (p: Profile) => ({
   goals: p.goals,
   tastes0to5: p.tastes,
-  likes: p.likes.slice(0, 30).map((l) => l.label),
+  loves: p.likes.filter((l) => l.love).slice(0, 30).map((l) => l.label),
+  likes: p.likes.filter((l) => !l.love).slice(0, 30).map((l) => l.label),
   dislikes: p.dislikes.slice(0, 30).map((l) => l.label),
 });
 
@@ -119,7 +120,7 @@ export async function askForIdeas(craving: string, profile: Profile, locale: "cs
   const result = await ask(
     ideasSchema,
     `Navrhni 6 až 10 potravin nebo nápojů, které jdou koupit v běžném supermarketu a sedí k chuti v poli "craving" a k vkusu v "taste".
-Vynech, co má uživatel v "dislikes". Piš ${locale === "cs" ? "česky, tykej" : "anglicky"}.
+V "taste" jsou "loves" nejoblíbenější věci, mají přednost před "likes". Vynech, co má uživatel v "dislikes". Piš ${locale === "cs" ? "česky, tykej" : "anglicky"}.
 "reason" je jedna krátká věta, proč to sedí, a opírá se jen o dodaná data. "search" je obecný vyhledávací výraz.
 "allergens" vyplň vším, co taková potravina běžně obsahuje. Když text nesouvisí s jídlem, vrať isFood false a prázdný seznam.`,
     { craving, taste: taste(profile) },

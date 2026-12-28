@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, Minus, Plus } from "lucide-react";
+import { Ban, Heart, Minus, Plus } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
@@ -31,8 +31,10 @@ export function DishMode() {
   const rated = (list: typeof profile.likes) => new Set(list.map((e) => normalizeText(e.label)));
   const liked = rated(profile.likes);
   const disliked = rated(profile.dislikes);
+  const favourites = profile.likes.filter((e) => e.love && e.kind === "dish");
+  const favouriteRecipes = favourites.map((e) => findRecipe(e.label));
   const quick = recipeIds
-    .filter((id) => !disliked.has(normalizeText(names(id))))
+    .filter((id) => !favouriteRecipes.includes(id) && !disliked.has(normalizeText(names(id))))
     .sort((a, b) => Number(liked.has(normalizeText(names(b)))) - Number(liked.has(normalizeText(names(a)))))
     .slice(0, 8);
 
@@ -95,6 +97,20 @@ export function DishMode() {
         <ShoppingPlan key={plan.name} plan={plan} persons={persons} lines={buildShopping(plan.raw, persons, profile, health)} headingRef={result} onAgain={() => { setPlan(null); setText(""); }} />
       ) : (
         <section className="grid gap-3">
+          {favourites.length > 0 && (
+            <>
+              <h2 className="text-2xl">{t("dish.favourites")}</h2>
+              <ul className="mb-3 flex flex-wrap gap-2">
+                {favourites.map((e) => (
+                  <li key={e.label}>
+                    <Button variant="outline" className="h-auto min-h-11 rounded-full border-2 border-primary py-1.5 whitespace-normal" onClick={() => prepare(e.label)}>
+                      <Heart className="fill-current text-primary" aria-hidden />{e.label}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
           <h2 className="text-2xl">{t("dish.quick")}</h2>
           <ul className="flex flex-wrap gap-2">
             {quick.map((id) => (

@@ -4,6 +4,7 @@ import { normalizeText } from "./text";
 const DISLIKE_PENALTY = 60;
 const CRAVING_BONUS = 30;
 const LIKE_BONUS = 20;
+const LOVE_BONUS = 40;
 const STRONG = 3;
 
 export type Recommendation = {
@@ -53,6 +54,9 @@ export function recommend(
   const likes = ingredients(profile.likes);
   const dislikes = ingredients(profile.dislikes);
   const rated = (entries: Profile["likes"]) => new Set(entries.map((e) => normalizeText(e.label)));
+  const loved = profile.likes.filter((e) => e.love);
+  const lovedIngredients = ingredients(loved);
+  const lovedNames = rated(loved);
   const likedNames = rated(profile.likes);
   const dislikedNames = rated(profile.dislikes);
   const never = rated(profile.dislikes.filter((e) => e.never));
@@ -70,13 +74,15 @@ export function recommend(
     }
     const disliked = idea.ingredients.filter((i) => dislikes.includes(i));
     const liked = idea.ingredients.filter((i) => likes.includes(i) && !disliked.includes(i));
+    const isLoved = lovedNames.has(name) || liked.some((i) => lovedIngredients.includes(i));
+    const isLiked = liked.length > 0 || likedNames.has(name);
     const tastes = (Object.entries(idea.tastes) as [Taste, number][])
       .filter(([taste, level]) => level >= STRONG && (profile.tastes[taste] ?? 0) >= STRONG)
       .map(([taste]) => taste);
     items.push({
       idea,
       score:
-        tasteMatch(idea, profile) + (craving ? CRAVING_BONUS : 0) + (liked.length || likedNames.has(name) ? LIKE_BONUS : 0) -
+        tasteMatch(idea, profile) + (craving ? CRAVING_BONUS : 0) + (isLoved ? LOVE_BONUS : isLiked ? LIKE_BONUS : 0) -
         (disliked.length || dislikedNames.has(name) ? DISLIKE_PENALTY : 0),
       liked,
       tastes,

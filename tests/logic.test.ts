@@ -75,6 +75,16 @@ describe("filtr alergenů a diet", () => {
     expect(run(null).items.find((r) => r.idea.id === "chickpeas")).toMatchObject({ liked: ["chickpea"], tastes: ["salty", "spicy"] });
     for (const r of run(null, null, emptyProfile).items) expect([r.liked, r.tastes, r.disliked]).toEqual([[], [], []]);
   });
+  it("„Miluju to“ přidá víc než „mám rád“, alergii ale nepřebije", () => {
+    const name = "Kimchi ze zelí";
+    const score = (likes: Profile["likes"]) => recommend(foodIdeas, (i) => (i.id === "kimchi" ? name : i.id), { ...emptyProfile, likes }, null, null).items.find((r) => r.idea.id === "kimchi")!.score;
+    const entry = { label: name, kind: "other" as const, ingredient: null };
+    expect(score([entry])).toBeGreaterThan(score([]));
+    expect(score([{ ...entry, love: true }])).toBeGreaterThan(score([entry]));
+    const allergic = foodIdeas.find((i) => i.allergens?.length)!;
+    const result = recommend(foodIdeas, () => name, { ...emptyProfile, likes: [{ ...entry, love: true }] }, { allergies: allergic.allergens!, diets: [] }, null);
+    expect(result.items.some((r) => r.idea.id === allergic.id)).toBe(false);
+  });
   it("Už nikdy tip skryje, Nelíbí ho jen posune na konec", () => {
     const rated = (never?: true) => ({ ...profile, dislikes: [{ label: "Kimchi ze zelí", kind: "other" as const, ingredient: null, never }] });
     expect(run(null, null, rated(true)).items.some((r) => r.idea.id === "kimchi")).toBe(false);

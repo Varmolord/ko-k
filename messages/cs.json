@@ -118,7 +118,8 @@
     "showAll": "Zobrazit vše",
     "liked": "Máš v oblibě: {list}.",
     "tastes": "Sedí ti chuť: {list}.",
-    "added": "V seznamu"
+    "added": "V seznamu",
+    "love": "Miluju to"
   },
   "compare": {
     "title": "Co chceš porovnat?",
@@ -363,7 +364,9 @@
     "likesFood": "Suroviny, které mám rád",
     "dislikesFood": "Suroviny, které nemám rád",
     "likesDish": "Jídla, která mám rád",
-    "dislikesDish": "Jídla, která nemám rád"
+    "dislikesDish": "Jídla, která nemám rád",
+    "lovesDish": "Nejoblíbenější jídla",
+    "lovesFood": "Nejoblíbenější suroviny"
   },
   "samples": {
     "stores": {
@@ -615,11 +618,11 @@
     "save": "Uložit",
     "ingredients": {
       "title": "Které suroviny máš rád?",
-      "why": "Ťukni na palec nahoru, nebo dolů. Stačí ty, na kterých ti záleží."
+      "why": "Ťukni na srdce, palec nahoru, nebo dolů. Stačí ty, na kterých ti záleží."
     },
     "dishes": {
       "title": "A která jídla?",
-      "why": "Oblíbená ti pak nabídneme k nákupu jako první."
+      "why": "Jídla se srdcem ti v nákupu nabídneme jako první."
     },
     "ownDish": "Chybí tu nějaké jídlo?",
     "ownDishPlaceholder": "Třeba sekaná",
@@ -631,7 +634,9 @@
     "whyHint": "Vybranou surovinu pak hlídáme i u ostatních jídel.",
     "whyOwn": "Která surovina?",
     "whySave": "Uložit i surovinu",
-    "whyNothing": "Nic konkrétního"
+    "whyNothing": "Nic konkrétního",
+    "loveColumn": "Miluju to",
+    "loveItem": "Miluju: {name}"
   },
   "account": {
     "title": "Účet",
@@ -827,7 +832,8 @@
       "resultHint": "Odškrtni, co už máš doma. Zbytek přidej do seznamu.",
       "aiWarning": "Tenhle rozpis navrhla AI. Zkontroluj suroviny i množství.",
       "another": "Jiné jídlo",
-      "aiNotice": "Jídla, která tu nejsou, rozepíše AI. Dostane jen název jídla."
+      "aiNotice": "Jídla, která tu nejsou, rozepíše AI. Dostane jen název jídla.",
+      "favourites": "Tvoje nejoblíbenější"
     },
     "craving": {
       "tab": "Podle chuti",
@@ -864,7 +870,8 @@
       "like": "{name}: uloženo do „mám rád“. Podobné tipy půjdou výš.",
       "dislike": "{name}: uloženo do „nemám rád“. Příště bude na konci.",
       "never": "{name} už neuvidíš.",
-      "undone": "{name}: změna v profilu je vrácená."
+      "undone": "{name}: změna v profilu je vrácená.",
+      "love": "{name}: uloženo mezi nejoblíbenější. Podobné tipy půjdou nejvýš."
     },
     "real": {
       "show": "Skutečné produkty",

@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, Check, Plus, ShieldAlert, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Ban, Check, Heart, Plus, ShieldAlert, ThumbsDown, ThumbsUp } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
@@ -21,6 +21,7 @@ import { normalizeText } from "@/lib/text";
 import { AiNotice, AiProblemMessage, type Problem } from "./ai-messages";
 import { RealProducts } from "./real-products";
 
+type Rating = "love" | "like" | "dislike" | "never";
 type Texts = { name: string; description: string; search: string };
 type AiList = { ideas: FoodIdea[]; texts: Map<string, Texts> };
 
@@ -63,7 +64,7 @@ export function CravingMode({ craving: initial }: { craving: Craving | null }) {
   const [text, setText] = useState("");
   const [ai, setAi] = useState<AiList | null>(null);
   const [state, setState] = useState<"idle" | "pending" | Problem>("idle");
-  const [change, setChange] = useState<{ kind: "like" | "dislike" | "never" | "undone"; name: string; before: Pick<typeof profile, "likes" | "dislikes"> } | null>(null);
+  const [change, setChange] = useState<{ kind: Rating | "undone"; name: string; before: Pick<typeof profile, "likes" | "dislikes"> } | null>(null);
 
   const textsOf = (idea: FoodIdea): Texts =>
     ai?.texts.get(idea.id) ?? {
@@ -93,14 +94,17 @@ export function CravingMode({ craving: initial }: { craving: Craving | null }) {
   };
 
   const same = (name: string) => (e: FoodEntry) => normalizeText(e.label) === normalizeText(name);
-  const rate = (name: string, kind: "like" | "dislike" | "never") => {
+  const rate = (name: string, kind: Rating) => {
     const before = { likes: profile.likes, dislikes: profile.dislikes };
     const label = name.slice(0, 60);
     const likes = profile.likes.filter((e) => !same(label)(e));
     const dislikes = profile.dislikes.filter((e) => !same(label)(e));
-    const was = kind === "like" ? profile.likes.some(same(label)) : profile.dislikes.some((e) => same(label)(e) && Boolean(e.never) === (kind === "never"));
-    const entry: FoodEntry = { label, kind: "other", ingredient: null, ...(kind === "never" && { never: true }) };
-    if (!was) (kind === "like" ? likes : dislikes).push(entry);
+    const positive = kind === "like" || kind === "love";
+    const was = positive
+      ? profile.likes.some((e) => same(label)(e) && Boolean(e.love) === (kind === "love"))
+      : profile.dislikes.some((e) => same(label)(e) && Boolean(e.never) === (kind === "never"));
+    const entry: FoodEntry = { label, kind: "other", ingredient: null, ...(kind === "never" && { never: true }), ...(kind === "love" && { love: true }) };
+    if (!was) (positive ? likes : dislikes).push(entry);
     void saveProfile({ likes: likes.slice(-100), dislikes: dislikes.slice(-100) });
     setChange({ kind: was ? "undone" : kind, name, before });
   };
@@ -159,7 +163,7 @@ export function CravingMode({ craving: initial }: { craving: Craving | null }) {
               return (
                 <Idea
                   key={`${r.idea.id}-${texts.name}`} item={r} texts={texts} onRate={(kind) => rate(texts.name, kind)}
-                  liked={profile.likes.some(same(texts.name.slice(0, 60)))} disliked={profile.dislikes.some(same(texts.name.slice(0, 60)))}
+                  liked={profile.likes.find(same(texts.name.slice(0, 60)))} disliked={profile.dislikes.some(same(texts.name.slice(0, 60)))}
                 />
               );
             })}
@@ -172,8 +176,8 @@ export function CravingMode({ craving: initial }: { craving: Craving | null }) {
 }
 
 function Idea({ item, texts, liked, disliked, onRate }: {
-  item: ReturnType<typeof recommend>["items"][number]; texts: Texts; liked: boolean; disliked: boolean;
-  onRate: (kind: "like" | "dislike" | "never") => void;
+  item: ReturnType<typeof recommend>["items"][number]; texts: Texts; liked: FoodEntry | undefined; disliked: boolean;
+  onRate: (kind: Rating) => void;
 }) {
   const t = useTranslations();
   const format = useFormatter();
@@ -215,7 +219,8 @@ function Idea({ item, texts, liked, disliked, onRate }: {
           {t(onList ? "rec.added" : "rec.add")}
         </Button>
         <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>{t(open ? "shop.real.hide" : "shop.real.show")}</Button>
-        <Button variant="outline" className={toggle} aria-pressed={liked} onClick={() => onRate("like")}><ThumbsUp aria-hidden />{t("rec.like")}</Button>
+        <Button variant="outline" className={`${toggle} aria-pressed:[&_svg]:fill-current`} aria-pressed={Boolean(liked?.love)} onClick={() => onRate("love")}><Heart aria-hidden />{t("rec.love")}</Button>
+        <Button variant="outline" className={toggle} aria-pressed={Boolean(liked && !liked.love)} onClick={() => onRate("like")}><ThumbsUp aria-hidden />{t("rec.like")}</Button>
         <Button variant="outline" className={toggle} aria-pressed={disliked} onClick={() => onRate("dislike")}><ThumbsDown aria-hidden />{t("rec.dislike")}</Button>
         <Button variant="ghost" onClick={() => onRate("never")}><Ban aria-hidden />{t("rec.never")}</Button>
       </div>

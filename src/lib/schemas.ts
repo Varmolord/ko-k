@@ -60,6 +60,8 @@ export const foodEntrySchema = z.object({
   ingredient: z.string().trim().min(1).max(60).nullable(),
   /** "Už nikdy": z návrhů zmizí úplně, nejen že klesne. */
   never: z.boolean().optional(),
+  /** "Miluju to": patří do "mám rád" a mezi nejoblíbenější. */
+  love: z.boolean().optional(),
 });
 export type FoodEntry = z.infer<typeof foodEntrySchema>;
 

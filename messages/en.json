@@ -118,7 +118,8 @@
     "showAll": "Show all",
     "liked": "You like: {list}.",
     "tastes": "Tastes you enjoy: {list}.",
-    "added": "On the list"
+    "added": "On the list",
+    "love": "Love it"
   },
   "compare": {
     "title": "What do you want to compare?",
@@ -363,7 +364,9 @@
     "likesFood": "Ingredients I like",
     "dislikesFood": "Ingredients I don't like",
     "likesDish": "Dishes I like",
-    "dislikesDish": "Dishes I don't like"
+    "dislikesDish": "Dishes I don't like",
+    "lovesDish": "Favourite dishes",
+    "lovesFood": "Favourite ingredients"
   },
   "samples": {
     "stores": {
@@ -615,11 +618,11 @@
     "save": "Save",
     "ingredients": {
       "title": "Which ingredients do you like?",
-      "why": "Tap thumbs up or down. Only the ones you care about."
+      "why": "Tap the heart, thumbs up or thumbs down. Only the ones you care about."
     },
     "dishes": {
       "title": "And which dishes?",
-      "why": "Your favourites will be offered first when you shop."
+      "why": "Dishes with a heart come first when you shop."
     },
     "ownDish": "Is a dish missing?",
     "ownDishPlaceholder": "Try meatloaf",
@@ -631,7 +634,9 @@
     "whyHint": "We'll watch for the chosen ingredient in other dishes too.",
     "whyOwn": "Which ingredient?",
     "whySave": "Save the ingredient too",
-    "whyNothing": "Nothing specific"
+    "whyNothing": "Nothing specific",
+    "loveColumn": "I love it",
+    "loveItem": "I love: {name}"
   },
   "account": {
     "title": "Account",
@@ -827,7 +832,8 @@
       "resultHint": "Untick what you already have. Add the rest to your list.",
       "aiWarning": "AI suggested this breakdown. Check the ingredients and amounts.",
       "another": "Another dish",
-      "aiNotice": "AI breaks down dishes not listed here. It only gets the dish name."
+      "aiNotice": "AI breaks down dishes not listed here. It only gets the dish name.",
+      "favourites": "Your favourites"
     },
     "craving": {
       "tab": "By craving",
@@ -864,7 +870,8 @@
       "like": "{name}: saved to your likes. It will rank higher.",
       "dislike": "{name}: saved to your dislikes. It will come last next time.",
       "never": "You won't see {name} again.",
-      "undone": "{name}: profile change undone."
+      "undone": "{name}: profile change undone.",
+      "love": "{name}: saved to your favourites. Similar ideas will rank highest."
     },
     "real": {
       "show": "Real products",

@@ -1,6 +1,6 @@
 "use client";
 
-import { ThumbsDown, ThumbsUp } from "lucide-react";
+import { Heart, ThumbsDown, ThumbsUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,13 @@ import { normalizeText } from "@/lib/text";
 import { cn } from "@/lib/utils";
 
 type Lists = Pick<Profile, "likes" | "dislikes">;
-type Opinion = keyof Lists;
+type Opinion = "love" | "like" | "dislike";
+
+const opinions = [
+  { id: "love", Icon: Heart, column: "loveColumn", label: "loveItem", pressed: "aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:[&_svg]:fill-current" },
+  { id: "like", Icon: ThumbsUp, column: "likeColumn", label: "likeItem", pressed: "aria-pressed:border-positive aria-pressed:bg-positive aria-pressed:text-background" },
+  { id: "dislike", Icon: ThumbsDown, column: "dislikeColumn", label: "dislikeItem", pressed: "aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background" },
+] as const;
 
 const commonIngredients: IngredientId[] = [
   "onion", "garlic", "mushroom", "tomato", "bellPepper", "dill", "fish", "chicken", "pork", "beef", "hardCheese", "olive", "spinach", "coriander",
@@ -23,7 +29,7 @@ const commonIngredients: IngredientId[] = [
 const keyOf = (e: FoodEntry) => (e.kind === "ingredient" && e.ingredient ? `id:${normalizeText(e.ingredient)}` : `text:${normalizeText(e.label)}`);
 const without = (list: FoodEntry[], entry: FoodEntry) => list.filter((e) => keyOf(e) !== keyOf(entry));
 
-/** Seznam, kde u každé položky stačí ťuknout na palec nahoru nebo dolů. */
+/** Seznam, kde u každé položky stačí ťuknout na srdce, palec nahoru nebo dolů. */
 export function PreferenceEditor({ kind, value, onChange }: {
   kind: "ingredient" | "dish";
   value: Lists;
@@ -33,7 +39,7 @@ export function PreferenceEditor({ kind, value, onChange }: {
   const dishes = useTranslations("dishes");
   const food = useFoodLabel();
   const [text, setText] = useState("");
-  /** Právě připsané položky, které ještě čekají na palec. */
+  /** Právě připsané položky, které ještě čekají na hodnocení. */
   const [fresh, setFresh] = useState<FoodEntry[]>([]);
   const [choose, setChoose] = useState<{ label: string; options: readonly IngredientId[] } | null>(null);
   const [why, setWhy] = useState<FoodEntry | null>(null);
@@ -49,14 +55,21 @@ export function PreferenceEditor({ kind, value, onChange }: {
   const commonKeys = new Set(common.map(keyOf));
   const sorted = [...rows.filter((e) => !commonKeys.has(keyOf(e))), ...common];
 
-  const has = (list: Opinion, entry: FoodEntry) => value[list].some((e) => keyOf(e) === keyOf(entry));
+  const opinionOn = (entry: FoodEntry): Opinion | null => {
+    const liked = value.likes.find((e) => keyOf(e) === keyOf(entry));
+    if (liked) return liked.love ? "love" : "like";
+    return value.dislikes.some((e) => keyOf(e) === keyOf(entry)) ? "dislike" : null;
+  };
   const rate = (entry: FoodEntry, opinion: Opinion) => {
-    const on = has(opinion, entry);
+    const on = opinionOn(entry) === opinion;
+    const { label, kind: entryKind, ingredient: main } = entry;
+    const rated: FoodEntry = { label, kind: entryKind, ingredient: main, ...(opinion === "love" && { love: true }) };
+    const list = opinion === "dislike" ? "dislikes" : "likes";
     const next: Lists = { likes: without(value.likes, entry), dislikes: without(value.dislikes, entry) };
-    if (!on) next[opinion] = [...next[opinion], entry].slice(-100);
+    if (!on) next[list] = [...next[list], rated].slice(-100);
     else if (!commonKeys.has(keyOf(entry)) && !fresh.some((e) => keyOf(e) === keyOf(entry))) setFresh([entry, ...fresh]);
     onChange(next);
-    setWhy(!on && opinion === "dislikes" && entry.kind !== "ingredient" ? entry : null);
+    setWhy(!on && opinion === "dislike" && entry.kind !== "ingredient" ? entry : null);
   };
   const add = (...entries: FoodEntry[]) => {
     setFresh([...entries.filter((e) => !rows.some((r) => keyOf(r) === keyOf(e))), ...fresh]);
@@ -101,22 +114,22 @@ export function PreferenceEditor({ kind, value, onChange }: {
 
       <div className="max-w-xl">
         <div aria-hidden className="flex items-end justify-end gap-2 border-b-4 border-rail pb-2 text-sm font-semibold">
-          <span className="w-16 text-center leading-tight">{t("likeColumn")}</span>
-          <span className="w-16 text-center leading-tight">{t("dislikeColumn")}</span>
+          {opinions.map((o) => <span key={o.id} className="w-14 text-center leading-tight sm:w-16">{t(o.column)}</span>)}
         </div>
         <ul>
           {sorted.map((entry) => {
             const name = food.entry(entry);
-            const isFresh = fresh.some((e) => keyOf(e) === keyOf(entry)) && !has("likes", entry) && !has("dislikes", entry);
+            const current = opinionOn(entry);
+            const isFresh = current === null && fresh.some((e) => keyOf(e) === keyOf(entry));
             return (
               <li key={keyOf(entry)} className={cn("border-b", isFresh && "bg-card")}>
                 <div className="flex items-center gap-2 py-1.5">
                   <span className="min-w-0 flex-1 text-lg break-words first-letter:uppercase">{name}</span>
-                  {([["likes", ThumbsUp, "likeItem"], ["dislikes", ThumbsDown, "dislikeItem"]] as const).map(([opinion, Icon, label]) => (
+                  {opinions.map(({ id, Icon, label, pressed }) => (
                     <Button
-                      key={opinion} type="button" variant="outline" aria-pressed={has(opinion, entry)} aria-label={t(label, { name })}
-                      onClick={() => rate(entry, opinion)}
-                      className={cn("w-16 aria-pressed:text-primary-foreground", opinion === "likes" ? "aria-pressed:border-positive aria-pressed:bg-positive aria-pressed:text-background" : "aria-pressed:border-primary aria-pressed:bg-primary")}
+                      key={id} type="button" variant="outline" aria-pressed={current === id} aria-label={t(label, { name })}
+                      onClick={() => rate(entry, id)}
+                      className={cn("w-14 px-0 sm:w-16", pressed)}
                     >
                       <Icon aria-hidden />
                     </Button>
