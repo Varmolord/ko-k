@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { itemActions } from "@/lib/item-actions";
 import { findLink } from "@/lib/find-link";
 import { createListStore, emptyOutbox, enqueue, isEmpty, overlay, type Outbox, type SyncReply } from "@/lib/list-sync";
 import type { ListItem } from "@/lib/schemas";
@@ -80,6 +81,15 @@ describe("synchronizace seznamu", () => {
     expect(store.get().status).toBe("gone");
     expect(transport.mock.calls.length).toBeLessThanOrEqual(2);
   });
+});
+
+it("odebere surovinu jen pro vybrané jídlo, poslední ji smaže celou", () => {
+  let items = [item(1, { uses: [{ dish: "Svíčková", amount: 20, unit: "g" }, { dish: "Řízek", amount: 40, unit: "g" }] })];
+  const { removeUses } = itemActions(() => items, (c) => (items = overlay(items, { ...emptyOutbox, ...c })));
+  removeUses(items[0]!.id, ["Svíčková"]);
+  expect(items[0]!.uses.map((u) => u.dish)).toEqual(["Řízek"]);
+  removeUses(items[0]!.id, ["Řízek"]);
+  expect(items).toEqual([]);
 });
 
 it("ve sdíleném textu najde odkaz", () => {

@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { RemoveUses } from "./remove-uses";
 import { NativeSelect } from "@/components/ui/native-select";
 import type { ItemActions } from "@/lib/item-actions";
 import { isEmpty, type ListState } from "@/lib/list-sync";
@@ -76,11 +77,13 @@ export function ListBody({ title, level = 1, items, actions, state, note, empty 
   );
 }
 
-function Row({ item, actions: { updateItem, removeItems } }: { item: ListItem; actions: ItemActions }) {
+function Row({ item, actions: { updateItem, removeItems, removeUses } }: { item: ListItem; actions: ItemActions }) {
   const t = useTranslations("list");
   const unit = useTranslations("shop.unit");
   const format = useFormatter();
   const { name, uses } = item;
+  const dishes = [...new Set(uses.map((u) => u.dish))];
+  const [asking, setAsking] = useState(false);
   const amount = (u: { amount: number; unit: "g" | "ml" | "pcs" }) => unit(u.unit, { amount: format.number(u.amount, { maximumFractionDigits: 2 }) });
   return (
     <li className="flex items-center gap-1 py-1">
@@ -120,9 +123,16 @@ function Row({ item, actions: { updateItem, removeItems } }: { item: ListItem; a
         onClick={() => updateItem(item.id, { quantity: item.quantity + 1 })}
       ><Plus aria-hidden /></Button>
       </>}
-      <Button variant="ghost" size="icon" aria-label={t("remove", { name })} onClick={() => removeItems([item.id])}>
+      <Button variant="ghost" size="icon" aria-label={t("remove", { name })} onClick={() => (dishes.length > 1 ? setAsking(true) : removeItems([item.id]))}>
         <X aria-hidden />
       </Button>
+      {asking && (
+        <RemoveUses
+          name={name} total={totals(uses).map(amount).join(" + ")}
+          dishes={dishes.map((dish) => ({ dish, amount: (all) => totals(uses.filter((u) => all.includes(u.dish))).map(amount).join(" + ") }))}
+          onClose={() => setAsking(false)} onRemove={(chosen) => { setAsking(false); removeUses(item.id, chosen); }}
+        />
+      )}
     </li>
   );
 }

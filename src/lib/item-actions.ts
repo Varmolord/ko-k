@@ -10,6 +10,8 @@ export type ItemActions = {
   addDish: (dish: string, needs: Need[]) => void;
   updateItem: (id: string, patch: ItemPatch) => void;
   removeItems: (ids: string[]) => void;
+  /** Odebere surovinu jen pro vybraná jídla. Když žádné nezbude, zmizí celá. */
+  removeUses: (id: string, dishes: string[]) => void;
 };
 
 export function newId(): string {
@@ -33,6 +35,12 @@ export function itemActions(get: () => ListItem[], change: (c: { save?: ListItem
     updateItem: (id, patch) => {
       const current = get().find((i) => i.id === id);
       if (current) change({ save: [{ ...current, ...patch }] });
+    },
+    removeUses: (id, dishes) => {
+      const item = get().find((i) => i.id === id);
+      if (!item) return;
+      const uses = item.uses.filter((u) => !dishes.includes(u.dish));
+      change(uses.length ? { save: [{ ...item, uses }] } : { remove: [id] });
     },
     removeItems: (ids) => {
       if (ids.length) change({ remove: ids });

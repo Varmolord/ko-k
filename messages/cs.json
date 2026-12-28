@@ -331,6 +331,15 @@
       "stopText": "Odkaz přestane hned fungovat všem, kdo ho mají.",
       "stopped": "Sdílení je zrušené, starý odkaz už neplatí.",
       "failed": "Nepovedlo se to. Zkus to znovu."
+    },
+    "removeUses": {
+      "title": "Co chceš odebrat?",
+      "hint": "{name}, celkem {total}",
+      "all": "Vybrat všechno, {total}",
+      "none": "Zrušit výběr",
+      "choose": "Vyber, co odebrat",
+      "confirm": "Odebrat {amount}",
+      "close": "Zavřít"
     }
   },
   "wallet": {

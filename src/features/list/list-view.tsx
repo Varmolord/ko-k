@@ -13,7 +13,7 @@ import { ShareList } from "./share-list";
 
 export function ListView() {
   const t = useTranslations("list");
-  const { ready, data: { items }, list, addItem, addDish, updateItem, removeItems } = useUserData();
+  const { ready, data: { items }, list, addItem, addDish, updateItem, removeItems, removeUses } = useUserData();
   const [shared, setShared] = useState<string[]>([]);
   useLiveList(list?.store ?? null, list?.state.channel ?? null);
   useEffect(() => {
@@ -24,7 +24,7 @@ export function ListView() {
   return (
     <div className="grid gap-10">
       <ListBody
-        title={t("title")} items={items} state={list?.state} actions={{ addItem, addDish, updateItem, removeItems }}
+        title={t("title")} items={items} state={list?.state} actions={{ addItem, addDish, updateItem, removeItems, removeUses }}
         note={
           <>
             {shared.length > 0 && (

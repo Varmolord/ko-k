@@ -331,6 +331,15 @@
       "stopText": "The link will stop working right away for everyone who has it.",
       "stopped": "Sharing is off, the old link no longer works.",
       "failed": "That didn't work. Try again."
+    },
+    "removeUses": {
+      "title": "What do you want to remove?",
+      "hint": "{name}, {total} in total",
+      "all": "Select everything, {total}",
+      "none": "Clear selection",
+      "choose": "Choose what to remove",
+      "confirm": "Remove {amount}",
+      "close": "Close"
     }
   },
   "wallet": {
