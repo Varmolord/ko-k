@@ -122,6 +122,8 @@ export const compareItemSchema = z.object({
   loadedAt: z.iso.datetime(),
   price: z.number().positive().max(10_000_000).nullable(),
   foreignCurrency: z.string().max(3).nullable(),
+  /** Skladem podle obchodu v čase načtení, null = neuvedeno. */
+  inStock: z.boolean().nullable(),
   amount: amountSchema.nullable(),
   quality: z.number().min(0).max(100).nullable(),
   ratingCount: z.number().nullable(),

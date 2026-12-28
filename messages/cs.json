@@ -234,6 +234,10 @@
       "sample": "smyšlená ukázka"
     },
     "sourceLabel": "Zdroj",
+    "stock": "Dostupnost",
+    "inStock": "Skladem",
+    "soldOut": "Podle obchodu vyprodáno",
+    "winnerSoldOut": "Pozor, {name} je podle obchodu vyprodané zboží.",
     "byHand": "zadáno ručně",
     "size": "Balení",
     "prioritiesHint": "Podle vybraných určíme vítěze. Všechny váží stejně.",

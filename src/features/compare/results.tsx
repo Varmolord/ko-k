@@ -37,7 +37,7 @@ export function Results({ items }: { items: CompareItem[] }) {
     priorities: result.counted, notCounted: result.skipped, winner: winners.map((w) => w.name),
     products: eligible.map((i) => ({
       name: i.name, score: result.scores[eligible.indexOf(i)] ?? null, price: cells.price(i), unitPrice: cells.unit(i),
-      rating: cells.quality(i), composition: cells.composition(i), durability: cells.durability(i), warranty: cells.warranty(i),
+      rating: cells.quality(i), composition: cells.composition(i), durability: cells.durability(i), warranty: cells.warranty(i), availability: cells.stock(i),
     })),
   });
 
@@ -64,6 +64,9 @@ export function Results({ items }: { items: CompareItem[] }) {
             <p className="mt-2">{t(eligible.length < 2 ? "needSafe" : wanted.length === 0 && chosen ? "noPriority" : "noData")}</p>
           </>
         )}
+        {winners.filter((w) => w.inStock === false).map((w) => (
+          <p key={w.key} className="mt-1 font-semibold">{t("winnerSoldOut", { name: w.name })}</p>
+        ))}
         {result.skipped.length > 0 && <p>{t("skipped", { list: list(result.skipped) })}</p>}
         {eligible.length < items.length && <p className="font-semibold">{t("excluded", { list: format.list(items.filter((i) => !eligible.includes(i)).map((i) => i.name)) })}</p>}
       </div>
@@ -145,6 +148,7 @@ function Table({ items }: { items: CompareItem[] }) {
     { label: t("price"), cell: cells.price, best: hasUnits ? undefined : "price", manual: "price" },
     ...(items.some((i) => i.amount) ? [{ label: t("size"), cell: cells.amount, manual: "amount" as const }] : []),
     ...(hasUnits ? [{ label: t("unitPrice"), cell: cells.unit, best: "price" as const }] : []),
+    ...(items.some((i) => i.inStock !== null) ? [{ label: t("stock"), cell: cells.stock }] : []),
     ...optional.map((k) => ({ label: t(k), cell: cells[k], best: k, manual: k })),
     ...extraNames.map((name) => ({ label: name, cell: (i: CompareItem) => i.extra.find((e) => e.name === name)?.value ?? t("unknown") })),
     { label: t("sourceLabel"), cell: cells.source },

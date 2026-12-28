@@ -234,6 +234,10 @@
       "sample": "made-up sample"
     },
     "sourceLabel": "Source",
+    "stock": "Availability",
+    "inStock": "In stock",
+    "soldOut": "Sold out, according to the shop",
+    "winnerSoldOut": "Note: {name} is sold out, according to the shop.",
     "byHand": "entered by hand",
     "size": "Pack",
     "prioritiesHint": "The winner is based on these. All weigh the same.",

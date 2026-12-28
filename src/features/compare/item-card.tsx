@@ -32,6 +32,7 @@ export function ItemCard({ item, note, onChange, onRemove }: {
           ) : cells.source(item)}
           {(item.source === "url" || item.source === "off") && `, ${t("compare.loadedAt", { time: cells.loaded(item) })}`}
         </p>
+        {item.inStock === false && <p className="mt-1 font-semibold text-destructive">{t("compare.soldOut")}</p>}
         {conflicts.length > 0 ? (
           <p className="mt-1 flex items-start gap-2 font-semibold text-destructive">
             <ShieldAlert className="mt-0.5 size-5 shrink-0" aria-hidden />

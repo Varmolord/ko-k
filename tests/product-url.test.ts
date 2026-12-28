@@ -89,10 +89,10 @@ describe("čtení stránky produktu", () => {
     expect(parseProductPage(ld({ "@context": "https://schema.org", "@graph": [{ "@type": "WebPage" }, {
       "@type": "Product", name: "Mléko &amp; med 6× 1,5 l", brand: { "@type": "Brand", name: "Test" },
       aggregateRating: { ratingValue: "4,5", reviewCount: 12 },
-      offers: { "@type": "Offer", price: "1 290,50", priceCurrency: "CZK", hasWarrantyPromise: { durationOfWarranty: { value: 2, unitCode: "ANN" } } },
+      offers: { "@type": "Offer", price: "1 290,50", priceCurrency: "CZK", availability: "https://schema.org/OutOfStock", hasWarrantyPromise: { durationOfWarranty: { value: 2, unitCode: "ANN" } } },
       additionalProperty: [{ name: "Výdrž baterie", value: "až 30 hodin" }, { name: "Barva", value: "modrá" }, { name: "Prázdné", value: "" }],
     }] }))).toEqual({
-      name: "Mléko & med 6× 1,5 l", brand: "Test", price: 1290.5, foreignCurrency: null, amount: { value: 9000, unit: "ml" },
+      name: "Mléko & med 6× 1,5 l", brand: "Test", price: 1290.5, foreignCurrency: null, inStock: false, amount: { value: 9000, unit: "ml" },
       quality: 90, ratingCount: 12, warranty: 24, durability: { value: 30, unit: "hours" }, extra: [{ name: "Výdrž baterie", value: "až 30 hodin" }, { name: "Barva", value: "modrá" }],
     });
   });
@@ -102,7 +102,7 @@ describe("čtení stránky produktu", () => {
   });
   it("umí souhrnnou nabídku a poškozený blok přeskočí", () => {
     const html = `<script type="application/ld+json">{rozbité</script>${ld({ "@type": ["Product"], name: "Y", offers: { "@type": "AggregateOffer", lowPrice: 99, priceCurrency: "CZK" } })}`;
-    expect(parseProductPage(html)).toMatchObject({ name: "Y", price: 99 });
+    expect(parseProductPage(html)).toMatchObject({ name: "Y", price: 99, inStock: null });
   });
   it("jako zálohu použije Open Graph", () => {
     expect(parseProductPage(`<meta property="og:title" content="Káva 250 g"><meta content='199' property='product:price:amount'><meta property="product:price:currency" content="CZK">`))

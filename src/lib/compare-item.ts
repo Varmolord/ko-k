@@ -17,7 +17,7 @@ export function toCompared(item: CompareItem): ComparedProduct {
 
 export function emptyItem(key: string, name: string, loadedAt: string): CompareItem {
   return {
-    key, name, brand: null, source: "manual", url: null, loadedAt, price: null, foreignCurrency: null, amount: null, quality: null,
+    key, name, brand: null, source: "manual", url: null, loadedAt, price: null, foreignCurrency: null, inStock: null, amount: null, quality: null,
     ratingCount: null, nutriscore: null, durability: null, warranty: null, extra: [], allergens: null, traces: [], ingredients: null,
     category: null, manual: [],
   };

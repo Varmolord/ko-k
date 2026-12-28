@@ -25,6 +25,7 @@ export function useItemFormat() {
         : t("compare.rating", { value: p.quality }),
     composition: (p: CompareItem) => (p.nutriscore ? t("compare.nutriscore", { grade: p.nutriscore.toUpperCase() }) : unknown),
     durability: (p: CompareItem) => (p.durability ? t(`compare.duration.${p.durability.unit}`, { value: p.durability.value }) : unknown),
+    stock: (p: CompareItem) => (p.inStock === null ? unknown : t(p.inStock ? "compare.inStock" : "compare.soldOut")),
     warranty: (p: CompareItem) => (p.warranty === null ? unknown : t("compare.months", { value: p.warranty })),
     source: (p: CompareItem) =>
       p.source === "manual" ? t("compare.source.manual") : p.source === "sample" ? t("compare.source.sample")

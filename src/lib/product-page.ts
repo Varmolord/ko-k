@@ -6,6 +6,7 @@ export type PageProduct = {
   /** Cena v Kč. Jiné měny nepřepočítáváme. */
   price: number | null;
   foreignCurrency: string | null;
+  inStock: boolean | null;
   amount: Amount | null;
   /** Hodnocení zákazníků přepočtené na 0–100. */
   quality: number | null;
@@ -97,6 +98,14 @@ function readOffer(product: Json): { price: number | null; currency: string | nu
   return { price: null, currency: null, offer: null };
 }
 
+/** Jen jednoznačné stavy, předobjednávka a podobné zůstávají neuvedené. */
+function readStock(value: unknown): boolean | null {
+  const state = clean(value, 80)?.replace(/^.*\//, "").replace(/\s/g, "").toLowerCase();
+  if (state === undefined) return null;
+  if (["instock", "limitedavailability", "onlineonly"].includes(state)) return true;
+  return ["outofstock", "soldout", "discontinued", "oos"].includes(state) ? false : null;
+}
+
 function fromJsonLd(html: string): PageProduct | null {
   const nodes: Json[] = [];
   for (const match of html.matchAll(/<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script\s*>/gi)) {
@@ -142,6 +151,7 @@ function fromJsonLd(html: string): PageProduct | null {
     brand: clean(isObject(brand) ? brand.name : brand, 60),
     price: currency === "CZK" ? price : null,
     foreignCurrency: price !== null && currency !== "CZK" ? (currency ?? "?") : null,
+    inStock: readStock(offer?.availability),
     amount: parseAmount(clean(product.size, 40) ?? "") ?? parseAmount(name),
     quality: ratingValue !== null && ratingValue > 0 && best > 0 && ratingValue <= best ? Math.round((ratingValue / best) * 100) : null,
     ratingCount: isObject(rating) ? parseNumber(rating.ratingCount ?? rating.reviewCount) : null,
@@ -166,6 +176,7 @@ function fromOpenGraph(html: string): PageProduct | null {
     name, brand: clean(meta.get("product:brand"), 60),
     price: currency === "CZK" ? price : null,
     foreignCurrency: price !== null && currency !== "CZK" ? (currency ?? "?") : null,
+    inStock: readStock(meta.get("product:availability") ?? meta.get("og:availability")),
     amount: parseAmount(name), quality: null, ratingCount: null, warranty: null, durability: null, extra: [],
   };
 }
