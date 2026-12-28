@@ -13,10 +13,10 @@ V **Authentication > URL Configuration** nastav:
 
 ## 3. Proměnné
 Ve Vercelu v **Settings > Environment Variables** (a místně v `.env.local`) vyplň podle `.env.example`:
-- `NEXT_PUBLIC_SUPABASE_URL` a `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` z **Project Settings > API Keys**
+- `SUPABASE_URL` a `SUPABASE_PUBLISHABLE_KEY` z okna **Connect** (fungují i s předponou `NEXT_PUBLIC_`)
 - `OPERATOR_NAME` a `OPERATOR_EMAIL`, objeví se v podmínkách a zásadách soukromí
 
-Secret (service role) klíč aplikace nepotřebuje. Po změně proměnných spusť nové nasazení.
+`SUPABASE_SECRET_KEY` ani `SUPABASE_JWKS_URL` aplikace nepotřebuje, do Vercelu je nedávej. Po změně proměnných spusť nové nasazení.
 
 ## 4. E-maily
 Vestavěné odesílání Supabase doručuje jen členům tvého týmu a pouští 2 zprávy za hodinu. Stačí na vyzkoušení.

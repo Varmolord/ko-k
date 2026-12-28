@@ -1,7 +1,9 @@
 import { z } from "zod";
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+// Supabase nabízí stejné hodnoty pod dvěma názvy, podle záložky Server nebo Framework.
+// Čte je jen server, takže předpona NEXT_PUBLIC_ není potřeba.
+const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+const key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 /** Bez těchto proměnných běží aplikace v režimu hosta a účty jsou vypnuté. */
 export const supabaseConfig = url && key ? { url, key } : null;
