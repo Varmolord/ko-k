@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { findLink } from "@/lib/find-link";
 import { CompareView } from "@/features/compare/compare-view";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,6 +11,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export const maxDuration = 40;
 
 export default async function Page({ searchParams }: PageProps<"/porovnavac">) {
-  const { rezim } = await searchParams;
-  return <CompareView mode={rezim === "lepsi" ? "better" : "compare"} />;
+  const { rezim, url, text, title } = await searchParams;
+  // Parametry url, text a title posílá telefon po ťuknutí na Sdílet, viz manifest.
+  const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : null);
+  return <CompareView mode={rezim === "lepsi" ? "better" : "compare"} shared={findLink(one(url), one(text), one(title))} />;
 }

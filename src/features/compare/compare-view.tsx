@@ -15,7 +15,7 @@ import { Results } from "./results";
 const MAX = 5;
 
 /** Porovnání žije jen v paměti stránky, přepnutí režimu ho nesmaže. */
-export function CompareView({ mode }: { mode: "compare" | "better" }) {
+export function CompareView({ mode, shared }: { mode: "compare" | "better"; shared: string | null }) {
   const t = useTranslations("compare");
   const { ready } = useUserData();
   const [items, setItems] = useState<CompareItem[]>([]);
@@ -39,7 +39,7 @@ export function CompareView({ mode }: { mode: "compare" | "better" }) {
             <AddProduct
               key={mode}
               label={t(mode === "compare" ? "add.label" : items.length ? "add.labelMore" : "add.labelOne")}
-              taken={items.map((i) => i.key)} showSample={items.length === 0} onAdd={add}
+              taken={items.map((i) => i.key)} showSample={items.length === 0} shared={shared} onAdd={add}
               onSample={(sample) => setItems(mode === "compare" ? sample.slice(0, 3) : sample)}
             />
           ) : (

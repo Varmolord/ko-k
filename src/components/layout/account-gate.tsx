@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { acceptTerms, importGuest, signOut } from "@/app/ucet/actions";
+import { acceptTerms, importGuest } from "@/app/ucet/actions";
+import { SignOut } from "@/components/sign-out";
 import { Button } from "@/components/ui/button";
 import { CheckRow } from "@/components/ui/check-row";
 import { useUserData } from "@/components/user-data";
@@ -45,7 +46,7 @@ export function AccountUnavailable() {
       <p className="max-w-prose">{t("unavailable")}</p>
       <div className="flex flex-wrap gap-3">
         <Button onClick={() => window.location.reload()}>{t("reload")}</Button>
-        <form action={signOut}><Button variant="outline">{t("signOut")}</Button></form>
+        <SignOut variant="outline" />
       </div>
     </div>
   );
@@ -132,7 +133,7 @@ function TermsForm() {
       {state === "failed" && <p role="alert" className="font-semibold text-destructive">{t("errors.generic")}</p>}
       <div className="flex flex-wrap gap-3">
         <Button disabled={!terms || state === "pending"} onClick={submit}>{t("continue")}</Button>
-        <form action={signOut}><Button variant="ghost">{t("signOut")}</Button></form>
+        <SignOut variant="ghost" />
       </div>
     </div>
   );

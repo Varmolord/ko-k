@@ -1,26 +1,33 @@
 "use client";
 
+import { ClipboardPaste } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { addProduct, loadSample, type AddResult } from "@/app/porovnavac/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { findLink } from "@/lib/find-link";
 import { emptyItem } from "@/lib/compare-item";
 import type { CompareItem } from "@/lib/schemas";
 import { EditDialog } from "./edit-dialog";
 
+const never = () => () => {};
 const isUrl = (text: string) => /^(https?:\/\/|www\.)/i.test(text.trim());
 
-export function AddProduct({ label, taken, showSample, onAdd, onSample }: {
+export function AddProduct({ label, taken, showSample, shared, onAdd, onSample }: {
   label: string;
   taken: string[];
   showSample: boolean;
+  /** Odkaz poslaný do aplikace přes Sdílet v telefonu. */
+  shared: string | null;
   onAdd: (items: CompareItem[]) => void;
   onSample: (items: CompareItem[]) => void;
 }) {
   const t = useTranslations("compare");
   const id = useId();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(shared ?? "");
+  const [pasteFailed, setPasteFailed] = useState(false);
+  const canPaste = useSyncExternalStore(never, () => typeof navigator.clipboard?.readText === "function", () => false);
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<Exclude<AddResult, { type: "item" }> | null>(null);
   const [manual, setManual] = useState<CompareItem | null>(null);
@@ -31,8 +38,7 @@ export function AddProduct({ label, taken, showSample, onAdd, onSample }: {
     setResult(null);
     setManual(null);
   };
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const load = async (text: string) => {
     if (text.trim().length < 2) return;
     setPending(true);
     setResult(null);
@@ -41,6 +47,26 @@ export function AddProduct({ label, taken, showSample, onAdd, onSample }: {
     if (answer.type === "item") done(answer.item);
     else setResult(answer);
   };
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void load(text);
+  };
+  const paste = async () => {
+    const clip = (await navigator.clipboard.readText().catch(() => "")).trim().slice(0, 2000);
+    if (!clip) return setPasteFailed(true);
+    const link = findLink(clip) ?? clip;
+    setPasteFailed(false);
+    setText(link);
+    if (isUrl(link)) void load(link);
+  };
+  const started = useRef(false);
+  useEffect(() => {
+    if (!shared || started.current) return;
+    started.current = true;
+    // Adresa se vyčistí, aby obnovení stránky nenačítalo produkt znovu.
+    window.history.replaceState(null, "", "/porovnavac");
+    void load(shared);
+  });
   const startManual = () =>
     setManual(emptyItem(`manual-${Date.now()}`, isUrl(text) ? "" : text.trim().slice(0, 120), new Date().toISOString()));
 
@@ -56,12 +82,14 @@ export function AddProduct({ label, taken, showSample, onAdd, onSample }: {
         <p id={`${id}-hint`} className="text-muted-foreground sm:col-span-2">{t("add.hint")}</p>
       </form>
       <div className="flex flex-wrap items-center gap-2">
+        {canPaste && <Button variant="outline" onClick={paste}><ClipboardPaste aria-hidden />{t("add.paste")}</Button>}
         <Button variant="outline" onClick={startManual}>{t("add.manual")}</Button>
         {showSample && (["oat", "headphones"] as const).map((set) => (
           <Button key={set} variant="ghost" onClick={async () => onSample(await loadSample(set).catch(() => []))}>{t(`sample.${set}`)}</Button>
         ))}
       </div>
 
+      {pasteFailed && <p role="alert" className="font-semibold">{t("add.pasteFailed")}</p>}
       <div role="status" className="max-w-2xl empty:hidden">
         {result?.type === "problem" && (
           <div className="rounded-md border-2 border-input bg-card px-4 py-3">

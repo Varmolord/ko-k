@@ -53,7 +53,7 @@ export async function loadAccount({ supabase, userId, email }: Session): Promise
     supabase.from("health_profiles").select(healthColumns).eq("user_id", userId).maybeSingle(),
     supabase.from("consents").select("kind, granted").eq("user_id", userId).order("id", { ascending: true }),
     // Hvězdička schválně: nová verze aplikace tak načte seznam i před spuštěním migrace.
-    supabase.from("list_items").select("*").eq("user_id", userId).order("created_at"),
+    supabase.from("list_items").select("*").eq("user_id", userId).order("created_at").order("id"),
     loadWallet({ supabase, userId }),
   ]);
   const error = profile.error ?? health.error ?? consents.error ?? items.error;

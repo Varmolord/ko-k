@@ -1,14 +1,16 @@
 "use server";
 
+import { randomBytes, randomUUID } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { LOCALE_COOKIE } from "@/i18n/config";
-import { healthRow, itemRow, loadAccount, loadWallet, profileRow, walletCrypto } from "@/lib/account";
+import { healthRow, loadAccount, loadWallet, profileRow, walletCrypto } from "@/lib/account";
 import { cardProblem, isPaymentCard } from "@/lib/cards";
 import { HEALTH_CONSENT_VERSION, TERMS_VERSION } from "@/lib/consents";
+import { announce, check, loadSharing, upsertItems } from "@/lib/list-server";
 import {
-  allergenSchema, dietSchema, listItemSchema, profileSchema, userDataSchema, walletItemSchema, type Health, type ListItem, type UserData, type WalletItem,
+  allergenSchema, dietSchema, profileSchema, userDataSchema, walletItemSchema, type Health, type UserData, type WalletItem,
 } from "@/lib/schemas";
 import { providerSchema } from "@/lib/supabase/config";
 import { createClient, getSession } from "@/lib/supabase/server";
@@ -126,10 +128,10 @@ export async function updatePassword(_: FormState, form: FormData): Promise<Form
   return error ? { error: authError(error.code) } : { done: true };
 }
 
+/** Přesměruje až klient, nejdřív totiž maže data ze zařízení. */
 export async function signOut() {
   const supabase = await createClient();
   await supabase?.auth.signOut({ scope: "local" });
-  redirect("/");
 }
 
 /** Spustí zápis jménem přihlášeného a chybu zaloguje bez osobních údajů. */
@@ -144,10 +146,6 @@ async function write(run: (session: NonNullable<Awaited<ReturnType<typeof getSes
     return { ok: false };
   }
 }
-const check = ({ error }: { error: { code?: string; message: string } | null }) => {
-  if (error) throw new Error(`${error.code ?? "?"} ${error.message}`);
-};
-
 export async function acceptTerms(marketing: boolean): Promise<Result> {
   return write(async ({ supabase }) => {
     const rows = [{ kind: "terms", granted: true, version: TERMS_VERSION }];
@@ -188,34 +186,26 @@ export async function removeHealth(): Promise<Result> {
   });
 }
 
-type Database = NonNullable<Awaited<ReturnType<typeof getSession>>>["supabase"];
+const newToken = () => randomBytes(32).toString("base64url");
 
-async function upsertItems(supabase: Database, userId: string, items: ListItem[], ignoreDuplicates = false) {
-  const rows = items.map((i) => ({ user_id: userId, ...itemRow(i) }));
-  const options = { onConflict: "id", ignoreDuplicates };
-  const saved = await supabase.from("list_items").upsert(rows, options);
-  if (saved.error?.code !== "PGRST204") return check(saved);
-  // Sloupec "uses" ještě neexistuje. Položky uložíme aspoň bez jídel, seznam se nesmí ztratit.
-  console.error("Chybí migrace 20261228220000_list_item_uses.sql");
-  const withoutUses = rows.map((r) => {
-    const row: Partial<typeof r> = { ...r };
-    delete row.uses;
-    return row;
-  });
-  check(await supabase.from("list_items").upsert(withoutUses, options));
+/** Odkaz ke sdílení seznamu, null = nesdílí se. `available` je false, když chybí migrace. */
+export async function getSharing(): Promise<{ available: boolean; token: string | null }> {
+  const session = await getSession();
+  const sharing = session && (await loadSharing(session.supabase, session.userId));
+  return { available: Boolean(sharing), token: sharing?.token ?? null };
 }
 
-export async function saveItems(input: unknown): Promise<Result> {
-  return write(async ({ supabase, userId }) => {
-    await upsertItems(supabase, userId, z.array(listItemSchema).min(1).max(500).parse(input));
+/** Zapne nebo zruší sdílení. Zrušený odkaz i kanál přestanou platit hned. */
+export async function setSharing(on: unknown): Promise<{ ok: boolean; token: string | null }> {
+  let token: string | null = null;
+  const result = await write(async ({ supabase, userId }) => {
+    token = z.boolean().parse(on) ? newToken() : null;
+    const before = await loadSharing(supabase, userId);
+    check(await supabase.from("list_sync").upsert({ owner_id: userId, share_token: token, channel: randomUUID() }));
+    // Komu odkaz přestal platit, ten to uvidí hned.
+    await announce(before?.channel ?? null);
   });
-}
-
-export async function deleteItems(input: unknown): Promise<Result> {
-  return write(async ({ supabase, userId }) => {
-    const ids = z.array(z.uuid()).min(1).max(500).parse(input);
-    check(await supabase.from("list_items").delete().eq("user_id", userId).in("id", ids));
-  });
+  return { ...result, token: result.ok ? token : null };
 }
 
 const walletInput = walletItemSchema.refine((i) => i.kind === "card" ? !cardProblem(i) : !i.code || !isPaymentCard(i.code));

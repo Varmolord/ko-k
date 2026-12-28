@@ -138,6 +138,7 @@ function AppSettings({ initialTheme }: { initialTheme: Theme }) {
   return (
     <section className="grid gap-6">
       <h2>{t("app")}</h2>
+      <p><Link href="/instalace" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("install")}</Link></p>
       <ChoiceGroup legend={t("language")}>
         {locales.map((l) => (
           <Choice key={l} type="radio" name="language" checked={locale === l} disabled={pending} onChange={() => changeLocale(l)}>

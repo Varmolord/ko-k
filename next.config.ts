@@ -3,6 +3,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Podle verze service worker pozná, že má stáhnout novou offline kopii.
+  env: { NEXT_PUBLIC_BUILD: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ?? String(Date.now()) },
   // Fotka kupónu, zmenšená v prohlížeči.
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
   async redirects() {

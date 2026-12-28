@@ -64,6 +64,8 @@ export function HomeView() {
         {items.length === 0 ? t("listEmpty") : left ? t("listLeft", { count: left }) : t("listDone")}
         {items.length > 0 && <Link href="/seznam" className={link}>{t("openList")}</Link>}
       </p>
+      {/* V nainstalované aplikaci odkaz nemá smysl, schová ho CSS. */}
+      <p className="standalone:hidden"><Link href="/instalace" className={link}>{t("install")}</Link></p>
     </div>
   );
 }

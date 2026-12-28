@@ -102,7 +102,8 @@
     "listEmpty": "Nákupní seznam je zatím prázdný.",
     "openList": "Otevřít seznam",
     "expiring": "Brzy vyprší:",
-    "openDeals": "Otevřít slevy"
+    "openDeals": "Otevřít slevy",
+    "install": "Přidat Košík na plochu"
   },
   "rec": {
     "hidden": "{count, plural, one {Skrytý # produkt} few {Skryté # produkty} other {Skryto # produktů}} kvůli alergii nebo dietě: {reasons}",
@@ -161,7 +162,9 @@
       "hint": "Odkaz zkopíruj ze stránky produktu v obchodě. Podle názvu hledáme potraviny.",
       "submit": "Přidat",
       "working": "Načítám",
-      "manual": "Zadat ručně"
+      "manual": "Zadat ručně",
+      "paste": "Vložit ze schránky",
+      "pasteFailed": "Schránka je prázdná, nebo k ní prohlížeč nepustil. Vlož odkaz podržením prstu v poli."
     },
     "sample": {
       "oat": "Ukázka: ovesné nápoje",
@@ -298,7 +301,37 @@
     "quantity": "{count}×",
     "usedFor": "Potřeba na:",
     "deals": "Vezmi si k pokladně",
-    "showCard": "ukázat kartu"
+    "showCard": "ukázat kartu",
+    "offline": "Jsi bez připojení. Změny se uloží, až se vrátí.",
+    "pending": "Změny jsou zatím jen v tomhle zařízení. Uložíme je, až se vrátí připojení.",
+    "shared": "Sdílený seznam",
+    "sharedN": "Sdílený seznam {n}",
+    "sharedHint": "Tenhle seznam s tebou někdo sdílí. Vidíte a upravujete ho společně.",
+    "loading": "Načítám seznam",
+    "leave": "Odebrat z tohohle zařízení",
+    "mine": "Přejít na můj seznam",
+    "goneTitle": "Tenhle odkaz už neplatí",
+    "gone": "Majitel sdílení ukončil, nebo je odkaz neúplný. Popros o nový.",
+    "share": {
+      "title": "Nakupovat společně",
+      "guest": "S účtem můžeš seznam poslat odkazem. Ten, komu ho pošleš, účet nepotřebuje.",
+      "signIn": "Přihlásit se",
+      "off": "Pošli odkaz a seznam uvidíte oba. Změny se ukážou hned a účet stačí tobě.",
+      "start": "Vytvořit odkaz",
+      "on": "Kdo má tenhle odkaz, může seznam číst i měnit. Nic jiného z účtu neuvidí.",
+      "link": "Odkaz na seznam",
+      "send": "Poslat",
+      "copy": "Zkopírovat odkaz",
+      "copied": "Odkaz je zkopírovaný.",
+      "copyFailed": "Kopírování prohlížeč nepovolil. Označ odkaz a zkopíruj ho ručně.",
+      "messageTitle": "Nákupní seznam v Košíku",
+      "stop": "Zrušit sdílení",
+      "stopSure": "Opravdu zrušit",
+      "keep": "Nechat zapnuté",
+      "stopText": "Odkaz přestane hned fungovat všem, kdo ho mají.",
+      "stopped": "Sdílení je zrušené, starý odkaz už neplatí.",
+      "failed": "Nepovedlo se to. Zkus to znovu."
+    }
   },
   "wallet": {
     "title": "Peněženka",
@@ -504,7 +537,8 @@
     "likesDish": "Jídla, která mám rád",
     "dislikesDish": "Jídla, která nemám rád",
     "lovesDish": "Nejoblíbenější jídla",
-    "lovesFood": "Nejoblíbenější suroviny"
+    "lovesFood": "Nejoblíbenější suroviny",
+    "install": "Přidat na plochu telefonu"
   },
   "samples": {
     "stores": {
@@ -843,7 +877,10 @@
       "not_sent": "Na tuhle adresu zatím neumíme e-mail poslat.",
       "session": "Odkaz vypršel. Nech si poslat nový.",
       "generic": "Nepovedlo se to. Zkus to za chvíli znovu."
-    }
+    },
+    "signOutAnyway": "Odhlásit a změny zahodit",
+    "signOutUnsaved": "Některé změny v seznamu ještě nejsou uložené. Odhlášením se ztratí, zkus to raději po připojení.",
+    "signOutFailed": "Odhlášení se nepovedlo. Zkus to znovu."
   },
   "privacy": {
     "title": "Soukromí a data",
@@ -950,6 +987,10 @@
       "wallet": {
         "title": "Peněženka",
         "text": "Karty a slevy v účtu ukládáme zašifrované a nikomu je neukazujeme. Karty čte ze skenu i fotky přímo tvoje zařízení. Fotku nebo delší text kupónu pošleme přes Vercel AI Gateway poskytovateli modelu (Google, záložně OpenAI), aby je přepsal, a sami je neukládáme. Na fotku proto nedávej nic soukromého. Hlas u kupónu je vidět jen v součtu."
+      },
+      "sharing": {
+        "title": "Sdílení a offline režim",
+        "text": "Když vytvoříš odkaz na seznam, uvidí a změní ho každý, kdo odkaz má. Tvoje jméno ani jiné údaje v něm nejsou a sdílení můžeš kdykoliv zrušit. Aby aplikace fungovala bez internetu, drží v zařízení zašifrovanou kopii seznamu a peněženky. Odhlášením se smaže."
       }
     }
   },
@@ -1046,5 +1087,51 @@
     "tofuStirFry": "Tofu se zeleninou",
     "salmonPotatoes": "Losos s bramborem",
     "pancakes": "Lívance s borůvkami"
+  },
+  "offline": {
+    "title": "Jsi bez připojení",
+    "text": "Seznam i karty tu máš uložené. Co změníš, uložíme po připojení.",
+    "savedAt": "Naposledy uloženo {time}",
+    "retry": "Zkusit znovu",
+    "checking": "Zkouším připojení",
+    "onlineTitle": "Připojení je zpátky",
+    "online": "Změny jsou odeslané. Můžeš se vrátit do celé aplikace.",
+    "back": "Zpět do aplikace",
+    "cards": "Karty a kódy"
+  },
+  "install": {
+    "title": "Košík jako aplikace",
+    "why": "Přidej si ho na plochu. Otevře se jako běžná aplikace a seznam i karty máš po ruce také bez internetu.",
+    "button": "Nainstalovat",
+    "installed": "Hotovo, Košík už máš otevřený jako aplikaci.",
+    "device": "Kde ho chceš mít?",
+    "iphone": {
+      "name": "iPhone a iPad",
+      "step1": "Otevři Košík v Safari a ťukni na Sdílet, čtverec se šipkou nahoru. Když ho nevidíš, je v nabídce se třemi tečkami.",
+      "step2": "Sjeď níž a vyber Přidat na plochu.",
+      "step3": "Potvrď Přidat. Ikona Košíku se objeví na ploše.",
+      "note": "Aplikace na ploše má vlastní úložiště. Bez účtu se do ní data z prohlížeče nepřenesou, s účtem se stačí přihlásit."
+    },
+    "android": {
+      "name": "Android",
+      "step1": "Otevři Košík v Chromu a ťukni na tři tečky vpravo nahoře.",
+      "step2": "Vyber Přidat na plochu nebo Instalovat aplikaci.",
+      "step3": "Potvrď Instalovat.",
+      "note": "Po instalaci pošleš produkt z jiné aplikace do porovnání přes Sdílet a Košík."
+    },
+    "computer": {
+      "name": "Počítač",
+      "step1": "Otevři Košík v Chromu nebo Edgi.",
+      "step2": "V adresním řádku vpravo klikni na ikonu instalace.",
+      "step3": "Potvrď Instalovat.",
+      "note": "Když ikonu nevidíš, hledej v nabídce prohlížeče volbu pro instalaci stránky jako aplikace."
+    },
+    "mac": {
+      "name": "Mac se Safari",
+      "step1": "Otevři Košík v Safari.",
+      "step2": "V horní liště otevři Soubor a vyber Přidat do Docku.",
+      "step3": "Potvrď Přidat.",
+      "note": "Funguje od macOS Sonoma."
+    }
   }
 }

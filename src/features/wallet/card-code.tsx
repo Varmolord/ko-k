@@ -4,16 +4,23 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import type { CodeType } from "@/lib/schemas";
 
+type Library = Pick<typeof import("bwip-js/browser"), "toSVG">;
+const lazy = () => import("bwip-js/browser").then((m): Library => m.default);
+
 /** Vykreslí kód z uloženého typu a hodnoty. Knihovna se stáhne až při otevření karty. */
-export function CardCode({ codeType, codeValue, store }: { codeType: CodeType; codeValue: string; store: string }) {
+export function CardCode({ codeType, codeValue, store, load = lazy }: {
+  codeType: CodeType; codeValue: string; store: string;
+  /** Offline stránka má knihovnu přibalenou, bez internetu ji není odkud stáhnout. */
+  load?: () => Promise<Library>;
+}) {
   const t = useTranslations("wallet");
   const [src, setSrc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
-    import("bwip-js/browser")
-      .then(({ default: bwip }) => {
+    load()
+      .then((bwip) => {
         const svg = bwip.toSVG({ bcid: codeType, text: codeValue, scale: 3, ...(["qrcode", "azteccode"].includes(codeType) ? {} : { height: 22 }) });
         if (active) setSrc(`data:image/svg+xml;utf8,${encodeURIComponent(svg)}`);
       })
@@ -21,7 +28,7 @@ export function CardCode({ codeType, codeValue, store }: { codeType: CodeType; c
     return () => {
       active = false;
     };
-  }, [codeType, codeValue]);
+  }, [codeType, codeValue, load]);
 
   // Displej u pokladny nezhasne. Zámek se po návratu do aplikace musí vzít znovu.
   useEffect(() => {

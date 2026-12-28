@@ -1,0 +1,79 @@
+"use client";
+
+import { Copy, Share2 } from "lucide-react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { getSharing, setSharing } from "@/app/ucet/actions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useUserData } from "@/components/user-data";
+
+/** Sdílení vlastního seznamu odkazem. Příjemce účet nepotřebuje. */
+export function ShareList() {
+  const t = useTranslations("list.share");
+  const { account, accountsEnabled, list } = useUserData();
+  const [sharing, setState] = useState<{ available: boolean; token: string | null } | null>(null);
+  const [status, setStatus] = useState<"idle" | "pending" | "copied" | "copyFailed" | "failed" | "stopped">("idle");
+  const [asking, setAsking] = useState(false);
+  const signedIn = account !== null;
+
+  useEffect(() => {
+    if (signedIn) getSharing().then(setState, () => {});
+  }, [signedIn]);
+
+  if (!accountsEnabled || (signedIn && !sharing?.available)) return null;
+  const link = sharing?.token ? `${window.location.origin}/sdileny#${sharing.token}` : null;
+
+  const change = async (on: boolean) => {
+    setStatus("pending");
+    setAsking(false);
+    const result = await setSharing(on).catch(() => ({ ok: false, token: null }));
+    if (!result.ok) return setStatus("failed");
+    setState({ available: true, token: result.token });
+    setStatus(on ? "idle" : "stopped");
+    // Se sdílením se mění i kanál pro živé změny.
+    void list?.store.refresh();
+  };
+  const copy = () => navigator.clipboard.writeText(link!).then(() => setStatus("copied"), () => setStatus("copyFailed"));
+  const send = () => navigator.share({ title: t("messageTitle"), url: link! }).catch(() => {});
+
+  return (
+    <section className="grid max-w-2xl justify-items-start gap-4 border-t-4 border-rail pt-6">
+      <h2>{t("title")}</h2>
+      {!signedIn ? (
+        <>
+          <p>{t("guest")}</p>
+          <Button asChild variant="outline"><Link href="/ucet/prihlaseni">{t("signIn")}</Link></Button>
+        </>
+      ) : link ? (
+        <>
+          <p>{t("on")}</p>
+          <label className="grid w-full gap-1 font-semibold">
+            {t("link")}
+            <Input readOnly value={link} onFocus={(e) => e.target.select()} className="font-normal" />
+          </label>
+          <div className="flex flex-wrap gap-3">
+            {typeof navigator.share === "function" && <Button onClick={send}><Share2 aria-hidden />{t("send")}</Button>}
+            <Button variant="outline" onClick={copy}><Copy aria-hidden />{t("copy")}</Button>
+            {asking ? (
+              <>
+                <Button variant="outline" className="border-destructive text-destructive hover:text-destructive" onClick={() => change(false)}>{t("stopSure")}</Button>
+                <Button variant="ghost" onClick={() => setAsking(false)}>{t("keep")}</Button>
+              </>
+            ) : (
+              <Button variant="ghost" className="text-destructive hover:text-destructive" disabled={status === "pending"} onClick={() => setAsking(true)}>{t("stop")}</Button>
+            )}
+          </div>
+          {asking && <p>{t("stopText")}</p>}
+        </>
+      ) : (
+        <>
+          <p>{t("off")}</p>
+          <Button disabled={status === "pending"} onClick={() => change(true)}><Share2 aria-hidden />{t("start")}</Button>
+        </>
+      )}
+      <p role="status" className="font-semibold empty:hidden">{(["copied", "copyFailed", "failed", "stopped"] as const).filter((s) => s === status).map((s) => t(s))}</p>
+    </section>
+  );
+}

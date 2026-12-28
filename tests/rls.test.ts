@@ -35,10 +35,11 @@ beforeAll(async () => {
   await as(ANNA, "insert into health_profiles (allergies, consent_version, consented_at) values ('{nuts}', 'v1', now())");
   await as(ANNA, "insert into list_items (id, name, category) values (gen_random_uuid(), 'Chléb', 'bakery')");
   await as(ANNA, "insert into wallet_items (id, kind, secret) values (gen_random_uuid(), 'card', 'v1.a.b')");
+  await as(ANNA, "insert into list_sync default values");
   await as(ANNA, "insert into coupon_votes (coupon_id, worked) values ('feed:1', true)");
 });
 
-const tables = ["profiles", "health_profiles", "consents", "list_items", "wallet_items", "coupon_votes"];
+const tables = ["profiles", "health_profiles", "consents", "list_items", "wallet_items", "coupon_votes", "list_sync"];
 
 describe("RLS", () => {
   it("je zapnuté na každé tabulce", async () => {
@@ -78,6 +79,38 @@ describe("peněženka a hlasy", () => {
     expect(row!.r).toEqual({ "feed:1": { worked: 1, failed: 1 } });
     await expect(as(BOB, "insert into coupon_votes (coupon_id, worked) values ('feed:1', true)")).rejects.toThrow(/duplicate key/);
     await as(BOB, "delete from coupon_votes");
+  });
+});
+
+describe("sdílení seznamu", () => {
+  const token = "A".repeat(43);
+  const sync = async (key: string, save: unknown[] = [], remove: string[] = []) =>
+    (await as<{ r: { items: { id: string; name: string }[] } | null }>(null, "select shared_list_sync($1, $2::text::jsonb, $3) as r", [key, JSON.stringify(save), remove]))[0]!.r;
+  const row = { id: "44444444-4444-4444-8444-444444444444", name: "Mléko", category: "dairy", quantity: 1, store: null, done: false, uses: [] };
+
+  it("bez platného odkazu nevydá nic", async () => {
+    expect(await sync(token)).toBeNull();
+    expect(await sync("")).toBeNull();
+    await expect(as(ANNA, "update list_sync set share_token = 'kratky'")).rejects.toThrow(/check constraint/);
+  });
+  it("s odkazem jde seznam číst i měnit bez účtu, ale nic dalšího z něj nepozná", async () => {
+    await as(ANNA, "update list_sync set share_token = $1", [token]);
+    const list = await sync(token, [row]);
+    expect(list!.items.map((i) => i.name)).toEqual(["Chléb", "Mléko"]);
+    expect(JSON.stringify(list)).not.toContain(ANNA);
+    expect((await sync(token, [], [row.id]))!.items).toHaveLength(1);
+  });
+  it("cizí položku přes odkaz nepřepíše ani nesmaže", async () => {
+    await as(BOB, "insert into list_items (id, name, category) values ($1, 'Bobovo', 'other')", [row.id]);
+    await sync(token, [{ ...row, name: "Přepsáno" }]);
+    await sync(token, [], [row.id]);
+    expect(await as(BOB, "select name from list_items")).toEqual([{ name: "Bobovo" }]);
+    await as(BOB, "delete from list_items");
+  });
+  it("neplatná data odmítne a po zrušení odkaz hned přestane platit", async () => {
+    await expect(sync(token, [{ ...row, quantity: 0 }])).rejects.toThrow(/check constraint/);
+    await as(ANNA, "update list_sync set share_token = null");
+    expect(await sync(token)).toBeNull();
   });
 });
 

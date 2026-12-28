@@ -1,0 +1,75 @@
+import "server-only";
+import type { z } from "zod";
+import { itemRow, type Session } from "./account";
+import { syncReplySchema, type syncRequestSchema } from "./list-api";
+import { LIVE_EVENT, liveTopic } from "./list-live";
+import { listItemSchema, type ListItem } from "./schemas";
+import { supabaseConfig } from "./supabase/config";
+import type { createClient } from "./supabase/server";
+
+type Database = Session["supabase"];
+type Changes = Pick<z.infer<typeof syncRequestSchema>, "save" | "remove">;
+type Reply = z.infer<typeof syncReplySchema>;
+
+export function check({ error }: { error: { code?: string; message: string } | null }) {
+  if (error) throw new Error(`${error.code ?? "?"} ${error.message}`);
+}
+
+export async function upsertItems(supabase: Database, userId: string, items: ListItem[], ignoreDuplicates = false) {
+  const rows = items.map((i) => ({ user_id: userId, ...itemRow(i) }));
+  const options = { onConflict: "id", ignoreDuplicates };
+  const saved = await supabase.from("list_items").upsert(rows, options);
+  if (saved.error?.code !== "PGRST204") return check(saved);
+  // Sloupec "uses" ještě neexistuje. Položky uložíme aspoň bez jídel, seznam se nesmí ztratit.
+  console.error("Chybí migrace 20261228220000_list_item_uses.sql");
+  const withoutUses = rows.map((r) => {
+    const row: Partial<typeof r> = { ...r };
+    delete row.uses;
+    return row;
+  });
+  check(await supabase.from("list_items").upsert(withoutUses, options));
+}
+
+/**
+ * Dá otevřeným zařízením vědět, že si mají seznam načíst znovu. Posílá server, aby zpráva
+ * odešla po každé změně bez ohledu na to, na které stránce vznikla. Data v ní nejsou.
+ */
+export async function announce(channel: string | null) {
+  if (!channel || !supabaseConfig) return;
+  await fetch(`${supabaseConfig.url}/realtime/v1/api/broadcast`, {
+    method: "POST", headers: { apikey: supabaseConfig.key, "Content-Type": "application/json" }, signal: AbortSignal.timeout(4000),
+    body: JSON.stringify({ messages: [{ topic: liveTopic(channel), event: LIVE_EVENT, payload: {} }] }),
+  }).then((r) => {
+    if (!r.ok) console.error("Realtime zprávu nepřijal:", r.status);
+  }, () => {});
+}
+
+/** Kanál a odkaz ke sdílení. null = migrace sdílení ještě neproběhla. */
+export async function loadSharing(supabase: Database, userId: string): Promise<{ channel: string; token: string | null } | null> {
+  const read = () => supabase.from("list_sync").select("channel, share_token").eq("owner_id", userId).maybeSingle();
+  let row = await read();
+  if (row.error) return null;
+  if (!row.data) {
+    await supabase.from("list_sync").upsert({ owner_id: userId }, { onConflict: "owner_id", ignoreDuplicates: true });
+    row = await read();
+  }
+  return row.data && { channel: row.data.channel, token: row.data.share_token };
+}
+
+export async function syncOwn({ supabase, userId }: Pick<Session, "supabase" | "userId">, { save, remove }: Changes): Promise<Reply> {
+  if (remove.length) check(await supabase.from("list_items").delete().eq("user_id", userId).in("id", remove));
+  if (save.length) await upsertItems(supabase, userId, save);
+  const [items, sharing] = await Promise.all([
+    supabase.from("list_items").select("*").eq("user_id", userId).order("created_at").order("id"),
+    loadSharing(supabase, userId),
+  ]);
+  check(items);
+  return { items: listItemSchema.array().parse(items.data), channel: sharing?.channel ?? null };
+}
+
+/** null = odkaz neplatí. */
+export async function syncShared(supabase: NonNullable<Awaited<ReturnType<typeof createClient>>>, token: string, { save, remove }: Changes): Promise<Reply | null> {
+  const result = await supabase.rpc("shared_list_sync", { token, save, remove });
+  check(result);
+  return result.data === null ? null : syncReplySchema.parse(result.data);
+}

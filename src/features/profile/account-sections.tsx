@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { deleteAccount, exportAccount, setMarketing, signOut } from "@/app/ucet/actions";
+import { deleteAccount, exportAccount, setMarketing } from "@/app/ucet/actions";
+import { SignOut } from "@/components/sign-out";
 import { Button } from "@/components/ui/button";
 import { CheckRow } from "@/components/ui/check-row";
 import {
@@ -13,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { useUserData } from "@/components/user-data";
 import { guestStore } from "@/lib/guest-store";
 import { guestWallet } from "@/lib/guest-wallet";
+import { clearDevice } from "@/lib/offline-store";
 import { hasUserData } from "@/lib/schemas";
 
 const link = "font-semibold text-primary underline underline-offset-4";
@@ -26,7 +28,7 @@ export function AccountSection() {
         <h2>{t("title")}</h2>
         <p className="max-w-full break-words">{t("signedInAs", { email: account.email ?? "" })}</p>
         <div className="flex flex-wrap gap-3">
-          <form action={signOut}><Button variant="outline">{t("signOut")}</Button></form>
+          <SignOut variant="outline" />
           <Button asChild variant="ghost"><Link href="/ucet/nove-heslo">{t("changePassword")}</Link></Button>
         </div>
       </section>
@@ -119,6 +121,7 @@ export function PrivacySection() {
             onConfirm={() =>
               run(async () => {
                 const { ok } = await deleteAccount();
+                if (ok) await clearDevice();
                 // Plné načtení záměrně: vyčistí z paměti stránky všechna data účtu.
                 // eslint-disable-next-line @next/next/no-location-assign-relative-destination
                 if (ok) window.location.assign("/");
@@ -135,6 +138,7 @@ export function PrivacySection() {
               title={t("clearTitle")} text={t("clearText")} button={t("clearButton")}
               onConfirm={async () => {
                 guestStore.set(null);
+                await clearDevice();
                 return guestWallet.set(() => []);
               }}
             />

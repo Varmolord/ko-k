@@ -102,7 +102,8 @@
     "listEmpty": "Your shopping list is empty.",
     "openList": "Open list",
     "expiring": "Expiring soon:",
-    "openDeals": "Open discounts"
+    "openDeals": "Open discounts",
+    "install": "Add Košík to your home screen"
   },
   "rec": {
     "hidden": "{count, plural, one {# product hidden} other {# products hidden}} because of your allergy or diet: {reasons}",
@@ -161,7 +162,9 @@
       "hint": "Copy the link from the shop's product page. Searching by name covers food.",
       "submit": "Add",
       "working": "Loading",
-      "manual": "Enter by hand"
+      "manual": "Enter by hand",
+      "paste": "Paste from clipboard",
+      "pasteFailed": "The clipboard is empty or the browser blocked it. Press and hold in the field to paste."
     },
     "sample": {
       "oat": "Sample: oat drinks",
@@ -298,7 +301,37 @@
     "quantity": "{count}×",
     "usedFor": "Needed for:",
     "deals": "Take these to the till",
-    "showCard": "show card"
+    "showCard": "show card",
+    "offline": "You're offline. Changes will be saved when you're back.",
+    "pending": "Your changes are only on this device for now. We'll save them when you're back online.",
+    "shared": "Shared list",
+    "sharedN": "Shared list {n}",
+    "sharedHint": "Someone shares this list with you. You both see and edit it.",
+    "loading": "Loading the list",
+    "leave": "Remove from this device",
+    "mine": "Go to my list",
+    "goneTitle": "This link no longer works",
+    "gone": "The owner stopped sharing, or the link is incomplete. Ask for a new one.",
+    "share": {
+      "title": "Shop together",
+      "guest": "With an account you can send your list as a link. The person you send it to doesn't need one.",
+      "signIn": "Sign in",
+      "off": "Send a link and you'll both see the list. Changes show right away, and only you need an account.",
+      "start": "Create a link",
+      "on": "Anyone with this link can read and change the list. They can't see anything else in your account.",
+      "link": "Link to the list",
+      "send": "Send",
+      "copy": "Copy link",
+      "copied": "Link copied.",
+      "copyFailed": "The browser blocked copying. Select the link and copy it by hand.",
+      "messageTitle": "Shopping list in Košík",
+      "stop": "Stop sharing",
+      "stopSure": "Yes, stop",
+      "keep": "Keep it on",
+      "stopText": "The link will stop working right away for everyone who has it.",
+      "stopped": "Sharing is off, the old link no longer works.",
+      "failed": "That didn't work. Try again."
+    }
   },
   "wallet": {
     "title": "Wallet",
@@ -504,7 +537,8 @@
     "likesDish": "Dishes I like",
     "dislikesDish": "Dishes I don't like",
     "lovesDish": "Favourite dishes",
-    "lovesFood": "Favourite ingredients"
+    "lovesFood": "Favourite ingredients",
+    "install": "Add to your home screen"
   },
   "samples": {
     "stores": {
@@ -843,7 +877,10 @@
       "not_sent": "We can't send email to this address yet.",
       "session": "The link has expired. Request a new one.",
       "generic": "That didn't work. Try again shortly."
-    }
+    },
+    "signOutAnyway": "Sign out and discard changes",
+    "signOutUnsaved": "Some list changes aren't saved yet. Signing out loses them, so better try once you're online.",
+    "signOutFailed": "Signing out failed. Try again."
   },
   "privacy": {
     "title": "Privacy and data",
@@ -950,6 +987,10 @@
       "wallet": {
         "title": "Wallet",
         "text": "Cards and discounts in your account are stored encrypted and never shown to anyone. Cards are read from the scan or photo directly on your device. A coupon photo or longer text is sent via Vercel AI Gateway to the model provider (Google, with OpenAI as backup) to be transcribed, and we don't store it. So keep anything private out of the photo. Your coupon vote is only visible in totals."
+      },
+      "sharing": {
+        "title": "Sharing and offline use",
+        "text": "When you create a link to your list, anyone who has it can see and change the list. It doesn't contain your name or other details, and you can stop sharing at any time. To work without internet, the app keeps an encrypted copy of your list and wallet on your device. Signing out deletes it."
       }
     }
   },
@@ -1046,5 +1087,51 @@
     "tofuStirFry": "Tofu stir-fry",
     "salmonPotatoes": "Salmon with potatoes",
     "pancakes": "Pancakes"
+  },
+  "offline": {
+    "title": "You're offline",
+    "text": "Your list and cards are saved here. We'll save your changes once you're connected.",
+    "savedAt": "Last saved {time}",
+    "retry": "Try again",
+    "checking": "Checking the connection",
+    "onlineTitle": "You're back online",
+    "online": "Your changes have been sent. You can go back to the full app.",
+    "back": "Back to the app",
+    "cards": "Cards and codes"
+  },
+  "install": {
+    "title": "Košík as an app",
+    "why": "Add it to your home screen. It opens like any other app, with your list and cards at hand even without internet.",
+    "button": "Install",
+    "installed": "Done, you already have Košík open as an app.",
+    "device": "Where do you want it?",
+    "iphone": {
+      "name": "iPhone and iPad",
+      "step1": "Open Košík in Safari and tap Share, the square with an arrow pointing up. If you can't see it, it's in the three-dot menu.",
+      "step2": "Scroll down and choose Add to Home Screen.",
+      "step3": "Confirm with Add. The Košík icon appears on your home screen.",
+      "note": "The home screen app has its own storage. Without an account your browser data won't carry over; with one, just sign in."
+    },
+    "android": {
+      "name": "Android",
+      "step1": "Open Košík in Chrome and tap the three dots at the top right.",
+      "step2": "Choose Add to Home screen or Install app.",
+      "step3": "Confirm with Install.",
+      "note": "Once installed, you can send a product from another app to the comparison with Share and Košík."
+    },
+    "computer": {
+      "name": "Computer",
+      "step1": "Open Košík in Chrome or Edge.",
+      "step2": "Click the install icon at the right of the address bar.",
+      "step3": "Confirm with Install.",
+      "note": "If you can't see the icon, look in the browser menu for an option to install the page as an app."
+    },
+    "mac": {
+      "name": "Mac with Safari",
+      "step1": "Open Košík in Safari.",
+      "step2": "In the menu bar open File and choose Add to Dock.",
+      "step3": "Confirm with Add.",
+      "note": "Works from macOS Sonoma."
+    }
   }
 }
