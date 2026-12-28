@@ -94,3 +94,31 @@ describe("omezení a smazání účtu", () => {
     for (const table of tables) expect((await db.query(`select * from ${table}`)).rows).toEqual([]);
   });
 });
+
+describe("limity AI", () => {
+  const take = async (user: string | null, key?: string) =>
+    (await as<{ ok: boolean }>(user, "select consume_ai_quota($1) as ok", [key ?? null]))[0]?.ok;
+  it("host má 3 dotazy denně, přihlášený 20", async () => {
+    const guest = [];
+    for (let i = 0; i < 4; i++) guest.push(await take(null, "a"));
+    expect(guest).toEqual([true, true, true, false]);
+    expect(await take(null, "b")).toBe(true);
+    const user = [];
+    for (let i = 0; i < 21; i++) user.push(await take(BOB));
+    expect(user.filter(Boolean)).toHaveLength(20);
+    expect(user.at(-1)).toBe(false);
+  });
+  it("společný strop hostů neomezí přihlášené", async () => {
+    let allowed = 0;
+    for (let i = 0; i < 70; i++) if (await take(null, `x${i}`)) allowed++;
+    expect(allowed).toBeLessThan(60);
+    await db.query("delete from ai_usage where subject = $1", [BOB]);
+    expect(await take(BOB)).toBe(true);
+  });
+  it("počítadlo nejde číst ani přepsat", async () => {
+    for (const user of [null, BOB]) {
+      await expect(as(user, "select * from ai_usage")).rejects.toThrow(/permission denied/);
+      await expect(as(user, "delete from ai_usage")).rejects.toThrow(/permission denied/);
+    }
+  });
+});

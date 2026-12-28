@@ -4,7 +4,7 @@ Bez Supabase aplikace běží v režimu hosta. Účty zapneš takhle.
 
 ## 1. Projekt a databáze
 1. Na supabase.com založ projekt, region zvol v EU (například Frankfurt).
-2. Otevři **SQL Editor**, vlož obsah `supabase/migrations/20261223170000_accounts.sql` a spusť ho jednou.
+2. Otevři **SQL Editor**, spusť postupně všechny soubory ze složky `supabase/migrations`, každý jednou.
 
 ## 2. Adresy
 V **Authentication > URL Configuration** nastav:

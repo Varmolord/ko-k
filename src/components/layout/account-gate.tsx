@@ -52,14 +52,17 @@ export function AccountUnavailable() {
 
 function useTransfer() {
   const { guest, replaceData } = useUserData();
+  const router = useRouter();
   const [state, setState] = useState<"idle" | "pending" | "failed">("idle");
   const run = useCallback(async () => {
     setState("pending");
     const result = await importGuest(guest).catch(() => ({ ok: false as const }));
     if (!result.ok) return setState("failed");
+    // Kdo má nastavení hotové z doby bez účtu, průvodce podruhé nepotřebuje.
+    if (result.data.profile.onboardedAt && window.location.pathname === "/pruvodce") router.replace("/");
     replaceData(result.data);
     guestStore.set(null);
-  }, [guest, replaceData]);
+  }, [guest, replaceData, router]);
   return { state, run };
 }
 

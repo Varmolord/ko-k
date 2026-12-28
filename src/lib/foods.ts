@@ -1,4 +1,5 @@
-import { normalizeText } from "./matching";
+import type { Allergen, Category } from "./schemas";
+import { normalizeText } from "./text";
 
 /**
  * Slovník surovin. Klíče jsou shodné s `ingredients` u produktů a mají překlad
@@ -45,6 +46,40 @@ export const ingredients = {
   strawberry: ["jahody", "jahoda", "strawberry", "strawberries"],
   lemon: ["citron", "citrón", "lemon"],
   elderflower: ["bezový květ", "bezinka", "elderflower"],
+  beef: ["hovězí maso", "hovězí", "beef"],
+  pork: ["vepřové maso", "vepřové", "pork"],
+  chicken: ["kuřecí maso", "kuřecí", "kuře", "chicken"],
+  mince: ["mleté maso", "mince", "minced meat"],
+  salmon: ["losos", "salmon"],
+  tofu: ["tofu"],
+  cream: ["smetana", "cream"],
+  butter: ["máslo", "butter"],
+  hardCheese: ["tvrdý sýr", "parmazán", "sýr", "hard cheese", "cheese"],
+  flour: ["hladká mouka", "mouka", "flour"],
+  breadcrumbs: ["strouhanka", "breadcrumbs"],
+  dumplings: ["houskový knedlík", "knedlíky", "knedlík", "bread dumplings"],
+  bread: ["chléb", "chleba", "bread"],
+  pasta: ["těstoviny", "pasta"],
+  rice: ["rýže", "rice"],
+  carrot: ["mrkev", "carrot", "carrots"],
+  parsleyRoot: ["petržel", "parsley root"],
+  cucumber: ["okurka", "cucumber"],
+  cannedTomato: ["krájená rajčata", "rajčata v plechovce", "chopped tomatoes"],
+  cranberry: ["brusinky", "cranberries"],
+  mustard: ["hořčice", "mustard"],
+  stock: ["vývar", "bujón", "stock"],
+  soySauce: ["sójová omáčka", "soy sauce"],
+  coconutMilk: ["kokosové mléko", "coconut milk"],
+  curryPaste: ["kari pasta", "curry paste"],
+  tahini: ["sezamová pasta", "tahini"],
+  marjoram: ["majoránka", "marjoram"],
+  caraway: ["kmín", "caraway"],
+  sugar: ["cukr", "sugar"],
+  vinegar: ["ocet", "vinegar"],
+  oil: ["olej", "oil"],
+  peanut: ["arašídy", "peanuts"],
+  corn: ["kukuřice", "corn"],
+  mango: ["mango"],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IngredientId = keyof typeof ingredients;
@@ -53,6 +88,7 @@ export const isIngredientId = (value: string): value is IngredientId => Object.h
 
 /** Jídla, u kterých je hlavní surovina jednoznačná. Odvození uživatel vždy potvrzuje. */
 const dishes: Partial<Record<IngredientId, readonly string[]>> = {
+  beef: ["guláš", "gulash", "goulash"],
   dill: ["koprovka", "koprová omáčka", "koprová polévka", "kulajda", "dill sauce"],
   bellPepper: ["plněná paprika", "plněné papriky", "stuffed peppers"],
   tomato: ["rajská", "rajská omáčka", "rajská polévka", "rajčatová polévka", "gazpacho", "tomato soup", "tomato sauce"],
@@ -93,5 +129,45 @@ for (const id of ingredientIds) {
 for (const [word, options] of Object.entries(ambiguous)) index.set(normalizeText(word), { type: "ambiguous", options });
 
 export function matchFood(text: string): FoodMatch {
-  return index.get(normalizeText(text).replace(/\s+/g, " ")) ?? { type: "unknown" };
+  return index.get(normalizeText(text)) ?? { type: "unknown" };
+}
+
+type Info = { category: Category; allergens?: readonly Allergen[] };
+
+/** Kde surovinu v obchodě hledat a jaké alergeny běžně obsahuje. */
+const details: Partial<Record<IngredientId, Info>> = {
+  fish: { category: "dairy", allergens: ["fish"] },
+  salmon: { category: "dairy", allergens: ["fish"] },
+  beef: { category: "dairy" }, pork: { category: "dairy" }, chicken: { category: "dairy" }, mince: { category: "dairy" },
+  liver: { category: "dairy" }, tripe: { category: "dairy" },
+  tofu: { category: "dairy", allergens: ["soy"] },
+  milk: { category: "dairy", allergens: ["milk"] },
+  cream: { category: "dairy", allergens: ["milk"] },
+  butter: { category: "dairy", allergens: ["milk"] },
+  hardCheese: { category: "dairy", allergens: ["milk"] },
+  blueCheese: { category: "dairy", allergens: ["milk"] },
+  egg: { category: "dairy", allergens: ["eggs"] },
+  bread: { category: "bakery", allergens: ["gluten"] },
+  dumplings: { category: "bakery", allergens: ["gluten", "eggs", "milk"] },
+  breadcrumbs: { category: "pantry", allergens: ["gluten"] },
+  flour: { category: "pantry", allergens: ["gluten"] },
+  pasta: { category: "pantry", allergens: ["gluten"] },
+  mustard: { category: "pantry", allergens: ["mustard"] },
+  stock: { category: "pantry", allergens: ["celery"] },
+  soySauce: { category: "pantry", allergens: ["soy", "gluten"] },
+  curryPaste: { category: "pantry", allergens: ["crustaceans"] },
+  tahini: { category: "pantry", allergens: ["sesame"] },
+  hazelnut: { category: "pantry", allergens: ["nuts"] },
+  peanut: { category: "pantry", allergens: ["peanuts"] },
+  celeriac: { category: "produce", allergens: ["celery"] },
+  rice: { category: "pantry" }, lentil: { category: "pantry" }, chickpea: { category: "pantry" }, bean: { category: "pantry" }, pea: { category: "pantry" },
+  cannedTomato: { category: "pantry" }, cranberry: { category: "pantry" }, coconutMilk: { category: "pantry" }, coconut: { category: "pantry" },
+  marjoram: { category: "pantry" }, caraway: { category: "pantry" }, paprikaSpice: { category: "pantry" }, sugar: { category: "pantry" },
+  vinegar: { category: "pantry" }, oil: { category: "pantry" }, cocoa: { category: "pantry" }, caramel: { category: "pantry" }, olive: { category: "pantry" },
+};
+
+/** Suroviny bez vlastního záznamu jsou čerstvé ovoce a zelenina. */
+export function ingredientInfo(id: IngredientId): Required<Info> {
+  const { category, allergens = [] } = details[id] ?? { category: "produce" as const };
+  return { category, allergens };
 }

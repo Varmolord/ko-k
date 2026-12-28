@@ -1,7 +1,7 @@
-import type { Product } from "@/lib/schemas";
+import type { FoodIdea } from "@/lib/schemas";
 
 /** Obecný obal nakreslený podle tvaru a barvy. Záměrně nenapodobuje žádnou značku. */
-export function Package({ pack, className }: { pack: Product["pack"]; className?: string }) {
+export function Package({ pack, className }: { pack: FoodIdea["pack"]; className?: string }) {
   const { color, accent } = pack;
   const shade = "rgba(0,0,0,.16)";
   return (

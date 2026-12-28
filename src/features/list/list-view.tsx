@@ -69,7 +69,7 @@ export function ListView() {
         <div className="grid justify-items-start gap-3">
           <h2>{t("list.empty")}</h2>
           <p>{t("list.emptyText")}</p>
-          <Button asChild variant="outline"><Link href="/doporuceni">{t("list.suggest")}</Link></Button>
+          <Button asChild variant="outline"><Link href="/nakoupit">{t("list.suggest")}</Link></Button>
         </div>
       ) : (
         <div className="grid gap-8">

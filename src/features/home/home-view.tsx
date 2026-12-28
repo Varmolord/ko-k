@@ -1,88 +1,82 @@
 "use client";
 
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
-import { CravingPicker } from "@/components/craving-picker";
-import { useDiscountText } from "@/components/discount-value";
-import { useSampleState } from "@/components/sample-state";
-import { Shelf } from "@/components/shelf/shelf";
+import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+import { Package } from "@/components/shelf/package";
+import { Button } from "@/components/ui/button";
 import { useUserData } from "@/components/user-data";
-import { sampleProducts } from "@/data/samples";
-import { couponStatus } from "@/lib/coupons";
-import { recommend } from "@/lib/matching";
+import type { FoodIdea } from "@/lib/schemas";
 
-const link = "font-semibold text-primary underline underline-offset-4";
+const link = "inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4";
 
+const shopping: FoodIdea["pack"][] = [
+  { shape: "carton", color: "#3b7fb5", accent: "#eaf5ff" },
+  { shape: "jar", color: "#c5301f", accent: "#fff4e4" },
+  { shape: "bottle", color: "#e8b02c", accent: "#fffbe6" },
+  { shape: "bag", color: "#4d8a3f", accent: "#efffe6" },
+];
+const comparing: FoodIdea["pack"][] = [
+  { shape: "tub", color: "#5a4fa3", accent: "#e9e4ff" },
+  { shape: "tub", color: "#d9661f", accent: "#ffe9c7" },
+];
+
+/** Jedna otázka, dvě odpovědi. Kdo ještě nic nenastavil, vidí nejdřív jen nastavení. */
 export function HomeView() {
-  const t = useTranslations();
-  const format = useFormatter();
-  const discountText = useDiscountText();
-  const { coupons, today } = useSampleState();
-  const { ready, data: { profile, health, items } } = useUserData();
+  const t = useTranslations("home");
+  const { ready, data: { profile, items } } = useUserData();
+  if (!ready) return <h1>{t("title")}</h1>;
+  const left = items.filter((i) => !i.done).length;
 
-  const picks = recommend(sampleProducts, profile, health, null).items.slice(0, 5).map((r) => r.product);
-  const left = items.filter((i) => !i.done);
-  const expiring = coupons.filter((c) => couponStatus(c, today) === "expiring");
+  if (!profile.onboardedAt) {
+    return (
+      <div className="grid gap-10">
+        <section className="grid justify-items-start gap-6">
+          <h1 className="max-w-3xl">{t("startTitle")}</h1>
+          <p className="max-w-prose text-xl">{t("startText")}</p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Button asChild className="h-14 px-7 text-xl"><Link href="/pruvodce">{t("startButton")}</Link></Button>
+            <Link href="/nakoupit" className={link}>{t("startSkip")}</Link>
+          </div>
+        </section>
+        <ol className="grid gap-x-8 gap-y-5 sm:grid-cols-3">
+          {([1, 2, 3] as const).map((n) => (
+            <li key={n} className="flex gap-4 border-t-4 border-rail pt-4">
+              <span aria-hidden className="font-label text-5xl leading-none font-extrabold text-primary">{n}</span>
+              <span><strong className="block text-lg">{t(`step${n}.title`)}</strong>{t(`step${n}.text`)}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    );
+  }
 
   return (
-    <div className="grid gap-12 lg:gap-16">
-      <section className="grid gap-6">
-        <h1>{t("home.title")}</h1>
-        <CravingPicker />
-        {ready && !profile.onboardedAt && (
-          <p className="max-w-prose">
-            {t("home.guide")} <Link href="/pruvodce" className={link}>{t("home.guideLink")}</Link>
-          </p>
-        )}
-      </section>
-
-      <section className="grid min-w-0 gap-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h2>{t("home.shelf")}</h2>
-          <Link href="/doporuceni" className={link}>{t("home.shelfLink")}</Link>
-        </div>
-        {/* Dokud nejsou načtené alergie, regál nic nenabízí. */}
-        <Shelf products={ready ? picks : []} label={t("home.shelf")} />
-      </section>
-
-      <div className="grid gap-12 md:grid-cols-2 md:gap-10">
-        <section className="grid content-start gap-4">
-          <h2>{left.length ? t("home.listLeft", { count: left.length }) : t(items.length ? "home.listDone" : "home.listEmpty")}</h2>
-          {left.length > 0 && (
-            <ul className="divide-y border-y">
-              {left.slice(0, 4).map((i) => (
-                <li key={i.id} className="flex justify-between gap-4 py-2.5">
-                  <span className="min-w-0 break-words">{i.name}</span>
-                  <span className="shrink-0 text-muted-foreground">{t("list.quantity", { count: i.quantity })}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p><Link href="/seznam" className={link}>{t("home.openList")}</Link></p>
-        </section>
-
-        <section className="grid content-start gap-4">
-          <h2>{t("home.expiring")}</h2>
-          {expiring.length === 0 && <p className="text-muted-foreground">{t("home.noExpiring")}</p>}
-          {expiring.map((c) => (
-            <div key={c.id} className="flex gap-4 border-y py-3">
-              <p className="font-label self-start rounded-sm bg-paper-sale px-2.5 pt-1.5 pb-1 text-4xl leading-none font-extrabold text-paper-ink">
-                {discountText(c.discount)}
-              </p>
-              <div>
-                <p className="font-semibold">{t(`samples.stores.${c.store}`)}</p>
-                <p>{t(`samples.coupons.${c.id}`)}</p>
-                {c.validUntil && (
-                  <p className="text-muted-foreground">
-                    {t("wallet.valid")} {format.dateTime(new Date(`${c.validUntil}T12:00:00Z`), { day: "numeric", month: "long" })}
-                  </p>
-                )}
-              </div>
-            </div>
-          ))}
-          <p><Link href="/penezenka" className={link}>{t("home.openWallet")}</Link></p>
-        </section>
+    <div className="grid gap-8">
+      <h1>{profile.nickname ? t("titleName", { name: profile.nickname }) : t("title")}</h1>
+      <div className="grid gap-5 md:grid-cols-2">
+        <Tile href="/nakoupit" title={t("shop.title")} text={t("shop.text")} packs={shopping} />
+        <Tile href="/porovnavac" title={t("compare.title")} text={t("compare.text")} packs={comparing} />
       </div>
+      <p className="flex flex-wrap items-center gap-x-4 text-lg">
+        {items.length === 0 ? t("listEmpty") : left ? t("listLeft", { count: left }) : t("listDone")}
+        {items.length > 0 && <Link href="/seznam" className={link}>{t("openList")}</Link>}
+      </p>
     </div>
+  );
+}
+
+function Tile({ href, title, text, packs }: { href: string; title: string; text: string; packs: FoodIdea["pack"][] }): ReactNode {
+  return (
+    <Link href={href} className="group grid overflow-hidden rounded-lg border-2 border-input bg-card hover:border-primary">
+      <span aria-hidden className="flex items-end justify-center gap-4 px-4 pt-6">
+        {packs.map((pack, i) => <Package key={i} pack={pack} className="h-24 w-auto sm:h-32" />)}
+      </span>
+      <span aria-hidden className="h-3 bg-rail" />
+      <span className="grid gap-1.5 p-5">
+        <span className="font-label text-5xl leading-none font-extrabold text-primary group-hover:underline">{title}</span>
+        <span className="text-lg">{text}</span>
+      </span>
+    </Link>
   );
 }

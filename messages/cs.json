@@ -3,17 +3,17 @@
     "name": "Košík",
     "description": "Open-source pomocník pro chytré nákupy",
     "skip": "Přeskočit na obsah",
-    "sample": "Obchody, produkty, ceny, slevy a karty jsou zatím smyšlené ukázky. Profil a nákupní seznam jsou tvoje."
+    "sample": "Tahle stránka zatím ukazuje smyšlená data: obchody, produkty, ceny, slevy i karty."
   },
   "nav": {
     "label": "Hlavní navigace",
     "home": "Domů",
-    "recommendations": "Doporučení",
-    "compare": "Porovnávač",
+    "compare": "Porovnat",
     "list": "Seznam",
     "listLong": "Nákupní seznam",
     "wallet": "Peněženka",
-    "profile": "Můj profil"
+    "profile": "Můj profil",
+    "shop": "Nakoupit"
   },
   "common": {
     "unknown": "neuvedeno",
@@ -63,7 +63,7 @@
   },
   "categories": {
     "produce": "Ovoce a zelenina",
-    "dairy": "Mléčné a chlazené",
+    "dairy": "Maso, mléčné a chlazené",
     "bakery": "Pečivo",
     "pantry": "Trvanlivé",
     "snacks": "Svačiny",
@@ -72,45 +72,53 @@
     "other": "Ostatní"
   },
   "home": {
-    "title": "Na co máš dnes chuť?",
-    "placeholder": "Třeba polévka nebo zázvor",
-    "inputLabel": "Na co máš chuť",
-    "submit": "Najít",
-    "shelf": "Na regálu pro tebe",
-    "shelfLink": "Všechna doporučení",
-    "listLeft": "{count, plural, one {Zbývá koupit # položku} few {Zbývá koupit # položky} other {Zbývá koupit # položek}}",
-    "listDone": "Všechno je koupené",
-    "openList": "Otevřít seznam",
-    "expiring": "Brzy vyprší",
-    "noExpiring": "V příštích třech dnech nic nevyprší.",
-    "openWallet": "Otevřít peněženku",
-    "listEmpty": "Seznam je zatím prázdný",
-    "guide": "Doporučení ti sednou víc, když vyplníš chuťový profil.",
-    "guideLink": "Vyplnit chuťový profil"
+    "title": "Co potřebuješ?",
+    "titleName": "Co potřebuješ, {name}?",
+    "startTitle": "Řekni, co ti chutná. Nákup připravíme podle toho.",
+    "startText": "Vybereš, co máš a nemáš rád, a aplikace ti poskládá nákupní seznam na jídlo, na které máš chuť.",
+    "startButton": "Nastavit, co mi chutná",
+    "startSkip": "Přeskočit a rovnou nakoupit",
+    "step1": {
+      "title": "Nastav chutě",
+      "text": "Suroviny, jídla a alergie. Zabere to asi 2 minuty."
+    },
+    "step2": {
+      "title": "Vyber jídlo nebo chuť",
+      "text": "Dostaneš seznam surovin i s množstvím."
+    },
+    "step3": {
+      "title": "Odškrtávej v obchodě",
+      "text": "Seznam máš v telefonu po ruce."
+    },
+    "shop": {
+      "title": "Nakoupit",
+      "text": "Připrav si seznam podle jídla nebo chuti"
+    },
+    "compare": {
+      "title": "Porovnat produkty",
+      "text": "Zjisti, který se ti víc vyplatí"
+    },
+    "listLeft": "{count, plural, one {Na seznamu zbývá # položka.} few {Na seznamu zbývají # položky.} other {Na seznamu zbývá # položek.}}",
+    "listDone": "Všechno ze seznamu je koupené.",
+    "listEmpty": "Nákupní seznam je zatím prázdný.",
+    "openList": "Otevřít seznam"
   },
   "rec": {
-    "title": "Doporučení",
-    "resultsFor": "Výsledky pro „{query}“",
-    "clear": "Zrušit hledání",
-    "hint": "Zatím se hledá jen v názvech ukázkových produktů. Doporučení od AI přijde ve fázi 3.",
     "hidden": "{count, plural, one {Skrytý # produkt} few {Skryté # produkty} other {Skryto # produktů}} kvůli alergii nebo dietě: {reasons}",
-    "contains": "Alergeny: {list}",
-    "noAllergens": "Alergeny: žádné uvedené",
+    "contains": "Obvykle obsahuje: {list}. Zkontroluj etiketu.",
+    "noAllergens": "Obvykle bez hlavních alergenů. Zkontroluj etiketu.",
     "unverified": "Složení neověřeno, zkontroluj etiketu",
-    "disliked": "Obsahuje {list}, máš to v „nemám rád“",
+    "disliked": "Obsahuje {list}, to je na tvém seznamu „nemám rád“",
     "add": "Přidat do seznamu",
-    "added": "V seznamu",
     "like": "Líbí",
     "dislike": "Nelíbí",
     "never": "Už nikdy",
-    "removed": "{name} už neuvidíš.",
     "emptyTitle": "Tady nic nezbylo",
-    "empty": "Zkus jinou chuť, nebo zobraz všechna doporučení.",
+    "empty": "Zkus jinou chuť, nebo zobraz všechny tipy.",
     "showAll": "Zobrazit vše",
-    "search": "Vyhledat: {term}",
     "liked": "Máš v oblibě: {list}.",
     "tastes": "Sedí ti chuť: {list}.",
-    "noProfile": "Zatím neznám tvůj vkus ani alergie, takže nic neřadím ani neskrývám."
+    "added": "V seznamu"
   },
   "compare": {
     "title": "Porovnávač",
@@ -175,7 +183,7 @@
     "deal": "slevu {discount}",
     "card": "věrnostní kartu",
     "openWallet": "Otevřít peněženku",
-    "quantity": "{count} ks"
+    "quantity": "{count}×"
   },
   "wallet": {
     "title": "Peněženka",
@@ -238,11 +246,9 @@
       "quick": "rychlé vaření",
       "discover": "objevovat nové"
     },
-    "likes": "Mám rád",
-    "dislikes": "Nemám rád",
-    "dislikesNote": "Tyhle věci se posunou na konec doporučení.",
+    "dislikesNote": "V nákupu se samy nevyberou, v tipech půjdou na konec.",
     "allergies": "Alergie",
-    "allergiesNote": "Tohle se v doporučeních nikdy neobjeví.",
+    "allergiesNote": "Do nákupu ani tipů se nedostanou.",
     "budget": "Měsíční rozpočet",
     "household": "Počet osob",
     "stores": "Oblíbené obchody",
@@ -252,7 +258,11 @@
     "editRow": "Upravit: {name}",
     "editTastes": "Upravit chutě",
     "on": "zapnuto",
-    "off": "vypnuto"
+    "off": "vypnuto",
+    "likesFood": "Suroviny, které mám rád",
+    "dislikesFood": "Suroviny, které nemám rád",
+    "likesDish": "Jídla, která mám rád",
+    "dislikesDish": "Jídla, která nemám rád"
   },
   "samples": {
     "stores": {
@@ -310,6 +320,41 @@
         "name": "Koprová pomazánka",
         "term": "bylinková pomazánka",
         "description": "Slaná a svěží, na chleba."
+      },
+      "driedMango": {
+        "name": "Sušené mango",
+        "description": "Sladké a vláčné, vydrží v tašce.",
+        "term": "sušené mango"
+      },
+      "peanutButter": {
+        "name": "Arašídové máslo",
+        "description": "Na chleba nebo k jablku.",
+        "term": "arašídové máslo"
+      },
+      "pickles": {
+        "name": "Nakládané okurky",
+        "description": "Kyselé, slané a lehké.",
+        "term": "okurky sterilované"
+      },
+      "hummus": {
+        "name": "Hummus",
+        "description": "Krémová pomazánka z cizrny k zelenině.",
+        "term": "hummus"
+      },
+      "cornChips": {
+        "name": "Kukuřičné lupínky",
+        "description": "Křupavé a pálivé k filmu.",
+        "term": "tortilla chips"
+      },
+      "kefir": {
+        "name": "Kefír",
+        "description": "Kyselý mléčný nápoj, dobře vychlazený.",
+        "term": "kefír"
+      },
+      "icedTea": {
+        "name": "Ledový čaj",
+        "description": "Sladký a osvěžující.",
+        "term": "ledový čaj"
       }
     },
     "compared": {
@@ -378,14 +423,47 @@
     "blueberry": "borůvky",
     "strawberry": "jahody",
     "lemon": "citron",
-    "elderflower": "bezový květ"
+    "elderflower": "bezový květ",
+    "beef": "hovězí maso",
+    "pork": "vepřové maso",
+    "chicken": "kuřecí maso",
+    "mince": "mleté maso",
+    "salmon": "losos",
+    "tofu": "tofu",
+    "cream": "smetana",
+    "butter": "máslo",
+    "hardCheese": "tvrdý sýr",
+    "flour": "hladká mouka",
+    "breadcrumbs": "strouhanka",
+    "dumplings": "houskový knedlík",
+    "bread": "chléb",
+    "pasta": "těstoviny",
+    "rice": "rýže",
+    "carrot": "mrkev",
+    "parsleyRoot": "kořen petržele",
+    "cucumber": "okurka",
+    "cannedTomato": "krájená rajčata v plechovce",
+    "cranberry": "brusinky",
+    "mustard": "hořčice",
+    "stock": "vývar",
+    "soySauce": "sójová omáčka",
+    "coconutMilk": "kokosové mléko",
+    "curryPaste": "kari pasta",
+    "tahini": "sezamová pasta",
+    "marjoram": "majoránka",
+    "caraway": "kmín",
+    "sugar": "cukr",
+    "vinegar": "ocet",
+    "oil": "olej",
+    "peanut": "arašídy",
+    "corn": "kukuřice",
+    "mango": "mango"
   },
   "guide": {
-    "title": "Chuťový profil",
+    "title": "Co mi chutná",
     "progress": "Krok {step} z {total}",
-    "later": "Dokončit později",
-    "next": "Uložit a pokračovat",
-    "finish": "Dokončit",
+    "next": "Pokračovat",
+    "finish": "Hotovo, jdeme nakupovat",
     "skip": "Přeskočit",
     "back": "Zpět",
     "saveError": "Uložení se nepovedlo. Zkontroluj připojení a zkus to znovu.",
@@ -396,23 +474,15 @@
     },
     "goals": {
       "title": "O co ti jde?",
-      "why": "Podle cíle se budou doporučení řadit, až je zapojíme."
+      "why": "Podle cíle ti AI vybere vhodnější tipy."
     },
     "tastes": {
       "title": "Jaké chutě máš v oblibě?",
       "why": "0 znamená vůbec, 5 nejvíc. Co nevyplníš, zůstane neuvedené a nepočítá se."
     },
-    "likes": {
-      "title": "Co máš rád?",
-      "why": "Suroviny i celá jídla. Produkty s nimi dostanou přednost."
-    },
-    "dislikes": {
-      "title": "Co nemáš rád?",
-      "why": "Suroviny i jídla. Produkty s nimi půjdou na konec. Alergie sem nepatří, mají vlastní krok."
-    },
     "health": {
-      "title": "Alergie a diety",
-      "why": "Co tu vybereš, aplikace z doporučení úplně vyřadí. Etiketu si přesto vždycky zkontroluj."
+      "title": "Máš alergii nebo dietu?",
+      "why": "Co vybereš, do nákupu nepustíme. Když nic nemáš, rovnou dokonči."
     },
     "shopping": {
       "title": "Jak nakupuješ?",
@@ -426,30 +496,41 @@
     "city": "Město nebo PSČ",
     "cityWhy": "Poslouží k výběru slev v okolí. Přesnou adresu nepotřebujeme.",
     "goalsLegend": "Vyber jeden nebo víc cílů",
-    "common": "Časté volby",
-    "own": "Něco jiného",
-    "ownPlaceholder": "Třeba koprovka",
+    "own": "Chybí tu něco?",
+    "ownPlaceholder": "Třeba lilek",
     "add": "Přidat",
-    "removeFood": "Odebrat: {name}",
     "which": "Co přesně znamená „{name}“?",
     "both": "Obojí",
     "cancel": "Zrušit",
-    "confirm": "{name}: je hlavní surovina {ingredient}? Když ji uložíš, bude platit i pro další jídla.",
-    "confirmYes": "Ano, uložit i surovinu ({ingredient})",
-    "confirmNo": "Ne, jen tohle jídlo",
-    "mainIngredient": "Jaká je hlavní surovina? ({name})",
-    "mainIngredientHint": "Nepovinné. Podle suroviny aplikace pozná podobná jídla.",
-    "saveFood": "Uložit",
-    "saveWithout": "Uložit bez suroviny",
     "otherAllergy": "Jinou alergii zatím neumíme spolehlivě hlídat, protože ji výrobci nemusí na obalu zvýraznit.",
-    "healthConsent": "Souhlasím, aby Košík zpracoval moje alergie a diety kvůli filtrování doporučení.",
+    "healthConsent": "Souhlasím, aby Košík zpracoval moje alergie a diety kvůli hlídání nákupu a tipů.",
     "healthConsentNote": "Jde o citlivé údaje. Bez účtu zůstanou jen v tomhle zařízení, s účtem se uloží do něj. Souhlas můžeš kdykoliv odvolat v profilu, tím se údaje smažou.",
     "budget": "Měsíční rozpočet na nákupy (Kč)",
     "otherStore": "Jiný obchod",
     "loyalty": "Věrnostní karty",
     "loyaltyNote": "Aplikace bude připomínat kartu, když máš na seznamu něco z daného obchodu. Karty půjde přidat ve fázi 5.",
     "alerts": "Upozornění na slevy",
-    "alertsNote": "Zatím se jen uloží tvoje volba. Upozornění začnou chodit od fáze 5."
+    "alertsNote": "Zatím se jen uloží tvoje volba. Upozornění začnou chodit od fáze 5.",
+    "save": "Uložit",
+    "ingredients": {
+      "title": "Které suroviny máš rád?",
+      "why": "Ťukni na palec nahoru, nebo dolů. Stačí ty, na kterých ti záleží."
+    },
+    "dishes": {
+      "title": "A která jídla?",
+      "why": "Oblíbená ti pak nabídneme k nákupu jako první."
+    },
+    "ownDish": "Chybí tu nějaké jídlo?",
+    "ownDishPlaceholder": "Třeba sekaná",
+    "likeColumn": "Mám rád",
+    "dislikeColumn": "Nemám rád",
+    "likeItem": "Mám rád: {name}",
+    "dislikeItem": "Nemám rád: {name}",
+    "why": "Co ti na tom vadí? ({name})",
+    "whyHint": "Vybranou surovinu pak hlídáme i u ostatních jídel.",
+    "whyOwn": "Která surovina?",
+    "whySave": "Uložit i surovinu",
+    "whyNothing": "Nic konkrétního"
   },
   "account": {
     "title": "Účet",
@@ -457,7 +538,7 @@
     "guest": "Aplikaci používáš bez účtu, data jsou jen v tomhle prohlížeči. S účtem je uvidíš na všech zařízeních a to, co už máš vyplněné, se převede.",
     "disabledTitle": "Účty ještě nejsou zapnuté",
     "disabled": "Přihlášení zatím není nastavené. Aplikaci můžeš používat bez účtu, data zůstanou v tomhle prohlížeči.",
-    "toGuide": "Vyplnit chuťový profil",
+    "toGuide": "Nastavit, co mi chutná",
     "toApp": "Přejít do aplikace",
     "signUp": "Založit účet",
     "signIn": "Přihlásit se",
@@ -497,7 +578,7 @@
     "reload": "Načíst znovu",
     "retry": "Zkusit znovu",
     "unavailableTitle": "Data účtu se nenačetla",
-    "unavailable": "Doporučení teď neukazujeme, protože bez načtených alergií by mohla být nebezpečná. Zkus to za chvíli znovu.",
+    "unavailable": "Nákup teď neukazujeme, protože bez načtených alergií by mohl být nebezpečný. Zkus to za chvíli znovu.",
     "transferring": "Převádím tvoje data do účtu",
     "transferFailedTitle": "Data se nepřevedla",
     "transferFailed": "Převod se nepovedl. Data zůstala v tomhle zařízení, nic se neztratilo.",
@@ -599,6 +680,14 @@
         "title": "Proč údaje potřebujeme",
         "text": "Účet, profil a seznam kvůli fungování služby, kterou založením účtu objednáváš. Novinky e-mailem jen se samostatným souhlasem."
       },
+      "ai": {
+        "title": "Umělá inteligence",
+        "text": "Když si necháš poradit, pošleme přes Vercel AI Gateway poskytovateli modelu (Google, záložně OpenAI) tvůj text a u tipů také cíle, chutě a to, co máš a nemáš rád. Jméno, e-mail, město, alergie ani diety neposíláme. Kvůli dennímu limitu si u hostů na den pamatujeme otisk adresy zařízení."
+      },
+      "products": {
+        "title": "Data o produktech",
+        "text": "Skutečné produkty hledá náš server v databázi Open Food Facts, pošle jí jen hledaný výraz. Fotky načítá tvůj prohlížeč přímo z jejích serverů, ty proto uvidí adresu tvého zařízení."
+      },
       "processors": {
         "title": "Kdo data zpracovává za nás",
         "text": "Supabase (databáze a přihlášení) a Vercel (provoz webu). Údaje neprodáváme."
@@ -616,5 +705,97 @@
         "text": "Používáme jen nezbytné cookies: jazyk, vzhled a přihlášení. Žádné sledování."
       }
     }
+  },
+  "shop": {
+    "title": "Co chceš nakoupit?",
+    "modes": "Jak vybrat nákup",
+    "noProfile": "Neznám tvoje alergie ani vkus, takže nic nehlídám.",
+    "setUp": "Nastavit, co mi chutná",
+    "persons": "Pro kolik lidí",
+    "fewer": "Méně lidí",
+    "more": "Více lidí",
+    "working": "Připravuji, chvíli to potrvá",
+    "dish": {
+      "tab": "Podle jídla",
+      "tabHint": "Vím, co budu vařit",
+      "label": "Jaké jídlo budeš vařit?",
+      "placeholder": "Třeba svíčková pro 4",
+      "submit": "Připravit nákup",
+      "quick": "Nebo vyber rovnou",
+      "result": "{dish} pro {persons}",
+      "resultHint": "Odškrtni, co už máš doma. Zbytek přidej do seznamu.",
+      "aiWarning": "Tenhle rozpis navrhla AI. Zkontroluj suroviny i množství.",
+      "another": "Jiné jídlo",
+      "aiNotice": "Jídla, která tu nejsou, rozepíše AI. Dostane jen název jídla."
+    },
+    "craving": {
+      "tab": "Podle chuti",
+      "tabHint": "Mám na něco chuť",
+      "legend": "Na co máš chuť?",
+      "label": "Nebo to popiš po svém",
+      "placeholder": "Třeba něco křupavého k filmu",
+      "submit": "Poradit",
+      "results": "Tipy pro tebe",
+      "aiResults": "Tipy od AI",
+      "aiNotice": "Radí AI. Dostane tvůj text, chutě a to, co máš a nemáš rád. Alergie ne, ty hlídá sama aplikace."
+    },
+    "aiPrivacy": "Víc o soukromí",
+    "problem": {
+      "off": "AI zatím není zapnutá.",
+      "limit": "Dnešní počet dotazů na AI je vyčerpaný. Zítra to půjde znovu, s účtem jich máš víc.",
+      "failed": "AI teď neodpověděla. Zkus to za chvíli znovu.",
+      "notFood": "Tohle jako jídlo neznám. Zkus to napsat jinak.",
+      "dishHint": "Jídla z nabídky níž fungují pořád.",
+      "cravingHint": "Tipy níž fungují pořád."
+    },
+    "unit": {
+      "g": "{amount} g",
+      "ml": "{amount} ml",
+      "pcs": "{amount} ks"
+    },
+    "banned": "Nejde přidat, nesmíš: {list}",
+    "disliked": "Nemáš to rád, proto není vybrané",
+    "checkLabel": "Alergeny hlídáme podle běžného složení. Etiketu si vždycky zkontroluj.",
+    "addCount": "{count, plural, one {Přidat # položku do seznamu} few {Přidat # položky do seznamu} other {Přidat # položek do seznamu}}",
+    "added": "{count, plural, one {V seznamu přibyla # položka} few {V seznamu přibyly # položky} other {V seznamu přibylo # položek}}",
+    "openList": "Otevřít nákupní seznam",
+    "change": {
+      "like": "{name}: uloženo do „mám rád“. Podobné tipy půjdou výš.",
+      "dislike": "{name}: uloženo do „nemám rád“. Příště bude na konci.",
+      "never": "{name} už neuvidíš.",
+      "undone": "{name}: změna v profilu je vrácená."
+    },
+    "real": {
+      "show": "Skutečné produkty",
+      "hide": "Skrýt produkty",
+      "loading": "Hledám v databázi Open Food Facts",
+      "failed": "Databáze produktů teď neodpovídá. Zkus to za chvíli znovu.",
+      "none": "Vhodný produkt tu není. Databázi plní dobrovolníci, takže nemusí být úplná.",
+      "hidden": "{count, plural, one {Skrytý # produkt} few {Skryté # produkty} other {Skryto # produktů}} kvůli alergii nebo dietě.",
+      "contains": "Obsahuje: {list}",
+      "traces": "Může obsahovat stopy: {list}",
+      "detail": "Složení a detail",
+      "detailOf": "Složení a detail: {name}",
+      "add": "Přidat do seznamu: {name}",
+      "source": "Zdroj: <off>Open Food Facts</off>, licence <odbl>ODbL</odbl>. Ceny ani dostupnost databáze neuvádí."
+    }
+  },
+  "dishes": {
+    "svickova": "Svíčková",
+    "goulash": "Guláš",
+    "schnitzel": "Řízek",
+    "dillSauce": "Koprovka",
+    "paprikash": "Kuře na paprice",
+    "bolognese": "Boloňské špagety",
+    "lentils": "Čočka na kyselo",
+    "garlicSoup": "Česnečka",
+    "kulajda": "Kulajda",
+    "risotto": "Houbové rizoto",
+    "curry": "Kuřecí kari",
+    "chiliConCarne": "Chilli con carne",
+    "hummus": "Hummus",
+    "tofuStirFry": "Tofu se zeleninou",
+    "salmonPotatoes": "Losos s bramborem",
+    "pancakes": "Lívance s borůvkami"
   }
 }

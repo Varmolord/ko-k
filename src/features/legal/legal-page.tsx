@@ -3,7 +3,7 @@ import { TERMS_VERSION } from "@/lib/consents";
 
 const sections = {
   terms: ["service", "account", "advice", "prices", "license", "changes"],
-  privacy: ["controller", "guest", "data", "health", "purpose", "processors", "retention", "rights", "cookies"],
+  privacy: ["controller", "guest", "data", "health", "purpose", "ai", "products", "processors", "retention", "rights", "cookies"],
 } as const;
 
 export async function LegalPage({ page }: { page: keyof typeof sections }) {

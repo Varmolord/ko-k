@@ -1,4 +1,5 @@
-import type { Allergen, Craving, Diet, Health, Product, Profile, Taste } from "./schemas";
+import type { Allergen, Craving, Diet, FoodIdea, Health, Profile, Taste } from "./schemas";
+import { normalizeText } from "./text";
 
 const DISLIKE_PENALTY = 60;
 const CRAVING_BONUS = 30;
@@ -6,7 +7,7 @@ const LIKE_BONUS = 20;
 const STRONG = 3;
 
 export type Recommendation = {
-  product: Product;
+  idea: FoodIdea;
   score: number;
   /** Důvody spočítané z profilu: oblíbené suroviny a výrazné chutě. */
   liked: string[];
@@ -16,16 +17,16 @@ export type Recommendation = {
   dietUnknown: boolean;
 };
 
-export type Hidden = { product: Product; allergens: Allergen[]; diets: Diet[] };
+export type Hidden = { idea: FoodIdea; allergens: Allergen[]; diets: Diet[] };
 
 /** Alergeny z profilu, které produkt obsahuje. */
-export function conflictingAllergens(product: Product, allergies: Allergen[]): Allergen[] {
-  return (product.allergens ?? []).filter((a) => allergies.includes(a));
+export function conflictingAllergens(idea: FoodIdea, allergies: Allergen[]): Allergen[] {
+  return (idea.allergens ?? []).filter((a) => allergies.includes(a));
 }
 
 /** Shoda chuti 0–100, počítaná jen z chutí, které uživatel ohodnotil. */
-function tasteMatch(product: Product, profile: Profile): number {
-  const rated = (Object.entries(product.tastes) as [Taste, number][]).flatMap(([taste, level]) => {
+function tasteMatch(idea: FoodIdea, profile: Profile): number {
+  const rated = (Object.entries(idea.tastes) as [Taste, number][]).flatMap(([taste, level]) => {
     const own = profile.tastes[taste];
     return own === undefined ? [] : [{ level, own }];
   });
@@ -39,7 +40,9 @@ function tasteMatch(product: Product, profile: Profile): number {
  * u něj musí ukázat varování.
  */
 export function recommend(
-  products: Product[],
+  ideas: FoodIdea[],
+  /** Názvy v jazyce uživatele, podle nich se poznají dřívější Líbí a Nelíbí. */
+  nameOf: (idea: FoodIdea) => string,
   profile: Profile,
   health: Pick<Health, "allergies" | "diets"> | null,
   craving: Craving | null,
@@ -49,38 +52,39 @@ export function recommend(
   const ingredients = (entries: Profile["likes"]) => entries.map((e) => e.ingredient);
   const likes = ingredients(profile.likes);
   const dislikes = ingredients(profile.dislikes);
+  const rated = (entries: Profile["likes"]) => new Set(entries.map((e) => normalizeText(e.label)));
+  const likedNames = rated(profile.likes);
+  const dislikedNames = rated(profile.dislikes);
+  const never = rated(profile.dislikes.filter((e) => e.never));
 
-  for (const product of products) {
-    if (craving && !product.cravings.includes(craving)) continue;
-    const allergens = conflictingAllergens(product, health?.allergies ?? []);
-    const { suitableFor } = product;
+  for (const idea of ideas) {
+    if (craving && !idea.cravings.includes(craving)) continue;
+    const name = normalizeText(nameOf(idea));
+    if (never.has(name)) continue;
+    const allergens = conflictingAllergens(idea, health?.allergies ?? []);
+    const { suitableFor } = idea;
     const diets = suitableFor ? (health?.diets ?? []).filter((d) => !suitableFor.includes(d)) : [];
     if (allergens.length || diets.length) {
-      hidden.push({ product, allergens, diets });
+      hidden.push({ idea, allergens, diets });
       continue;
     }
-    const disliked = product.ingredients.filter((i) => dislikes.includes(i));
-    const liked = product.ingredients.filter((i) => likes.includes(i) && !disliked.includes(i));
-    const tastes = (Object.entries(product.tastes) as [Taste, number][])
+    const disliked = idea.ingredients.filter((i) => dislikes.includes(i));
+    const liked = idea.ingredients.filter((i) => likes.includes(i) && !disliked.includes(i));
+    const tastes = (Object.entries(idea.tastes) as [Taste, number][])
       .filter(([taste, level]) => level >= STRONG && (profile.tastes[taste] ?? 0) >= STRONG)
       .map(([taste]) => taste);
     items.push({
-      product,
+      idea,
       score:
-        tasteMatch(product, profile) + (craving ? CRAVING_BONUS : 0) + (liked.length ? LIKE_BONUS : 0) -
-        (disliked.length ? DISLIKE_PENALTY : 0),
+        tasteMatch(idea, profile) + (craving ? CRAVING_BONUS : 0) + (liked.length || likedNames.has(name) ? LIKE_BONUS : 0) -
+        (disliked.length || dislikedNames.has(name) ? DISLIKE_PENALTY : 0),
       liked,
       tastes,
       disliked,
-      allergensUnknown: product.allergens === null,
+      allergensUnknown: idea.allergens === null,
       dietUnknown: suitableFor === null && (health?.diets.length ?? 0) > 0,
     });
   }
   items.sort((a, b) => b.score - a.score);
   return { items, hidden };
-}
-
-/** Porovnání textu bez ohledu na diakritiku a velikost písmen. */
-export function normalizeText(text: string): string {
-  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 }

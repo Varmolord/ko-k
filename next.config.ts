@@ -3,6 +3,10 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    // Doporučení je od Fáze 3 součástí stránky Nakoupit.
+    return [{ source: "/doporuceni", destination: "/nakoupit?podle=chuti", permanent: false }];
+  },
   async headers() {
     return [
       {

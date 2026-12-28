@@ -1,7 +1,9 @@
 # Košík
 
-Open-source aplikace pro chytré nákupy. Hotové jsou **Fáze 1** (kostra) a **Fáze 2** (účet a chuťový profil).
-Produkty, ceny, slevy a karty jsou zatím smyšlené ukázky. AI zapojená není.
+Open-source aplikace pro chytré nákupy. Nastavíš, co máš a nemáš rád, a aplikace ti připraví nákupní seznam podle jídla nebo chuti.
+
+Hotové jsou fáze 1 až 3: kostra, účet, nákup s AI a skutečné produkty z Open Food Facts.
+Porovnávač a peněženka zatím ukazují smyšlená data.
 
 ## Spuštění
 
@@ -13,7 +15,7 @@ npm run dev
 ```
 
 Aplikace poběží na http://localhost:3000. Bez proměnných prostředí běží bez účtů a data drží v prohlížeči.
-Účty zapneš podle [docs/supabase.md](docs/supabase.md).
+Účty zapneš podle [docs/supabase.md](docs/supabase.md), AI podle [docs/ai.md](docs/ai.md).
 
 | Příkaz | Co dělá |
 | --- | --- |
@@ -27,15 +29,24 @@ Aplikace poběží na http://localhost:3000. Bez proměnných prostředí běž�
 - `messages/` české a anglické texty
 - `src/lib/` výpočty bez UI: ceny, skóre, filtr alergenů, stav slev
 - `src/lib/schemas.ts` Zod schémata, `null` znamená „neuvedeno“
-- `src/lib/foods.ts` slovník surovin a jídel
+- `src/lib/foods.ts` slovník surovin, jejich kategorie a alergeny
+- `src/lib/recipes.ts` vestavěné recepty a výpočet nákupu
+- `src/lib/allergens.ts` hlídání alergenů a diet v textu
+- `src/lib/ai.ts` volání AI a limity
+- `src/lib/open-food-facts.ts` hledání skutečných produktů
 - `src/app/ucet/actions.ts` všechny zápisy do účtu, validované přes Zod
 - `src/lib/guest-store.ts` data hosta v prohlížeči
 - `supabase/migrations/` tabulky, RLS a souhlasy
-- `src/data/samples.ts` ukázková data, všechna smyšlená
+- `src/data/samples.ts` ukázková data porovnávače a peněženky
 - `src/features/` jednotlivé sekce
-- `src/components/shelf/` regál, obaly a cenovky
+- `src/components/shelf/` kreslené obaly
 - `src/components/ui/` komponenty shadcn/ui
 - `src/app/globals.css` barvy a písmo pro oba motivy
+
+## Data
+
+Skutečné produkty pocházejí z [Open Food Facts](https://world.openfoodfacts.org) pod licencí ODbL, fotky pod CC BY-SA.
+Do naší databáze je neukládáme, drží se den v odděleném cache.
 
 ## Licence
 

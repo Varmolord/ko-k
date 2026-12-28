@@ -11,7 +11,8 @@ import { useFoodLabel } from "@/components/use-food-label";
 import { useMoney } from "@/components/use-money";
 import { useUserData } from "@/components/user-data";
 import { locales, themes, type Locale, type Theme } from "@/i18n/config";
-import { tasteSchema } from "@/lib/schemas";
+import type { SectionId } from "@/features/onboarding/sections";
+import { tasteSchema, type FoodEntry } from "@/lib/schemas";
 import { AccountSection, PrivacySection } from "./account-sections";
 
 export function ProfileView({ theme }: { theme: Theme }) {
@@ -32,6 +33,8 @@ export function ProfileView({ theme }: { theme: Theme }) {
   );
 }
 
+const isIngredient = (e: FoodEntry) => e.kind === "ingredient";
+
 function TasteSection() {
   const t = useTranslations();
   const format = useFormatter();
@@ -42,18 +45,20 @@ function TasteSection() {
   const words = (items: string[]) => (items.length ? format.list(items) : unknown);
   const yesNo = (value: boolean) => t(value ? "profile.on" : "profile.off");
 
-  const rows: { label: string; value: string; note?: string; step: number }[] = [
-    { label: t("guide.city"), value: p.city ?? unknown, step: 1 },
-    { label: t("profile.goals"), value: words(p.goals.map((g) => t(`profile.goal.${g}`))), step: 2 },
-    { label: t("profile.likes"), value: words(p.likes.map(food.entry)), step: 4 },
-    { label: t("profile.dislikes"), value: words(p.dislikes.map(food.entry)), note: t("profile.dislikesNote"), step: 5 },
-    { label: t("profile.allergies"), value: words((health?.allergies ?? []).map((a) => t(`allergens.${a}`))), note: t("profile.allergiesNote"), step: 6 },
-    { label: t("profile.diets"), value: words((health?.diets ?? []).map((d) => t(`diets.${d}`))), step: 6 },
-    { label: t("profile.budget"), value: p.monthlyBudget === null ? unknown : money(p.monthlyBudget), step: 7 },
-    { label: t("profile.household"), value: p.householdSize?.toString() ?? unknown, step: 7 },
-    { label: t("profile.stores"), value: words(p.stores), step: 7 },
-    { label: t("guide.loyalty"), value: yesNo(p.loyaltyCards), step: 8 },
-    { label: t("guide.alerts"), value: yesNo(p.dealAlerts), step: 8 },
+  const rows: { label: string; value: string; note?: string; section: SectionId }[] = [
+    { label: t("guide.city"), value: p.city ?? unknown, section: "about" },
+    { label: t("profile.goals"), value: words(p.goals.map((g) => t(`profile.goal.${g}`))), section: "goals" },
+    { label: t("profile.likesFood"), value: words(p.likes.filter(isIngredient).map(food.entry)), section: "ingredients" },
+    { label: t("profile.dislikesFood"), value: words(p.dislikes.filter(isIngredient).map(food.entry)), section: "ingredients" },
+    { label: t("profile.likesDish"), value: words(p.likes.filter((e) => !isIngredient(e)).map(food.entry)), section: "dishes" },
+    { label: t("profile.dislikesDish"), value: words(p.dislikes.filter((e) => !isIngredient(e)).map(food.entry)), note: t("profile.dislikesNote"), section: "dishes" },
+    { label: t("profile.allergies"), value: words((health?.allergies ?? []).map((a) => t(`allergens.${a}`))), note: t("profile.allergiesNote"), section: "health" },
+    { label: t("profile.diets"), value: words((health?.diets ?? []).map((d) => t(`diets.${d}`))), section: "health" },
+    { label: t("profile.budget"), value: p.monthlyBudget === null ? unknown : money(p.monthlyBudget), section: "shopping" },
+    { label: t("profile.household"), value: p.householdSize?.toString() ?? unknown, section: "shopping" },
+    { label: t("profile.stores"), value: words(p.stores), section: "shopping" },
+    { label: t("guide.loyalty"), value: yesNo(p.loyaltyCards), section: "deals" },
+    { label: t("guide.alerts"), value: yesNo(p.dealAlerts), section: "deals" },
   ];
   const edit = "inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4";
 
@@ -62,9 +67,9 @@ function TasteSection() {
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <h2>{t("profile.taste")}</h2>
         {p.onboardedAt ? (
-          <Link href="/pruvodce?krok=3" className={edit}>{t("profile.editTastes")}</Link>
+          <Link href="/pruvodce?sekce=tastes" className={edit}>{t("profile.editTastes")}</Link>
         ) : (
-          <Button asChild><Link href="/pruvodce">{t("home.guideLink")}</Link></Button>
+          <Button asChild><Link href="/pruvodce">{t("account.toGuide")}</Link></Button>
         )}
       </div>
       <dl className="grid gap-x-12 gap-y-3 sm:grid-cols-2">
@@ -96,7 +101,7 @@ function TasteSection() {
               {r.note && <p className="text-muted-foreground">{r.note}</p>}
             </dd>
             <dd className="col-start-2 row-span-2 row-start-1 sm:col-start-3">
-              <Link href={`/pruvodce?krok=${r.step}`} className={edit} aria-label={t("profile.editRow", { name: r.label })}>{t("profile.edit")}</Link>
+              <Link href={`/pruvodce?sekce=${r.section}`} className={edit} aria-label={t("profile.editRow", { name: r.label })}>{t("profile.edit")}</Link>
             </dd>
           </div>
         ))}

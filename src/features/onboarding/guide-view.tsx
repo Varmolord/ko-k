@@ -11,16 +11,12 @@ import { Choice, ChoiceGroup } from "@/components/ui/choice";
 import { Input } from "@/components/ui/input";
 import { useUserData } from "@/components/user-data";
 import { locales, type Locale } from "@/i18n/config";
-import type { IngredientId } from "@/lib/foods";
 import { allergenSchema, dietSchema, goalSchema, tasteSchema, type Profile, type UserData } from "@/lib/schemas";
-import { FoodEditor } from "./food-editor";
+import { PreferenceEditor } from "./preference-editor";
+import { flow, type SectionId } from "./sections";
 
-const STEPS = 8;
-const titles = ["about", "goals", "tastes", "likes", "dislikes", "health", "shopping", "deals"] as const;
 const levels = [0, 1, 2, 3, 4, 5] as const;
 const chains = ["Albert", "Billa", "COOP", "Globus", "Kaufland", "Lidl", "Penny", "Tesco", "dm", "Rossmann", "Teta"];
-const likeIdeas: IngredientId[] = ["tomato", "chickpea", "garlic", "ginger", "mushroom", "avocado", "cabbage", "blueberry", "cocoa"];
-const dislikeIdeas: IngredientId[] = ["dill", "onion", "mushroom", "olive", "coriander", "liver", "tripe", "blueCheese", "eggplant"];
 
 const toggle = <T,>(all: T[], value: T) => (all.includes(value) ? all.filter((v) => v !== value) : [...all, value]);
 const text = (value: string) => value.trim() || null;
@@ -30,13 +26,14 @@ const integer = (value: string, min: number, max: number) => {
   return value.trim() && Number.isInteger(n) && n >= min && n <= max ? n : null;
 };
 
-export function GuideView({ step }: { step: number }) {
+/** step je pořadí v prvním nastavení, null při úpravě jedné sekce z profilu. */
+export function GuideView(props: { section: SectionId; step: number | null }) {
   const { ready, data } = useUserData();
   // Rozepsaný krok začíná z uložených dat, proto čeká na jejich načtení.
-  return ready ? <Step key={step} step={step} data={data} /> : null;
+  return ready ? <Section key={props.section} {...props} data={data} /> : null;
 }
 
-function Step({ step, data }: { step: number; data: UserData }) {
+function Section({ section, step, data }: { section: SectionId; step: number | null; data: UserData }) {
   const t = useTranslations("guide");
   const all = useTranslations();
   const locale = useLocale() as Locale;
@@ -53,32 +50,35 @@ function Step({ step, data }: { step: number; data: UserData }) {
   const [error, setError] = useState<"save" | "consent" | null>(null);
   const [pending, setPending] = useState(false);
 
-  const last = step === STEPS;
+  const last = step === flow.length;
   const set = (patch: Partial<Profile>) => setDraft((d) => ({ ...d, ...patch }));
-  const next = () => router.push(last ? "/profil" : `/pruvodce?krok=${step + 1}`);
+  const next = () => router.push(step === null ? "/profil" : last ? "/" : `/pruvodce?krok=${step + 1}`);
+  /** Poslední krok prvního nastavení odemkne hlavní nabídku. */
+  const finished = () => (last ? { onboardedAt: new Date().toISOString() } : {});
 
-  const patches: Record<number, () => Partial<Profile>> = {
-    1: () => ({ nickname: draft.nickname, city: draft.city, language }),
-    2: () => ({ goals: draft.goals }),
-    3: () => ({ tastes: draft.tastes }),
-    4: () => ({ likes: draft.likes }),
-    5: () => ({ dislikes: draft.dislikes }),
-    7: () => ({ monthlyBudget: integer(budget, 0, 1_000_000), householdSize: integer(household, 1, 20), stores: draft.stores }),
-    8: () => ({ loyaltyCards: draft.loyaltyCards, dealAlerts: draft.dealAlerts, onboardedAt: new Date().toISOString() }),
+  const patches: Record<Exclude<SectionId, "health">, () => Partial<Profile>> = {
+    ingredients: () => ({ likes: draft.likes, dislikes: draft.dislikes }),
+    dishes: () => ({ likes: draft.likes, dislikes: draft.dislikes }),
+    tastes: () => ({ tastes: draft.tastes }),
+    goals: () => ({ goals: draft.goals }),
+    about: () => ({ nickname: draft.nickname, city: draft.city, language }),
+    shopping: () => ({ monthlyBudget: integer(budget, 0, 1_000_000), householdSize: integer(household, 1, 20), stores: draft.stores }),
+    deals: () => ({ loyaltyCards: draft.loyaltyCards, dealAlerts: draft.dealAlerts }),
   };
 
   const save = async () => {
     setError(null);
     const anyHealth = allergies.length + diets.length > 0;
-    if (step === 6 && anyHealth && !consent) return setError("consent");
+    if (section === "health" && anyHealth && !consent) return setError("consent");
     setPending(true);
     let ok = true;
-    if (step === 6) {
+    if (section === "health") {
       if (anyHealth || data.health) ok = await saveHealth(anyHealth ? { allergies, diets } : null);
+      if (ok && last) ok = await saveProfile(finished());
     } else {
-      ok = await saveProfile(patches[step]!());
+      ok = await saveProfile(patches[section]());
     }
-    if (ok && step === 1 && language !== locale) {
+    if (ok && section === "about" && language !== locale) {
       await setLocale(language);
       router.refresh();
     }
@@ -87,12 +87,12 @@ function Step({ step, data }: { step: number; data: UserData }) {
     else setError("save");
   };
   const skip = async () => {
-    if (last) await saveProfile({ onboardedAt: new Date().toISOString() });
+    if (last) await saveProfile(finished());
     next();
   };
 
-  const bodies: Record<number, ReactNode> = {
-    1: (
+  const bodies: Record<SectionId, ReactNode> = {
+    about: (
       <div className="grid max-w-md gap-5">
         <label className="grid gap-1 font-semibold">
           {t("nickname")}
@@ -112,7 +112,7 @@ function Step({ step, data }: { step: number; data: UserData }) {
         </label>
       </div>
     ),
-    2: (
+    goals: (
       <ChoiceGroup legend={t("goalsLegend")}>
         {goalSchema.options.map((g) => (
           <Choice key={g} type="checkbox" checked={draft.goals.includes(g)} onChange={() => set({ goals: toggle(draft.goals, g) })}>
@@ -121,7 +121,7 @@ function Step({ step, data }: { step: number; data: UserData }) {
         ))}
       </ChoiceGroup>
     ),
-    3: (
+    tastes: (
       <div className="grid gap-5 lg:grid-cols-2 lg:gap-x-12">
         {tasteSchema.options.map((taste) => (
           <fieldset key={taste}>
@@ -145,9 +145,9 @@ function Step({ step, data }: { step: number; data: UserData }) {
         ))}
       </div>
     ),
-    4: <FoodEditor value={draft.likes} onChange={(likes) => set({ likes })} suggestions={likeIdeas} label={all("profile.likes")} />,
-    5: <FoodEditor value={draft.dislikes} onChange={(dislikes) => set({ dislikes })} suggestions={dislikeIdeas} label={all("profile.dislikes")} />,
-    6: (
+    ingredients: <PreferenceEditor kind="ingredient" value={draft} onChange={set} />,
+    dishes: <PreferenceEditor kind="dish" value={draft} onChange={set} />,
+    health: (
       <div className="grid gap-6">
         <ChoiceGroup legend={all("profile.allergies")}>
           {allergenSchema.options.map((a) => (
@@ -171,7 +171,7 @@ function Step({ step, data }: { step: number; data: UserData }) {
         </div>
       </div>
     ),
-    7: (
+    shopping: (
       <div className="grid gap-6">
         <div className="grid max-w-md gap-5 sm:grid-cols-2">
           <label className="grid content-start gap-1 font-semibold">
@@ -205,7 +205,7 @@ function Step({ step, data }: { step: number; data: UserData }) {
         </form>
       </div>
     ),
-    8: (
+    deals: (
       <div className="grid max-w-prose gap-2">
         <CheckRow checked={draft.loyaltyCards} onChange={(e) => set({ loyaltyCards: e.target.checked })} note={t("loyaltyNote")}>
           <span className="font-semibold">{t("loyalty")}</span>
@@ -216,34 +216,34 @@ function Step({ step, data }: { step: number; data: UserData }) {
       </div>
     ),
   };
-  const title = titles[step - 1]!;
 
   return (
     <div className="grid gap-8">
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-          <p>{t("progress", { step, total: STEPS })}</p>
-          <Link href="/" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("later")}</Link>
+      {step !== null && (
+        <div className="grid gap-3">
+          <p>{t("progress", { step, total: flow.length })}</p>
+          <div aria-hidden className="flex max-w-xl gap-1">
+            {flow.map((key, i) => <span key={key} className={`h-1.5 flex-1 rounded-full ${i < step ? "bg-primary" : "bg-rail"}`} />)}
+          </div>
         </div>
-        <div aria-hidden className="flex gap-1">
-          {titles.map((key, i) => <span key={key} className={`h-1.5 flex-1 rounded-full ${i < step ? "bg-primary" : "bg-rail"}`} />)}
-        </div>
-      </div>
+      )}
       <div className="grid gap-3">
-        <h1>{t(`${title}.title`)}</h1>
-        <p className="max-w-prose">{t(`${title}.why`)}</p>
+        <h1>{t(`${section}.title`)}</h1>
+        <p className="max-w-prose text-lg">{t(`${section}.why`)}</p>
       </div>
-      {bodies[step]}
-      <div role="alert">
+      {bodies[section]}
+      <div role="alert" className="empty:hidden">
         {error && <p className="font-semibold text-destructive">{t(error === "save" ? "saveError" : "consentError")}</p>}
       </div>
-      <div className="flex flex-wrap gap-3">
-        <Button disabled={pending} onClick={save}>{t(last ? "finish" : "next")}</Button>
-        <Button disabled={pending} variant="outline" onClick={skip}>{t("skip")}</Button>
-        {step > 1 && (
-          <Button asChild variant="ghost">
-            <Link href={`/pruvodce?krok=${step - 1}`}>{t("back")}</Link>
-          </Button>
+      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] flex flex-wrap gap-3 bg-background py-3 lg:bottom-0">
+        <Button className="h-13 text-lg" disabled={pending} onClick={save}>{t(step === null ? "save" : last ? "finish" : "next")}</Button>
+        {step === null ? (
+          <Button asChild variant="ghost" className="h-13"><Link href="/profil">{t("cancel")}</Link></Button>
+        ) : (
+          <Button disabled={pending} variant="ghost" className="h-13" onClick={skip}>{t("skip")}</Button>
+        )}
+        {step !== null && step > 1 && (
+          <Button asChild variant="ghost" className="h-13"><Link href={`/pruvodce?krok=${step - 1}`}>{t("back")}</Link></Button>
         )}
       </div>
     </div>

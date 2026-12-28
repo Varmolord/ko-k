@@ -33,7 +33,7 @@ export type Amount = z.infer<typeof amountSchema>;
 const tasteLevel = z.number().int().min(0).max(5);
 
 /** null vždy znamená "neuvedeno". Nikdy se nenahrazuje odhadem. */
-export const productSchema = z.object({
+export const foodIdeaSchema = z.object({
   id: z.string(),
   category: categorySchema,
   pack: z.object({
@@ -46,12 +46,8 @@ export const productSchema = z.object({
   ingredients: z.array(z.string()),
   allergens: z.array(allergenSchema).nullable(),
   suitableFor: z.array(dietSchema).nullable(),
-  price: z.number().nonnegative().nullable(),
-  previousPrice: z.number().nonnegative().nullable(),
-  amount: amountSchema.nullable(),
-  store: storeSchema,
 });
-export type Product = z.infer<typeof productSchema>;
+export type FoodIdea = z.infer<typeof foodIdeaSchema>;
 
 export const goalSchema = z.enum(["save", "healthy", "protein", "quick", "discover"]);
 export type Goal = z.infer<typeof goalSchema>;
@@ -62,6 +58,8 @@ export const foodEntrySchema = z.object({
   kind: z.enum(["ingredient", "dish", "other"]),
   /** Klíč ze slovníku surovin, nebo vlastní text uživatele. null = neuvedeno. */
   ingredient: z.string().trim().min(1).max(60).nullable(),
+  /** "Už nikdy": z návrhů zmizí úplně, nejen že klesne. */
+  never: z.boolean().optional(),
 });
 export type FoodEntry = z.infer<typeof foodEntrySchema>;
 

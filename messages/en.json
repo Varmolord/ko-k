@@ -3,17 +3,17 @@
     "name": "Košík",
     "description": "Open-source helper for smarter shopping",
     "skip": "Skip to content",
-    "sample": "Shops, products, prices, discounts and cards are made-up samples for now. Your profile and shopping list are real."
+    "sample": "This page still shows made-up data: shops, products, prices, discounts and cards."
   },
   "nav": {
     "label": "Main navigation",
     "home": "Home",
-    "recommendations": "For you",
     "compare": "Compare",
     "list": "List",
     "listLong": "Shopping list",
     "wallet": "Wallet",
-    "profile": "My profile"
+    "profile": "My profile",
+    "shop": "Shop"
   },
   "common": {
     "unknown": "not stated",
@@ -63,7 +63,7 @@
   },
   "categories": {
     "produce": "Fruit and vegetables",
-    "dairy": "Dairy and chilled",
+    "dairy": "Meat, dairy and chilled",
     "bakery": "Bakery",
     "pantry": "Pantry",
     "snacks": "Snacks",
@@ -72,45 +72,53 @@
     "other": "Other"
   },
   "home": {
-    "title": "What are you in the mood for?",
-    "placeholder": "Try soup or ginger",
-    "inputLabel": "What you're in the mood for",
-    "submit": "Find",
-    "shelf": "On your shelf",
-    "shelfLink": "All recommendations",
-    "listLeft": "{count, plural, one {# item left to buy} other {# items left to buy}}",
-    "listDone": "Everything is bought",
-    "openList": "Open list",
-    "expiring": "Expiring soon",
-    "noExpiring": "Nothing expires in the next three days.",
-    "openWallet": "Open wallet",
-    "listEmpty": "Your list is empty",
-    "guide": "Recommendations fit you better once you fill in your taste profile.",
-    "guideLink": "Fill in taste profile"
+    "title": "What do you need?",
+    "titleName": "What do you need, {name}?",
+    "startTitle": "Tell us what you like. We'll plan your shopping around it.",
+    "startText": "Pick what you like and don't like, and the app builds a shopping list for whatever you feel like eating.",
+    "startButton": "Set what I like",
+    "startSkip": "Skip and go shopping",
+    "step1": {
+      "title": "Set your tastes",
+      "text": "Ingredients, dishes and allergies. Takes about 2 minutes."
+    },
+    "step2": {
+      "title": "Pick a dish or a craving",
+      "text": "You get a list of ingredients with amounts."
+    },
+    "step3": {
+      "title": "Tick off in the shop",
+      "text": "Your list is at hand on your phone."
+    },
+    "shop": {
+      "title": "Shop",
+      "text": "Build a list from a dish or a craving"
+    },
+    "compare": {
+      "title": "Compare products",
+      "text": "Find out which one is the better buy"
+    },
+    "listLeft": "{count, plural, one {# item left on your list.} other {# items left on your list.}}",
+    "listDone": "Everything on your list is bought.",
+    "listEmpty": "Your shopping list is empty.",
+    "openList": "Open list"
   },
   "rec": {
-    "title": "For you",
-    "resultsFor": "Results for “{query}”",
-    "clear": "Clear search",
-    "hint": "For now this only searches sample product names. AI recommendations arrive in phase 3.",
     "hidden": "{count, plural, one {# product hidden} other {# products hidden}} because of your allergy or diet: {reasons}",
-    "contains": "Allergens: {list}",
-    "noAllergens": "Allergens: none listed",
+    "contains": "Usually contains: {list}. Check the label.",
+    "noAllergens": "Usually free of the main allergens. Check the label.",
     "unverified": "Ingredients not verified, check the label",
     "disliked": "Contains {list}, which is on your dislikes",
     "add": "Add to list",
-    "added": "On the list",
     "like": "Like",
     "dislike": "Dislike",
     "never": "Never again",
-    "removed": "You won't see {name} again.",
     "emptyTitle": "Nothing left here",
-    "empty": "Try another craving, or show all recommendations.",
+    "empty": "Try another craving, or show all ideas.",
     "showAll": "Show all",
-    "search": "Search for: {term}",
     "liked": "You like: {list}.",
     "tastes": "Tastes you enjoy: {list}.",
-    "noProfile": "I don't know your tastes or allergies yet, so nothing is ranked or hidden."
+    "added": "On the list"
   },
   "compare": {
     "title": "Compare",
@@ -175,7 +183,7 @@
     "deal": "{discount} off",
     "card": "a loyalty card",
     "openWallet": "Open wallet",
-    "quantity": "{count} pcs"
+    "quantity": "{count}×"
   },
   "wallet": {
     "title": "Wallet",
@@ -238,11 +246,9 @@
       "quick": "quick cooking",
       "discover": "discover new things"
     },
-    "likes": "Likes",
-    "dislikes": "Dislikes",
-    "dislikesNote": "These move to the end of your recommendations.",
+    "dislikesNote": "They aren't preselected in shopping and come last in ideas.",
     "allergies": "Allergies",
-    "allergiesNote": "These never appear in recommendations.",
+    "allergiesNote": "They never get into your shopping or ideas.",
     "budget": "Monthly budget",
     "household": "Household size",
     "stores": "Favourite shops",
@@ -252,7 +258,11 @@
     "editRow": "Edit: {name}",
     "editTastes": "Edit tastes",
     "on": "on",
-    "off": "off"
+    "off": "off",
+    "likesFood": "Ingredients I like",
+    "dislikesFood": "Ingredients I don't like",
+    "likesDish": "Dishes I like",
+    "dislikesDish": "Dishes I don't like"
   },
   "samples": {
     "stores": {
@@ -310,6 +320,41 @@
         "name": "Dill spread",
         "term": "herb spread",
         "description": "Salty and fresh, for bread."
+      },
+      "driedMango": {
+        "name": "Dried mango",
+        "description": "Sweet and chewy, keeps in your bag.",
+        "term": "dried mango"
+      },
+      "peanutButter": {
+        "name": "Peanut butter",
+        "description": "On bread or with an apple.",
+        "term": "peanut butter"
+      },
+      "pickles": {
+        "name": "Pickled cucumbers",
+        "description": "Sour, salty and light.",
+        "term": "pickles"
+      },
+      "hummus": {
+        "name": "Hummus",
+        "description": "A creamy chickpea dip for vegetables.",
+        "term": "hummus"
+      },
+      "cornChips": {
+        "name": "Corn chips",
+        "description": "Crunchy and spicy for film night.",
+        "term": "tortilla chips"
+      },
+      "kefir": {
+        "name": "Kefir",
+        "description": "A sour milk drink, best chilled.",
+        "term": "kefir"
+      },
+      "icedTea": {
+        "name": "Iced tea",
+        "description": "Sweet and refreshing.",
+        "term": "iced tea"
       }
     },
     "compared": {
@@ -378,14 +423,47 @@
     "blueberry": "blueberries",
     "strawberry": "strawberries",
     "lemon": "lemon",
-    "elderflower": "elderflower"
+    "elderflower": "elderflower",
+    "beef": "beef",
+    "pork": "pork",
+    "chicken": "chicken",
+    "mince": "minced meat",
+    "salmon": "salmon",
+    "tofu": "tofu",
+    "cream": "cream",
+    "butter": "butter",
+    "hardCheese": "hard cheese",
+    "flour": "plain flour",
+    "breadcrumbs": "breadcrumbs",
+    "dumplings": "bread dumplings",
+    "bread": "bread",
+    "pasta": "pasta",
+    "rice": "rice",
+    "carrot": "carrots",
+    "parsleyRoot": "parsley root",
+    "cucumber": "cucumber",
+    "cannedTomato": "canned chopped tomatoes",
+    "cranberry": "cranberries",
+    "mustard": "mustard",
+    "stock": "stock",
+    "soySauce": "soy sauce",
+    "coconutMilk": "coconut milk",
+    "curryPaste": "curry paste",
+    "tahini": "tahini",
+    "marjoram": "marjoram",
+    "caraway": "caraway",
+    "sugar": "sugar",
+    "vinegar": "vinegar",
+    "oil": "oil",
+    "peanut": "peanuts",
+    "corn": "corn",
+    "mango": "mango"
   },
   "guide": {
-    "title": "Taste profile",
+    "title": "What I like",
     "progress": "Step {step} of {total}",
-    "later": "Finish later",
-    "next": "Save and continue",
-    "finish": "Finish",
+    "next": "Continue",
+    "finish": "Done, let's shop",
     "skip": "Skip",
     "back": "Back",
     "saveError": "Saving failed. Check your connection and try again.",
@@ -396,23 +474,15 @@
     },
     "goals": {
       "title": "What are you after?",
-      "why": "Your goal will shape the order of recommendations once they are connected."
+      "why": "AI uses your goal to pick better ideas."
     },
     "tastes": {
       "title": "Which tastes do you enjoy?",
       "why": "0 means not at all, 5 the most. Whatever you leave out stays blank and isn't counted."
     },
-    "likes": {
-      "title": "What do you like?",
-      "why": "Ingredients or whole dishes. Products with them get priority."
-    },
-    "dislikes": {
-      "title": "What don't you like?",
-      "why": "Ingredients or dishes. Products with them go last. Allergies have their own step."
-    },
     "health": {
-      "title": "Allergies and diets",
-      "why": "Whatever you pick here is removed from recommendations entirely. Always check the label anyway."
+      "title": "Any allergies or diets?",
+      "why": "We'll keep whatever you pick out of your shopping. If you have none, just finish."
     },
     "shopping": {
       "title": "How do you shop?",
@@ -426,30 +496,41 @@
     "city": "City or postcode",
     "cityWhy": "Used to pick discounts near you. We don't need your exact address.",
     "goalsLegend": "Pick one or more goals",
-    "common": "Common picks",
-    "own": "Something else",
-    "ownPlaceholder": "Try hummus",
+    "own": "Anything missing?",
+    "ownPlaceholder": "Try aubergine",
     "add": "Add",
-    "removeFood": "Remove: {name}",
     "which": "What exactly do you mean by “{name}”?",
     "both": "Both",
     "cancel": "Cancel",
-    "confirm": "{name}: is the main ingredient {ingredient}? If saved, it applies to other dishes too.",
-    "confirmYes": "Yes, save the ingredient too ({ingredient})",
-    "confirmNo": "No, just this dish",
-    "mainIngredient": "What is the main ingredient? ({name})",
-    "mainIngredientHint": "Optional. It helps the app recognise similar dishes.",
-    "saveFood": "Save",
-    "saveWithout": "Save without it",
     "otherAllergy": "We can't reliably watch for other allergies yet, because producers don't have to highlight them on the label.",
-    "healthConsent": "I agree that Košík processes my allergies and diets to filter recommendations.",
+    "healthConsent": "I agree that Košík processes my allergies and diets to check my shopping and ideas.",
     "healthConsentNote": "This is sensitive data. Without an account it stays on this device; with one it is saved there. You can withdraw consent in your profile at any time, which deletes the data.",
     "budget": "Monthly shopping budget (CZK)",
     "otherStore": "Another shop",
     "loyalty": "Loyalty cards",
     "loyaltyNote": "The app will remind you of a card when your list has something from that shop. Adding cards arrives in phase 5.",
     "alerts": "Discount alerts",
-    "alertsNote": "For now only your choice is saved. Alerts start in phase 5."
+    "alertsNote": "For now only your choice is saved. Alerts start in phase 5.",
+    "save": "Save",
+    "ingredients": {
+      "title": "Which ingredients do you like?",
+      "why": "Tap thumbs up or down. Only the ones you care about."
+    },
+    "dishes": {
+      "title": "And which dishes?",
+      "why": "Your favourites will be offered first when you shop."
+    },
+    "ownDish": "Is a dish missing?",
+    "ownDishPlaceholder": "Try meatloaf",
+    "likeColumn": "I like",
+    "dislikeColumn": "I don't",
+    "likeItem": "I like: {name}",
+    "dislikeItem": "I don't like: {name}",
+    "why": "What don't you like about it? ({name})",
+    "whyHint": "We'll watch for the chosen ingredient in other dishes too.",
+    "whyOwn": "Which ingredient?",
+    "whySave": "Save the ingredient too",
+    "whyNothing": "Nothing specific"
   },
   "account": {
     "title": "Account",
@@ -457,7 +538,7 @@
     "guest": "You're using the app without an account, so your data lives only in this browser. With an account you'll see it on all your devices, and what you've filled in moves over.",
     "disabledTitle": "Accounts aren't turned on yet",
     "disabled": "Sign-in isn't set up yet. You can use the app without an account; your data stays in this browser.",
-    "toGuide": "Fill in taste profile",
+    "toGuide": "Set what I like",
     "toApp": "Go to the app",
     "signUp": "Create account",
     "signIn": "Sign in",
@@ -497,7 +578,7 @@
     "reload": "Reload",
     "retry": "Try again",
     "unavailableTitle": "Your account data didn't load",
-    "unavailable": "Recommendations are paused, because without your allergies loaded they could be unsafe. Try again shortly.",
+    "unavailable": "Shopping is paused, because without your allergies loaded it could be unsafe. Try again shortly.",
     "transferring": "Moving your data to your account",
     "transferFailedTitle": "Your data wasn't moved",
     "transferFailed": "The transfer failed. Your data is still on this device; nothing is lost.",
@@ -599,6 +680,14 @@
         "title": "Why we need it",
         "text": "Account, profile and list to provide the service you asked for by signing up. News emails only with separate consent."
       },
+      "ai": {
+        "title": "Artificial intelligence",
+        "text": "When you ask for suggestions, we send your text through Vercel AI Gateway to the model provider (Google, OpenAI as backup), and for ideas also your goals, tastes, likes and dislikes. We never send your name, email, city, allergies or diets. To enforce a daily limit, we keep a hash of guests' network address for a day."
+      },
+      "products": {
+        "title": "Product data",
+        "text": "Our server looks up real products in Open Food Facts and sends only the search term. Your browser loads photos directly from its servers, which therefore see your network address."
+      },
       "processors": {
         "title": "Who processes data for us",
         "text": "Supabase (database and sign-in) and Vercel (hosting). We do not sell your data."
@@ -616,5 +705,97 @@
         "text": "We only use essential cookies: language, appearance and sign-in. No tracking."
       }
     }
+  },
+  "shop": {
+    "title": "What do you want to buy?",
+    "modes": "How to choose",
+    "noProfile": "I don't know your allergies or tastes, so nothing is checked.",
+    "setUp": "Set what I like",
+    "persons": "For how many",
+    "fewer": "Fewer people",
+    "more": "More people",
+    "working": "Preparing, this takes a moment",
+    "dish": {
+      "tab": "By dish",
+      "tabHint": "I know what I'll cook",
+      "label": "What will you cook?",
+      "placeholder": "Try goulash for 4",
+      "submit": "Prepare shopping",
+      "quick": "Or pick one",
+      "result": "{dish} for {persons}",
+      "resultHint": "Untick what you already have. Add the rest to your list.",
+      "aiWarning": "AI suggested this breakdown. Check the ingredients and amounts.",
+      "another": "Another dish",
+      "aiNotice": "AI breaks down dishes not listed here. It only gets the dish name."
+    },
+    "craving": {
+      "tab": "By craving",
+      "tabHint": "I feel like something",
+      "legend": "What do you feel like?",
+      "label": "Or describe it yourself",
+      "placeholder": "Try something crunchy for a film",
+      "submit": "Suggest",
+      "results": "Ideas for you",
+      "aiResults": "Ideas from AI",
+      "aiNotice": "AI makes the suggestions. It gets your text, tastes, likes and dislikes. Not your allergies; the app checks those itself."
+    },
+    "aiPrivacy": "More on privacy",
+    "problem": {
+      "off": "AI isn't turned on yet.",
+      "limit": "Today's AI requests are used up. Try again tomorrow; an account gives you more.",
+      "failed": "AI didn't respond. Try again shortly.",
+      "notFood": "I don't recognise that as food. Try wording it differently.",
+      "dishHint": "The dishes below always work.",
+      "cravingHint": "The ideas below always work."
+    },
+    "unit": {
+      "g": "{amount} g",
+      "ml": "{amount} ml",
+      "pcs": "{amount} pcs"
+    },
+    "banned": "Can't be added, you must avoid: {list}",
+    "disliked": "You don't like it, so it isn't selected",
+    "checkLabel": "Allergens are checked against typical ingredients. Always check the label.",
+    "addCount": "{count, plural, one {Add # item to list} other {Add # items to list}}",
+    "added": "{count, plural, one {# item added to your list} other {# items added to your list}}",
+    "openList": "Open shopping list",
+    "change": {
+      "like": "{name}: saved to your likes. It will rank higher.",
+      "dislike": "{name}: saved to your dislikes. It will come last next time.",
+      "never": "You won't see {name} again.",
+      "undone": "{name}: profile change undone."
+    },
+    "real": {
+      "show": "Real products",
+      "hide": "Hide products",
+      "loading": "Searching Open Food Facts",
+      "failed": "The product database isn't responding. Try again shortly.",
+      "none": "No suitable product here. Volunteers fill the database, so it may be incomplete.",
+      "hidden": "{count, plural, one {# product hidden} other {# products hidden}} because of your allergy or diet.",
+      "contains": "Contains: {list}",
+      "traces": "May contain traces: {list}",
+      "detail": "Ingredients and details",
+      "detailOf": "Ingredients and details: {name}",
+      "add": "Add to list: {name}",
+      "source": "Source: <off>Open Food Facts</off>, licence <odbl>ODbL</odbl>. The database has no prices or availability."
+    }
+  },
+  "dishes": {
+    "svickova": "Svíčková",
+    "goulash": "Goulash",
+    "schnitzel": "Schnitzel",
+    "dillSauce": "Dill sauce",
+    "paprikash": "Chicken paprikash",
+    "bolognese": "Spaghetti bolognese",
+    "lentils": "Sour lentils",
+    "garlicSoup": "Garlic soup",
+    "kulajda": "Kulajda",
+    "risotto": "Mushroom risotto",
+    "curry": "Chicken curry",
+    "chiliConCarne": "Chili con carne",
+    "hummus": "Hummus",
+    "tofuStirFry": "Tofu stir-fry",
+    "salmonPotatoes": "Salmon with potatoes",
+    "pancakes": "Pancakes"
   }
 }

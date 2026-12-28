@@ -1,9 +1,11 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import {
-  sampleCards, sampleComparisons, sampleCoupons, samplePublicCoupons, sampleProducts,
+  sampleCards, sampleComparisons, sampleCoupons, samplePublicCoupons,
 } from "@/data/samples";
+import { foodIdeas } from "@/data/ideas";
 import { ingredientIds } from "@/lib/foods";
+import { recipeIds } from "@/lib/recipes";
 import cs from "../messages/cs.json";
 import en from "../messages/en.json";
 
@@ -31,7 +33,7 @@ describe("překlady", () => {
   it("pokrývají všechna ukázková data", () => {
     const today = "2026-01-01";
     const needed = [
-      ...sampleProducts.flatMap((p) => [
+      ...foodIdeas.flatMap((p) => [
         ...["name", "description", "term"].map((f) => `products.${p.id}.${f}`),
       ]),
       ...sampleComparisons.flatMap((s) => s.products.map((p) => `compared.${p.id}`)),
@@ -42,13 +44,14 @@ describe("překlady", () => {
   });
 
   it("znají každou surovinu ze slovníku i z produktů", () => {
-    for (const id of [...ingredientIds, ...sampleProducts.flatMap((p) => p.ingredients)]) expect(csKeys.has(`foods.${id}`), id).toBe(true);
+    for (const id of [...ingredientIds, ...foodIdeas.flatMap((p) => p.ingredients)]) expect(csKeys.has(`foods.${id}`), id).toBe(true);
+    for (const id of recipeIds) expect(csKeys.has(`dishes.${id}`), id).toBe(true);
   });
 
   it("správně skloňují česky", () => {
     const t = createTranslator({ locale: "cs", messages: cs, namespace: "home" });
-    expect(t("listLeft", { count: 1 })).toBe("Zbývá koupit 1 položku");
-    expect(t("listLeft", { count: 3 })).toBe("Zbývá koupit 3 položky");
-    expect(t("listLeft", { count: 5 })).toBe("Zbývá koupit 5 položek");
+    expect(t("listLeft", { count: 1 })).toBe("Na seznamu zbývá 1 položka.");
+    expect(t("listLeft", { count: 3 })).toBe("Na seznamu zbývají 3 položky.");
+    expect(t("listLeft", { count: 5 })).toBe("Na seznamu zbývá 5 položek.");
   });
 });

@@ -1,0 +1,188 @@
+"use client";
+
+import { ThumbsDown, ThumbsUp } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Choice, ChoiceGroup } from "@/components/ui/choice";
+import { Input } from "@/components/ui/input";
+import { useFoodLabel } from "@/components/use-food-label";
+import { matchFood, type IngredientId } from "@/lib/foods";
+import { findRecipe, recipeIds, recipeIngredients } from "@/lib/recipes";
+import type { FoodEntry, Profile } from "@/lib/schemas";
+import { normalizeText } from "@/lib/text";
+import { cn } from "@/lib/utils";
+
+type Lists = Pick<Profile, "likes" | "dislikes">;
+type Opinion = keyof Lists;
+
+const commonIngredients: IngredientId[] = [
+  "onion", "garlic", "mushroom", "tomato", "bellPepper", "dill", "fish", "chicken", "pork", "beef", "hardCheese", "olive", "spinach", "coriander",
+];
+
+const keyOf = (e: FoodEntry) => (e.kind === "ingredient" && e.ingredient ? `id:${normalizeText(e.ingredient)}` : `text:${normalizeText(e.label)}`);
+const without = (list: FoodEntry[], entry: FoodEntry) => list.filter((e) => keyOf(e) !== keyOf(entry));
+
+/** Seznam, kde u každé položky stačí ťuknout na palec nahoru nebo dolů. */
+export function PreferenceEditor({ kind, value, onChange }: {
+  kind: "ingredient" | "dish";
+  value: Lists;
+  onChange: (value: Lists) => void;
+}) {
+  const t = useTranslations("guide");
+  const dishes = useTranslations("dishes");
+  const food = useFoodLabel();
+  const [text, setText] = useState("");
+  /** Právě připsané položky, které ještě čekají na palec. */
+  const [fresh, setFresh] = useState<FoodEntry[]>([]);
+  const [choose, setChoose] = useState<{ label: string; options: readonly IngredientId[] } | null>(null);
+  const [why, setWhy] = useState<FoodEntry | null>(null);
+
+  const ingredient = (id: IngredientId): FoodEntry => ({ label: food.ingredient(id), kind: "ingredient", ingredient: id });
+  const common: FoodEntry[] =
+    kind === "ingredient"
+      ? commonIngredients.map(ingredient)
+      : recipeIds.map((id) => ({ label: dishes(id), kind: "dish", ingredient: null }));
+  const mine = [...value.likes, ...value.dislikes].filter((e) => (e.kind === "ingredient") === (kind === "ingredient"));
+  const rows = [...new Map([...fresh, ...mine, ...common].map((e) => [keyOf(e), e])).values()];
+  // Pořadí drží: vlastní položky nahoře, časté v pevném pořadí, aby řádek po ťuknutí neuskočil.
+  const commonKeys = new Set(common.map(keyOf));
+  const sorted = [...rows.filter((e) => !commonKeys.has(keyOf(e))), ...common];
+
+  const has = (list: Opinion, entry: FoodEntry) => value[list].some((e) => keyOf(e) === keyOf(entry));
+  const rate = (entry: FoodEntry, opinion: Opinion) => {
+    const on = has(opinion, entry);
+    const next: Lists = { likes: without(value.likes, entry), dislikes: without(value.dislikes, entry) };
+    if (!on) next[opinion] = [...next[opinion], entry].slice(-100);
+    else if (!commonKeys.has(keyOf(entry)) && !fresh.some((e) => keyOf(e) === keyOf(entry))) setFresh([entry, ...fresh]);
+    onChange(next);
+    setWhy(!on && opinion === "dislikes" && entry.kind !== "ingredient" ? entry : null);
+  };
+  const add = (...entries: FoodEntry[]) => {
+    setFresh([...entries.filter((e) => !rows.some((r) => keyOf(r) === keyOf(e))), ...fresh]);
+    setChoose(null);
+    setText("");
+  };
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const typed = text.trim().slice(0, 60);
+    if (!typed) return;
+    if (kind === "dish") return add({ label: typed, kind: "dish", ingredient: null });
+    const match = matchFood(typed);
+    if (match.type === "ambiguous") return setChoose({ label: typed, options: match.options });
+    if (match.type === "ingredient") return add(ingredient(match.id));
+    if (match.type === "dish" || findRecipe(typed)) return add({ label: typed, kind: "dish", ingredient: null });
+    add({ label: typed, kind: "ingredient", ingredient: typed });
+  };
+
+  return (
+    <div className="grid gap-6">
+      <form onSubmit={submit} className="flex max-w-xl items-end gap-2">
+        <label className="grid min-w-0 flex-1 gap-1 font-semibold">
+          {t(kind === "dish" ? "ownDish" : "own")}
+          <Input value={text} onChange={(e) => setText(e.target.value)} maxLength={60} placeholder={t(kind === "dish" ? "ownDishPlaceholder" : "ownPlaceholder")} className="font-normal" />
+        </label>
+        <Button type="submit" variant="outline">{t("add")}</Button>
+      </form>
+
+      <div aria-live="polite" className="empty:hidden">
+        {choose && (
+          <div className="grid max-w-xl justify-items-start gap-4 rounded-md border-2 border-primary bg-card p-5">
+            <p className="font-semibold">{t("which", { name: choose.label })}</p>
+            <div className="flex flex-wrap gap-2">
+              {choose.options.map((id) => <Button key={id} variant="outline" onClick={() => add(ingredient(id))}>{food.ingredient(id)}</Button>)}
+              <Button variant="outline" onClick={() => add(...choose.options.map(ingredient))}>{t("both")}</Button>
+              <Button variant="ghost" onClick={() => setChoose(null)}>{t("cancel")}</Button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="max-w-xl">
+        <div aria-hidden className="flex items-end justify-end gap-2 border-b-4 border-rail pb-2 text-sm font-semibold">
+          <span className="w-16 text-center leading-tight">{t("likeColumn")}</span>
+          <span className="w-16 text-center leading-tight">{t("dislikeColumn")}</span>
+        </div>
+        <ul>
+          {sorted.map((entry) => {
+            const name = food.entry(entry);
+            const isFresh = fresh.some((e) => keyOf(e) === keyOf(entry)) && !has("likes", entry) && !has("dislikes", entry);
+            return (
+              <li key={keyOf(entry)} className={cn("border-b", isFresh && "bg-card")}>
+                <div className="flex items-center gap-2 py-1.5">
+                  <span className="min-w-0 flex-1 text-lg break-words first-letter:uppercase">{name}</span>
+                  {([["likes", ThumbsUp, "likeItem"], ["dislikes", ThumbsDown, "dislikeItem"]] as const).map(([opinion, Icon, label]) => (
+                    <Button
+                      key={opinion} type="button" variant="outline" aria-pressed={has(opinion, entry)} aria-label={t(label, { name })}
+                      onClick={() => rate(entry, opinion)}
+                      className={cn("w-16 aria-pressed:text-primary-foreground", opinion === "likes" ? "aria-pressed:border-positive aria-pressed:bg-positive aria-pressed:text-background" : "aria-pressed:border-primary aria-pressed:bg-primary")}
+                    >
+                      <Icon aria-hidden />
+                    </Button>
+                  ))}
+                </div>
+                {why && keyOf(why) === keyOf(entry) && (
+                  <Why
+                    dish={entry}
+                    onDone={(entries) => {
+                      let next = value;
+                      for (const e of entries) next = { likes: without(next.likes, e), dislikes: [...without(next.dislikes, e), e].slice(-100) };
+                      if (entries.length) onChange(next);
+                      setWhy(null);
+                    }}
+                  />
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/** Co na jídle vadí. Surovinu uživatel vybírá sám, aplikace ji jen nabídne. */
+function Why({ dish, onDone }: { dish: FoodEntry; onDone: (entries: FoodEntry[]) => void }) {
+  const t = useTranslations("guide");
+  const food = useFoodLabel();
+  const [picked, setPicked] = useState<IngredientId[]>([]);
+  const [own, setOwn] = useState("");
+  const recipe = findRecipe(dish.label);
+  const match = matchFood(dish.label);
+  const options = recipe ? recipeIngredients(recipe) : match.type === "dish" ? [match.id] : [];
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const entries = picked.map((id): FoodEntry => ({ label: food.ingredient(id), kind: "ingredient", ingredient: id }));
+    const typed = own.trim();
+    if (typed) {
+      const found = matchFood(typed);
+      const ids = found.type === "ingredient" ? [found.id] : found.type === "ambiguous" ? found.options : [];
+      if (ids.length) entries.push(...ids.map((id): FoodEntry => ({ label: food.ingredient(id), kind: "ingredient", ingredient: id })));
+      else entries.push({ label: typed, kind: "ingredient", ingredient: typed });
+    }
+    onDone(entries);
+  };
+  return (
+    <form onSubmit={submit} className="mb-3 grid gap-4 rounded-md border-2 border-primary bg-card p-4">
+      <ChoiceGroup legend={t("why", { name: food.entry(dish) })} hint={t("whyHint")}>
+        {options.map((id) => (
+          <Choice key={id} type="checkbox" checked={picked.includes(id)} onChange={() => setPicked(picked.includes(id) ? picked.filter((p) => p !== id) : [...picked, id])}>
+            {food.ingredient(id)}
+          </Choice>
+        ))}
+      </ChoiceGroup>
+      {options.length === 0 && (
+        <label className="grid gap-1 font-semibold">
+          {t("whyOwn")}
+          <Input value={own} onChange={(e) => setOwn(e.target.value)} maxLength={60} className="font-normal" />
+        </label>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={picked.length === 0 && !own.trim()}>{t("whySave")}</Button>
+        <Button type="button" variant="outline" onClick={() => onDone([])}>{t("whyNothing")}</Button>
+      </div>
+    </form>
+  );
+}

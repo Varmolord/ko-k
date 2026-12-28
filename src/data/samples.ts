@@ -5,21 +5,8 @@
 import { z } from "zod";
 import { addDays } from "@/lib/dates";
 import {
-  comparedProductSchema, couponSchema, loyaltyCardSchema, productSchema, publicCouponSchema,
+  comparedProductSchema, couponSchema, loyaltyCardSchema, publicCouponSchema,
 } from "@/lib/schemas";
-
-export const sampleProducts = z.array(productSchema).parse([
-  { id: "skyr", category: "dairy", pack: { shape: "tub", color: "#5a4fa3", accent: "#e9e4ff" }, cravings: ["sweet", "light"], tastes: { sweet: 2, sour: 3 }, ingredients: ["milk", "blueberry"], allergens: ["milk"], suitableFor: ["vegetarian", "glutenFree"], price: 24.9, previousPrice: 32.9, amount: { value: 140, unit: "g" }, store: "market" },
-  { id: "chickpeas", category: "snacks", pack: { shape: "bag", color: "#d9661f", accent: "#ffe9c7" }, cravings: ["salty", "spicy"], tastes: { salty: 3, spicy: 4 }, ingredients: ["chickpea", "chili"], allergens: [], suitableFor: ["vegetarian", "vegan", "glutenFree", "lactoseFree"], price: 39.9, previousPrice: null, amount: { value: 100, unit: "g" }, store: "market" },
-  { id: "kimchi", category: "pantry", pack: { shape: "jar", color: "#c5301f", accent: "#fff4e4" }, cravings: ["spicy", "light"], tastes: { spicy: 4, sour: 3, umami: 3 }, ingredients: ["cabbage", "chili"], allergens: ["fish"], suitableFor: ["glutenFree", "lactoseFree"], price: 89.9, previousPrice: 109.9, amount: { value: 300, unit: "g" }, store: "market" },
-  { id: "gingerade", category: "drinks", pack: { shape: "bottle", color: "#e8b02c", accent: "#fffbe6" }, cravings: ["drink", "spicy"], tastes: { sweet: 2, sour: 2, spicy: 2 }, ingredients: ["ginger", "lemon"], allergens: [], suitableFor: ["vegetarian", "vegan", "glutenFree", "lactoseFree"], price: 32.9, previousPrice: null, amount: { value: 330, unit: "ml" }, store: "market" },
-  { id: "chocolate", category: "snacks", pack: { shape: "bar", color: "#4a2a20", accent: "#f2c9a1" }, cravings: ["sweet"], tastes: { sweet: 2, bitter: 4 }, ingredients: ["cocoa"], allergens: ["milk", "soy"], suitableFor: ["vegetarian", "glutenFree"], price: 54.9, previousPrice: null, amount: { value: 100, unit: "g" }, store: "market" },
-  { id: "pralines", category: "snacks", pack: { shape: "bag", color: "#a8662b", accent: "#ffeacb" }, cravings: ["sweet"], tastes: { sweet: 5 }, ingredients: ["hazelnut", "caramel"], allergens: ["nuts", "milk"], suitableFor: ["vegetarian", "glutenFree"], price: 64.9, previousPrice: null, amount: { value: 120, unit: "g" }, store: "market" },
-  { id: "olives", category: "pantry", pack: { shape: "jar", color: "#66752b", accent: "#f4f6d8" }, cravings: ["salty"], tastes: { salty: 4, bitter: 2, umami: 2 }, ingredients: ["olive"], allergens: null, suitableFor: null, price: null, previousPrice: null, amount: { value: 180, unit: "g" }, store: "market" },
-  { id: "soup", category: "pantry", pack: { shape: "carton", color: "#d2402f", accent: "#ffe7d6" }, cravings: ["salty", "light"], tastes: { umami: 4, salty: 2, sour: 1 }, ingredients: ["tomato", "basil"], allergens: ["celery"], suitableFor: ["vegetarian", "vegan", "glutenFree", "lactoseFree"], price: 45.9, previousPrice: null, amount: { value: 500, unit: "ml" }, store: "market" },
-  { id: "elderflower", category: "drinks", pack: { shape: "bottle", color: "#7fb08a", accent: "#f6fff0" }, cravings: ["drink", "sweet"], tastes: { sweet: 3, sour: 1 }, ingredients: ["elderflower"], allergens: [], suitableFor: ["vegetarian", "vegan", "glutenFree", "lactoseFree"], price: 27.9, previousPrice: null, amount: { value: 750, unit: "ml" }, store: "market" },
-  { id: "dillSpread", category: "dairy", pack: { shape: "tub", color: "#3f8a5b", accent: "#eafff0" }, cravings: ["salty"], tastes: { salty: 2, sour: 2 }, ingredients: ["milk", "dill"], allergens: ["milk"], suitableFor: ["vegetarian", "glutenFree"], price: 34.9, previousPrice: null, amount: { value: 150, unit: "g" }, store: "market" },
-]);
 
 const comparedSet = z.object({
   id: z.enum(["oat", "headphones"]),
