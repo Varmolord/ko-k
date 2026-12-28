@@ -84,6 +84,7 @@ describe("souhlasy", () => {
 
 describe("omezení a smazání účtu", () => {
   it("odmítne neplatné hodnoty", async () => {
+    await expect(as(ANNA, "update list_items set uses = '{}'")).rejects.toThrow(/check constraint/);
     await expect(as(BOB, "insert into profiles (household_size) values (0)")).rejects.toThrow(/check constraint/);
     await expect(as(BOB, "insert into profiles (goals) values ('{hack}')")).rejects.toThrow(/check constraint/);
   });

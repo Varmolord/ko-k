@@ -13,6 +13,7 @@ import { useUserData } from "@/components/user-data";
 import { sampleCards } from "@/data/samples";
 import { couponStatus } from "@/lib/coupons";
 import { categorySchema, storeSchema, type Category, type ListItem } from "@/lib/schemas";
+import { totals } from "@/lib/shopping-list";
 import { cn } from "@/lib/utils";
 
 export function ListView() {
@@ -124,8 +125,11 @@ function StoreHints({ items }: { items: ListItem[] }) {
 
 function Row({ item }: { item: ListItem }) {
   const t = useTranslations("list");
+  const unit = useTranslations("shop.unit");
+  const format = useFormatter();
   const { updateItem, removeItems } = useUserData();
-  const { name } = item;
+  const { name, uses } = item;
+  const amount = (u: { amount: number; unit: "g" | "ml" | "pcs" }) => unit(u.unit, { amount: format.number(u.amount, { maximumFractionDigits: 2 }) });
   return (
     <li className="flex items-center gap-1 py-1">
       <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3">
@@ -135,8 +139,23 @@ function Row({ item }: { item: ListItem }) {
           onChange={(e) => updateItem(item.id, { done: e.target.checked })}
           className="size-6 shrink-0 accent-primary"
         />
-        <span className={cn("min-w-0 text-lg break-words", item.done && "text-muted-foreground line-through")}>{name}</span>
+        <span className="grid min-w-0 gap-1.5 py-1.5">
+          <span className={cn("text-lg break-words", item.done && "text-muted-foreground line-through")}>
+            {name}{uses.length > 0 && <>, <span className="tabular-nums">{totals(uses).map(amount).join(" + ")}</span></>}
+          </span>
+          {uses.length > 0 && (
+            <span className="flex flex-wrap gap-1.5">
+              <span className="sr-only">{t("usedFor")}</span>
+              {uses.map((u) => (
+                <span key={`${u.dish}-${u.unit}`} className="rounded-sm bg-secondary px-2 py-0.5 break-words text-secondary-foreground">
+                  {u.dish} <span className="font-semibold tabular-nums">{amount(u)}</span>
+                </span>
+              ))}
+            </span>
+          )}
+        </span>
       </label>
+      {uses.length === 0 && <>
       <Button
         variant="ghost" size="icon" aria-label={t("less", { name })}
         disabled={item.quantity <= 1}
@@ -148,6 +167,7 @@ function Row({ item }: { item: ListItem }) {
         disabled={item.quantity >= 99}
         onClick={() => updateItem(item.id, { quantity: item.quantity + 1 })}
       ><Plus aria-hidden /></Button>
+      </>}
       <Button variant="ghost" size="icon" aria-label={t("remove", { name })} onClick={() => removeItems([item.id])}>
         <X aria-hidden />
       </Button>

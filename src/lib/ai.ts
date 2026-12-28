@@ -90,6 +90,7 @@ export async function askForDish(dish: string, locale: "cs" | "en"): Promise<AiR
     dishSchema,
     `Rozepiš jídlo z pole "dish" na suroviny k nákupu, množství na jednoho dospělého.
 Názvy piš ${locale === "cs" ? "česky" : "anglicky"}, obecně a krátce, jako na nákupní seznam. Vynech vodu, sůl a pepř. Nejvýš 20 surovin.
+"category": maso, ryby, uzeniny a mléčné výrobky jsou "dairy", ovoce a zelenina "produce", pečivo "bakery", trvanlivé a koření "pantry". "other" použij, jen když nic nesedí.
 "allergens" vyplň vším, co surovina běžně obsahuje. Když text není jídlo, vrať isFood false a prázdný seznam.`,
     { dish },
   );

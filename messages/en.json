@@ -285,7 +285,8 @@
     "deal": "{discount} off",
     "card": "a loyalty card",
     "openWallet": "Open wallet",
-    "quantity": "{count}×"
+    "quantity": "{count}×",
+    "usedFor": "Needed for:"
   },
   "wallet": {
     "title": "Wallet",
@@ -561,7 +562,10 @@
     "oil": "oil",
     "peanut": "peanuts",
     "corn": "corn",
-    "mango": "mango"
+    "mango": "mango",
+    "bayLeaf": "bay leaf",
+    "allspice": "allspice",
+    "peppercorn": "whole peppercorns"
   },
   "guide": {
     "title": "What I like",

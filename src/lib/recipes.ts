@@ -8,7 +8,7 @@ type Line = readonly [IngredientId, number, Unit];
 
 /** Vestavěné recepty: množství na jednu osobu. Fungují bez AI a vždy stejně. */
 const recipes = {
-  svickova: { words: ["svíčková", "svíčková na smetaně", "svickova"], lines: [["beef", 180, "g"], ["dumplings", 150, "g"], ["cream", 80, "ml"], ["carrot", 60, "g"], ["celeriac", 50, "g"], ["parsleyRoot", 40, "g"], ["onion", 40, "g"], ["butter", 15, "g"], ["flour", 10, "g"], ["mustard", 5, "g"], ["cranberry", 15, "g"], ["lemon", 0.25, "pcs"]] },
+  svickova: { words: ["svíčková", "svíčková na smetaně", "svickova"], lines: [["beef", 180, "g"], ["dumplings", 150, "g"], ["cream", 80, "ml"], ["carrot", 60, "g"], ["celeriac", 50, "g"], ["parsleyRoot", 40, "g"], ["onion", 40, "g"], ["butter", 15, "g"], ["flour", 10, "g"], ["mustard", 5, "g"], ["cranberry", 15, "g"], ["lemon", 0.25, "pcs"], ["bayLeaf", 0.5, "pcs"], ["allspice", 1, "pcs"], ["peppercorn", 1, "pcs"]] },
   goulash: { words: ["guláš", "hovězí guláš", "goulash", "gulash"], lines: [["beef", 200, "g"], ["onion", 150, "g"], ["paprikaSpice", 4, "g"], ["garlic", 5, "g"], ["marjoram", 1, "g"], ["caraway", 1, "g"], ["oil", 10, "ml"], ["bread", 100, "g"]] },
   schnitzel: { words: ["řízek", "řízky", "smažený řízek", "schnitzel"], lines: [["pork", 150, "g"], ["potato", 300, "g"], ["flour", 20, "g"], ["egg", 0.5, "pcs"], ["breadcrumbs", 40, "g"], ["oil", 60, "ml"], ["lemon", 0.25, "pcs"]] },
   dillSauce: { words: ["koprovka", "koprová omáčka", "dill sauce"], lines: [["milk", 200, "ml"], ["cream", 60, "ml"], ["dill", 10, "g"], ["flour", 15, "g"], ["butter", 15, "g"], ["egg", 2, "pcs"], ["potato", 250, "g"], ["vinegar", 5, "ml"]] },
@@ -16,7 +16,7 @@ const recipes = {
   bolognese: { words: ["boloňské špagety", "špagety", "špagety bolognese", "spaghetti bolognese", "bolognese"], lines: [["pasta", 100, "g"], ["mince", 120, "g"], ["cannedTomato", 130, "g"], ["onion", 40, "g"], ["carrot", 30, "g"], ["garlic", 5, "g"], ["oil", 10, "ml"], ["hardCheese", 15, "g"]] },
   lentils: { words: ["čočka na kyselo", "čočka s vejcem", "sour lentils"], lines: [["lentil", 90, "g"], ["egg", 1, "pcs"], ["onion", 40, "g"], ["flour", 8, "g"], ["oil", 10, "ml"], ["vinegar", 5, "ml"], ["bread", 60, "g"]] },
   garlicSoup: { words: ["česnečka", "česneková polévka", "garlic soup"], lines: [["garlic", 10, "g"], ["potato", 150, "g"], ["stock", 300, "ml"], ["bread", 60, "g"], ["hardCheese", 30, "g"], ["marjoram", 1, "g"]] },
-  kulajda: { words: ["kulajda"], lines: [["potato", 150, "g"], ["mushroom", 50, "g"], ["cream", 100, "ml"], ["egg", 1, "pcs"], ["dill", 8, "g"], ["flour", 10, "g"], ["vinegar", 5, "ml"]] },
+  kulajda: { words: ["kulajda"], lines: [["potato", 150, "g"], ["mushroom", 50, "g"], ["cream", 100, "ml"], ["egg", 1, "pcs"], ["dill", 8, "g"], ["flour", 10, "g"], ["vinegar", 5, "ml"], ["bayLeaf", 0.5, "pcs"], ["allspice", 1, "pcs"]] },
   risotto: { words: ["houbové rizoto", "rizoto", "mushroom risotto", "risotto"], lines: [["rice", 80, "g"], ["mushroom", 80, "g"], ["stock", 250, "ml"], ["onion", 30, "g"], ["butter", 15, "g"], ["hardCheese", 20, "g"]] },
   curry: { words: ["kuřecí kari", "kari", "chicken curry", "curry"], lines: [["chicken", 150, "g"], ["coconutMilk", 130, "ml"], ["curryPaste", 15, "g"], ["rice", 80, "g"], ["bellPepper", 0.5, "pcs"], ["onion", 40, "g"]] },
   chiliConCarne: { words: ["chilli con carne", "chili con carne"], lines: [["mince", 120, "g"], ["bean", 100, "g"], ["cannedTomato", 130, "g"], ["onion", 40, "g"], ["garlic", 5, "g"], ["chili", 3, "g"], ["rice", 80, "g"]] },
@@ -53,6 +53,8 @@ export type ShoppingLine = {
   /** Surovina ze slovníku, nebo null u názvu od AI. */
   ingredient: IngredientId | null;
   name: string;
+  /** Přesná potřeba, `amount` je zaokrouhlená na nákup. */
+  need: number;
   amount: number;
   unit: Unit;
   category: Category;
@@ -90,6 +92,7 @@ export function buildShopping(
       key: `${i}-${line.name}`,
       ingredient: line.ingredient,
       name: line.name,
+      need: line.perPerson * persons,
       amount: shoppingAmount(line.perPerson * persons, line.unit),
       unit: line.unit,
       category: line.category,

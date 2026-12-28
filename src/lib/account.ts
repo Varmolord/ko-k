@@ -21,7 +21,7 @@ export const healthRow = (h: Health) => ({
   allergies: h.allergies, diets: h.diets, consent_version: h.consentVersion, consented_at: h.consentedAt,
 });
 export const itemRow = (i: ListItem) => ({
-  id: i.id, name: i.name, category: i.category, quantity: i.quantity, store: i.store, done: i.done,
+  id: i.id, name: i.name, category: i.category, quantity: i.quantity, store: i.store, done: i.done, uses: i.uses,
 });
 
 /**
@@ -33,7 +33,8 @@ export async function loadAccount({ supabase, userId, email }: Session): Promise
     supabase.from("profiles").select(profileColumns).eq("user_id", userId).maybeSingle(),
     supabase.from("health_profiles").select(healthColumns).eq("user_id", userId).maybeSingle(),
     supabase.from("consents").select("kind, granted").eq("user_id", userId).order("id", { ascending: true }),
-    supabase.from("list_items").select("id, name, category, quantity, store, done").eq("user_id", userId).order("created_at"),
+    // Hvězdička schválně: nová verze aplikace tak načte seznam i před spuštěním migrace.
+    supabase.from("list_items").select("*").eq("user_id", userId).order("created_at"),
   ]);
   const error = profile.error ?? health.error ?? consents.error ?? items.error;
   if (error) {

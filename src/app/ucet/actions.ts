@@ -7,7 +7,7 @@ import { LOCALE_COOKIE } from "@/i18n/config";
 import { healthRow, itemRow, loadAccount, profileRow } from "@/lib/account";
 import { HEALTH_CONSENT_VERSION, TERMS_VERSION } from "@/lib/consents";
 import {
-  allergenSchema, dietSchema, listItemSchema, profileSchema, userDataSchema, type Health, type UserData,
+  allergenSchema, dietSchema, listItemSchema, profileSchema, userDataSchema, type Health, type ListItem, type UserData,
 } from "@/lib/schemas";
 import { providerSchema } from "@/lib/supabase/config";
 import { createClient, getSession } from "@/lib/supabase/server";
@@ -187,9 +187,26 @@ export async function removeHealth(): Promise<Result> {
   });
 }
 
-export async function saveItem(input: unknown): Promise<Result> {
+type Database = NonNullable<Awaited<ReturnType<typeof getSession>>>["supabase"];
+
+async function upsertItems(supabase: Database, userId: string, items: ListItem[], ignoreDuplicates = false) {
+  const rows = items.map((i) => ({ user_id: userId, ...itemRow(i) }));
+  const options = { onConflict: "id", ignoreDuplicates };
+  const saved = await supabase.from("list_items").upsert(rows, options);
+  if (saved.error?.code !== "PGRST204") return check(saved);
+  // Sloupec "uses" ještě neexistuje. Položky uložíme aspoň bez jídel, seznam se nesmí ztratit.
+  console.error("Chybí migrace 20261228220000_list_item_uses.sql");
+  const withoutUses = rows.map((r) => {
+    const row: Partial<typeof r> = { ...r };
+    delete row.uses;
+    return row;
+  });
+  check(await supabase.from("list_items").upsert(withoutUses, options));
+}
+
+export async function saveItems(input: unknown): Promise<Result> {
   return write(async ({ supabase, userId }) => {
-    check(await supabase.from("list_items").upsert({ user_id: userId, ...itemRow(listItemSchema.parse(input)) }));
+    await upsertItems(supabase, userId, z.array(listItemSchema).min(1).max(500).parse(input));
   });
 }
 
@@ -213,12 +230,7 @@ export async function importGuest(input: unknown): Promise<{ ok: true; data: Use
     const current = await loadAccount(session);
     if (current.status !== "ok" || current.needsTerms) throw new Error("účet není připravený na převod");
     if (guest.items.length) {
-      check(
-        await supabase.from("list_items").upsert(
-          guest.items.map((i) => ({ user_id: userId, ...itemRow(i) })),
-          { onConflict: "id", ignoreDuplicates: true },
-        ),
-      );
+      await upsertItems(supabase, userId, guest.items, true);
     }
     if (guest.health) {
       const saved = await saveHealth({

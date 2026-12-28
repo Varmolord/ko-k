@@ -285,7 +285,8 @@
     "deal": "slevu {discount}",
     "card": "věrnostní kartu",
     "openWallet": "Otevřít peněženku",
-    "quantity": "{count}×"
+    "quantity": "{count}×",
+    "usedFor": "Potřeba na:"
   },
   "wallet": {
     "title": "Peněženka",
@@ -561,7 +562,10 @@
     "oil": "olej",
     "peanut": "arašídy",
     "corn": "kukuřice",
-    "mango": "mango"
+    "mango": "mango",
+    "bayLeaf": "bobkový list",
+    "allspice": "nové koření",
+    "peppercorn": "celý pepř"
   },
   "guide": {
     "title": "Co mi chutná",

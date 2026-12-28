@@ -6,8 +6,9 @@ import type { Account } from "@/lib/account";
 import { HEALTH_CONSENT_VERSION } from "@/lib/consents";
 import { guestStore } from "@/lib/guest-store";
 import { emptyUserData, type Health, type ListItem, type Profile, type UserData } from "@/lib/schemas";
+import { addDish, type Need } from "@/lib/shopping-list";
 
-type NewItem = Omit<ListItem, "id" | "done">;
+type NewItem = Omit<ListItem, "id" | "done" | "uses">;
 
 type UserDataContext = {
   /** false, dokud prohlížeč nenačte data hosta. */
@@ -22,6 +23,8 @@ type UserDataContext = {
   saveProfile: (patch: Partial<Profile>) => Promise<boolean>;
   saveHealth: (health: Pick<Health, "allergies" | "diets"> | null) => Promise<boolean>;
   addItem: (item: NewItem) => void;
+  /** Přidá suroviny jídla a stejné suroviny sloučí. */
+  addDish: (dish: string, needs: Need[]) => void;
   updateItem: (id: string, patch: Partial<Pick<ListItem, "quantity" | "done">>) => void;
   removeItems: (ids: string[]) => void;
   replaceData: (data: UserData) => void;
@@ -80,14 +83,18 @@ export function UserDataProvider({ account, accountsEnabled, children }: {
         () => (health ? api.saveHealth({ ...health, consent: true }) : api.removeHealth()),
       ),
     addItem: (input) => {
-      const item: ListItem = { ...input, name: input.name.slice(0, 80), id: newId(), done: false };
-      void apply((d) => ({ ...d, items: [...d.items, item].slice(0, 500) }), () => api.saveItem(item));
+      const item: ListItem = { ...input, name: input.name.slice(0, 80), id: newId(), done: false, uses: [] };
+      void apply((d) => ({ ...d, items: [...d.items, item].slice(0, 500) }), () => api.saveItems([item]));
+    },
+    addDish: (dish, needs) => {
+      const { items, changed } = addDish(data.items, dish, needs, newId);
+      if (changed.length) void apply((d) => ({ ...d, items }), () => api.saveItems(changed));
     },
     updateItem: (id, patch) => {
       const current = data.items.find((i) => i.id === id);
       if (!current) return;
       const item = { ...current, ...patch };
-      void apply((d) => ({ ...d, items: d.items.map((i) => (i.id === id ? item : i)) }), () => api.saveItem(item));
+      void apply((d) => ({ ...d, items: d.items.map((i) => (i.id === id ? item : i)) }), () => api.saveItems([item]));
     },
     removeItems: (ids) => {
       if (ids.length === 0) return;

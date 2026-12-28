@@ -132,7 +132,7 @@ function ShoppingPlan({ plan, persons, lines, headingRef, onAgain }: {
   const t = useTranslations();
   const format = useFormatter();
   const food = useFoodLabel();
-  const { addItem } = useUserData();
+  const { addDish } = useUserData();
   /** Co uživatel sám přepnul. Jinak platí výchozí: vše kromě toho, co nemá rád. */
   const [changed, setChanged] = useState<Record<string, boolean>>({});
   const [added, setAdded] = useState<number | null>(null);
@@ -146,7 +146,7 @@ function ShoppingPlan({ plan, persons, lines, headingRef, onAgain }: {
   const amount = (l: ShoppingLine) => t(`shop.unit.${l.unit}`, { amount: l.amount });
 
   const add = () => {
-    for (const l of chosen) addItem({ name: `${name(l)}, ${amount(l)}`, category: l.category, quantity: 1, store: null });
+    addDish(capital(plan.name), chosen.map((l) => ({ name: name(l), category: l.category, amount: l.need, unit: l.unit })));
     setAdded(chosen.length);
   };
 

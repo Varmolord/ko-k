@@ -74,6 +74,9 @@ export const ingredients = {
   tahini: ["sezamová pasta", "tahini"],
   marjoram: ["majoránka", "marjoram"],
   caraway: ["kmín", "caraway"],
+  bayLeaf: ["bobkový list", "bobkové listy", "bay leaf", "bay leaves"],
+  allspice: ["nové koření", "allspice"],
+  peppercorn: ["celý pepř", "kuličky pepře", "whole peppercorns", "peppercorns"],
   sugar: ["cukr", "sugar"],
   vinegar: ["ocet", "vinegar"],
   oil: ["olej", "oil"],
@@ -162,7 +165,7 @@ const details: Partial<Record<IngredientId, Info>> = {
   celeriac: { category: "produce", allergens: ["celery"] },
   rice: { category: "pantry" }, lentil: { category: "pantry" }, chickpea: { category: "pantry" }, bean: { category: "pantry" }, pea: { category: "pantry" },
   cannedTomato: { category: "pantry" }, cranberry: { category: "pantry" }, coconutMilk: { category: "pantry" }, coconut: { category: "pantry" },
-  marjoram: { category: "pantry" }, caraway: { category: "pantry" }, paprikaSpice: { category: "pantry" }, sugar: { category: "pantry" },
+  marjoram: { category: "pantry" }, caraway: { category: "pantry" }, bayLeaf: { category: "pantry" }, allspice: { category: "pantry" }, peppercorn: { category: "pantry" }, paprikaSpice: { category: "pantry" }, sugar: { category: "pantry" },
   vinegar: { category: "pantry" }, oil: { category: "pantry" }, cocoa: { category: "pantry" }, caramel: { category: "pantry" }, olive: { category: "pantry" },
 };
 

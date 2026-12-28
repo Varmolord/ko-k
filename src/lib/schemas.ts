@@ -178,6 +178,14 @@ export const loyaltyCardSchema = z.object({
 });
 export type LoyaltyCard = z.infer<typeof loyaltyCardSchema>;
 
+/** K jakému jídlu je položka potřeba a kolik přesně, zaokrouhluje se až součet. */
+export const itemUseSchema = z.object({
+  dish: z.string().trim().min(1).max(60),
+  amount: z.number().positive().max(1_000_000),
+  unit: z.enum(["g", "ml", "pcs"]),
+});
+export type ItemUse = z.infer<typeof itemUseSchema>;
+
 export const listItemSchema = z.object({
   id: z.uuid(),
   name: z.string().trim().min(1).max(80),
@@ -185,6 +193,7 @@ export const listItemSchema = z.object({
   quantity: z.number().int().min(1).max(99),
   store: z.string().max(60).nullable(),
   done: z.boolean(),
+  uses: z.array(itemUseSchema).max(20).default([]),
 });
 export type ListItem = z.infer<typeof listItemSchema>;
 
