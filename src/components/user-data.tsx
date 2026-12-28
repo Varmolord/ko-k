@@ -5,7 +5,8 @@ import * as api from "@/app/ucet/actions";
 import type { Account } from "@/lib/account";
 import { HEALTH_CONSENT_VERSION } from "@/lib/consents";
 import { guestStore } from "@/lib/guest-store";
-import { emptyUserData, type Health, type ListItem, type Profile, type UserData } from "@/lib/schemas";
+import { guestWallet } from "@/lib/guest-wallet";
+import { emptyUserData, type Health, type ListItem, type Profile, type UserData, type WalletItem } from "@/lib/schemas";
 import { addDish, type Need } from "@/lib/shopping-list";
 
 type NewItem = Omit<ListItem, "id" | "done" | "uses">;
@@ -27,12 +28,20 @@ type UserDataContext = {
   addDish: (dish: string, needs: Need[]) => void;
   updateItem: (id: string, patch: Partial<Pick<ListItem, "quantity" | "done">>) => void;
   removeItems: (ids: string[]) => void;
-  replaceData: (data: UserData) => void;
+  replaceData: (data: UserData, wallet: WalletItem[] | null) => void;
+  /** Dnešek v Česku podle serveru, RRRR-MM-DD. */
+  today: string;
+  wallet: WalletItem[];
+  /** "off": v účtu peněženka není zapnutá nebo ji nejde přečíst. */
+  walletStatus: "loading" | "ok" | "off";
+  guestWalletItems: WalletItem[];
+  saveWalletItem: (item: WalletItem) => Promise<boolean>;
+  removeWalletItem: (id: string) => Promise<boolean>;
 };
 
 const Context = createContext<UserDataContext | null>(null);
 
-function newId(): string {
+export function newId(): string {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
   // randomUUID chybí na http adresách v místní síti.
   const b = crypto.getRandomValues(new Uint8Array(16));
@@ -45,14 +54,17 @@ function newId(): string {
 const noSubscription = () => () => {};
 
 /** Jedno rozhraní pro hosta (prohlížeč) i přihlášeného (Supabase). */
-export function UserDataProvider({ account, accountsEnabled, children }: {
+export function UserDataProvider({ account, accountsEnabled, today, children }: {
   account: Extract<Account, { status: "ok" }> | null;
   accountsEnabled: boolean;
+  today: string;
   children: ReactNode;
 }) {
   const ready = useSyncExternalStore(noSubscription, () => true, () => false);
   const guest = useSyncExternalStore(guestStore.subscribe, guestStore.get, () => emptyUserData);
   const [remote, setRemote] = useState(account?.data ?? emptyUserData);
+  const local = useSyncExternalStore(guestWallet.subscribe, guestWallet.get, guestWallet.getServer);
+  const [remoteWallet, setRemoteWallet] = useState(account?.wallet ?? null);
   const [saveFailed, setSaveFailed] = useState(false);
   const data = account ? remote : guest;
 
@@ -68,7 +80,22 @@ export function UserDataProvider({ account, accountsEnabled, children }: {
     return ok;
   };
 
+  /** Peněženka čeká na výsledek: uživatel musí vědět, že karta je opravdu uložená. */
+  const changeWallet = async (change: (items: WalletItem[]) => WalletItem[], save: () => Promise<api.Result>): Promise<boolean> => {
+    if (!account) return guestWallet.set(change);
+    const { ok } = await save().catch(() => ({ ok: false }));
+    if (ok) setRemoteWallet((items) => change(items ?? []));
+    return ok;
+  };
+
   const value: UserDataContext = {
+    today,
+    wallet: account ? (remoteWallet ?? []) : local.items,
+    walletStatus: account ? (remoteWallet ? "ok" : "off") : local.status,
+    guestWalletItems: local.items,
+    saveWalletItem: (item) =>
+      changeWallet((all) => (all.some((i) => i.id === item.id) ? all.map((i) => (i.id === item.id ? item : i)) : [...all, item]), () => api.saveWalletItem(item)),
+    removeWalletItem: (id) => changeWallet((all) => all.filter((i) => i.id !== id), () => api.deleteWalletItem(id)),
     ready, account, accountsEnabled, data, guest, saveFailed,
     saveProfile: (patch) => {
       const profile = { ...data.profile, ...patch };
@@ -100,7 +127,10 @@ export function UserDataProvider({ account, accountsEnabled, children }: {
       if (ids.length === 0) return;
       void apply((d) => ({ ...d, items: d.items.filter((i) => !ids.includes(i.id)) }), () => api.deleteItems(ids));
     },
-    replaceData: setRemote,
+    replaceData: (next, wallet) => {
+      setRemote(next);
+      setRemoteWallet(wallet);
+    },
   };
   return <Context value={value}>{children}</Context>;
 }

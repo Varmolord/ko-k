@@ -2,8 +2,7 @@
   "app": {
     "name": "Košík",
     "description": "Open-source helper for smarter shopping",
-    "skip": "Skip to content",
-    "sample": "This page still shows made-up data: shops, products, prices, discounts and cards."
+    "skip": "Skip to content"
   },
   "nav": {
     "label": "Main navigation",
@@ -101,7 +100,9 @@
     "listLeft": "{count, plural, one {# item left on your list.} other {# items left on your list.}}",
     "listDone": "Everything on your list is bought.",
     "listEmpty": "Your shopping list is empty.",
-    "openList": "Open list"
+    "openList": "Open list",
+    "expiring": "Expiring soon:",
+    "openDeals": "Open discounts"
   },
   "rec": {
     "hidden": "{count, plural, one {# product hidden} other {# products hidden}} because of your allergy or diet: {reasons}",
@@ -119,7 +120,8 @@
     "liked": "You like: {list}.",
     "tastes": "Tastes you enjoy: {list}.",
     "added": "On the list",
-    "love": "Love it"
+    "love": "Love it",
+    "deal": "You have a discount on this category: {stores}."
   },
   "compare": {
     "title": "What do you want to compare?",
@@ -215,7 +217,9 @@
       "nutriscore": "Nutri-Score",
       "error": "Check the name and numbers. The rating is from 0 to 5.",
       "save": "Save details",
-      "add": "Add product"
+      "add": "Add product",
+      "store": "Shop",
+      "storeHint": "We use it to find your discount."
     },
     "amount": {
       "g": "{value} g",
@@ -265,6 +269,14 @@
         "value": "No candidate has better value."
       },
       "addToCompare": "Add to comparison"
+    },
+    "priceBefore": "Price before discount",
+    "priceAfter": "Price after discount",
+    "dealApplied": "After your discount, was {price}",
+    "deal": {
+      "applied": "With your discount {discount}: {price}",
+      "check": "With {discount} off it would cost {price}. Check that you meet the conditions:",
+      "min": "The {discount} discount applies from {min}."
     }
   },
   "list": {
@@ -281,25 +293,85 @@
     "empty": "The list is empty",
     "emptyText": "Type the first item above, or get a suggestion.",
     "suggest": "Show recommendations",
-    "hint": "{store}: you have {deals}",
-    "deal": "{discount} off",
-    "card": "a loyalty card",
+    "deal": "discount {discount}",
     "openWallet": "Open wallet",
     "quantity": "{count}×",
-    "usedFor": "Needed for:"
+    "usedFor": "Needed for:",
+    "deals": "Take these to the till",
+    "showCard": "show card"
   },
   "wallet": {
     "title": "Wallet",
     "cards": "Cards",
     "mine": "My discounts",
     "find": "Find coupons",
+    "loadingWallet": "Opening your wallet",
+    "off": "The wallet in your account isn't available right now. Nothing is lost, please try again later.",
     "show": "Show code",
-    "codeAlt": "Barcode of the {store} card, value {value}",
-    "codeHint": "Sample code, not valid at the till.",
+    "codeAlt": "Code for {store}, the value is written below it",
+    "codeHint": "Show it at the till. The screen stays on.",
     "loading": "Drawing the code",
     "codeError": "The code couldn't be drawn. Read out the number below.",
-    "addSoon": "Adding a card by scan, photo or by hand arrives in phase 5.",
-    "couponSoon": "Photographing coupon books and pasting codes arrives in phase 5.",
+    "close": "Close",
+    "back": "Back",
+    "edit": "Edit",
+    "remove": "Remove",
+    "removeSure": "Yes, remove",
+    "keep": "Keep",
+    "saveFailed": "Saving failed. Try again.",
+    "aiPrivacy": "More on privacy",
+    "add": {
+      "title": "Add a card",
+      "private": "The photo and scan stay on your device, only the number is saved.",
+      "scan": "Scan",
+      "scanHint": "Point the camera at the code",
+      "photo": "From a photo",
+      "photoHint": "Take a picture of the card or choose an image",
+      "manual": "Enter by hand",
+      "manualHint": "Type the number under the code",
+      "camera": "Camera view",
+      "aim": "Hold the barcode or QR code in the middle.",
+      "pending": "Looking for a code in the photo",
+      "notFound": "No code found in the photo. Try a close, straight shot, or type it.",
+      "scanFailed": "The reader didn't load. Try again, or type the number.",
+      "denied": "Camera access is blocked. Allow it in your browser settings, or choose a photo.",
+      "noCamera": "The camera couldn't start. Choose a photo, or type the number."
+    },
+    "card": {
+      "add": "Add a card",
+      "emptyTitle": "Keep all your cards on your phone",
+      "empty": "Scan a loyalty card and just show your screen at the till.",
+      "saved": "Saved: {name}",
+      "remind": "Remind me in my list",
+      "formTitle": "Whose card is it?",
+      "editTitle": "Edit card",
+      "found": "We have the code. Add the shop name.",
+      "typeIt": "Type the number exactly, including leading zeros.",
+      "name": "Shop",
+      "namePlaceholder": "Try Tesco",
+      "number": "Card number",
+      "type": "Code type",
+      "typeHint": "Picked from the number. Change it if your card uses another.",
+      "color": "Colour",
+      "colorN": "Colour {n}",
+      "save": "Save card",
+      "problem": {
+        "name": "Add the shop name.",
+        "payment": "This looks like a payment card. For your safety it can't be saved here.",
+        "document": "This looks like an ID document or bank detail. It can't be saved here.",
+        "checksum": "The number doesn't match this code type. Check it, or pick another type.",
+        "code": "This number can't be used with the chosen code type.",
+        "save": "Saving failed. Try again."
+      }
+    },
+    "codeType": {
+      "ean13": "EAN-13 (13 digits)",
+      "ean8": "EAN-8 (8 digits)",
+      "code128": "Code 128 (barcode)",
+      "qrcode": "QR code",
+      "azteccode": "Aztec",
+      "pdf417": "PDF417"
+    },
     "filter": "Discount status",
     "all": "All",
     "active": "Active",
@@ -308,26 +380,91 @@
     "expired": "Expired",
     "valid": "Valid until",
     "min": "Minimum purchase",
-    "terms": "Terms",
+    "terms": "Conditions",
     "copy": "Copy {code}",
     "copied": "Copied",
     "copyFailed": "The browser blocked copying, type the code by hand",
     "noCode": "No code",
     "markUsed": "Mark as used",
-    "markUnused": "Mark as unused",
-    "none": "You have no discounts with this status.",
+    "markUnused": "Move back to active",
+    "none": "You have no discounts in this state.",
+    "open": "Open link",
+    "coupon": {
+      "add": "Add a discount",
+      "addHint": "You check everything before anything is saved.",
+      "emptyTitle": "Discounts you won't forget",
+      "empty": "Photograph a coupon or paste a code. We watch the date and count it in comparisons.",
+      "saved": "{count, plural, one {# discount saved} other {# discounts saved}}",
+      "remind": "Alert me in the app",
+      "photo": "Photograph a coupon",
+      "photoHint": "Or choose an image, even a whole coupon book page",
+      "paste": "Paste a code, text or link",
+      "pasteHint": "For example from a shop's e-mail",
+      "pasteLabel": "Code, text or link",
+      "manualHint": "Fill in the shop, discount and date",
+      "read": "Read",
+      "fillByHand": "Fill in by hand",
+      "aiNotice": "AI reads photos and longer text, and we don't store them. A plain code or link is handled without it.",
+      "state": {
+        "pending": "Reading the discount, this takes a moment",
+        "photoFailed": "This image can't be opened. Try another.",
+        "off": "AI isn't turned on, fill in the discount by hand.",
+        "limit": "Today's AI requests are used up. You can fill in the discount by hand.",
+        "failed": "AI didn't respond. Try again, or fill it in by hand.",
+        "nothing": "We found no discount there."
+      },
+      "review": "Check the discount",
+      "reviewN": "Check discount {index} of {total}",
+      "editTitle": "Edit discount",
+      "reviewHint": "Leave blank what you don't know. It will show as not given.",
+      "reviewUnsure": "Compare the outlined details with the coupon, they aren't certain.",
+      "verify": "Check against the coupon",
+      "discount": "Discount",
+      "discountType": "Kind",
+      "type": {
+        "percent": "percent",
+        "amount": "CZK",
+        "other": "other"
+      },
+      "code": "Code",
+      "min": "Minimum purchase (CZK)",
+      "for": "What it applies to",
+      "forAll": "everything, or not sure",
+      "conditions": "Other conditions",
+      "conditionsHint": "With a condition we only show the discount in comparisons, the price stays.",
+      "save": "Checked, save",
+      "skip": "Don't save",
+      "problem": {
+        "store": "Add the shop.",
+        "discount": "Add the discount; use a number for percent and CZK.",
+        "minPurchase": "Enter the minimum purchase as a number.",
+        "payment": "This looks like a payment card number. It can't be saved here.",
+        "invalid": "Something isn't right. Check the discount and date.",
+        "save": "Saving failed. Try again."
+      },
+      "calendar": "Remind me in my calendar",
+      "reminderTitle": "Discount ends {discount}: {store}"
+    },
     "source": "Source",
-    "sourceValue": "sample adapter",
     "verified": "Last verified",
+    "sample": "These coupons are made up and won't work in shops. They show how search will work once the operator connects a real source.",
+    "sourceDown": "The coupon source isn't responding.",
     "affiliate": "Affiliate link: the project may earn a commission. It doesn't affect the order.",
     "votes": "Worked for {worked} of {total} people",
     "noVotes": "No votes yet",
     "worked": "Worked",
     "failed": "Didn't work",
+    "voteSignIn": "Sign in to vote.",
+    "voteFailed": "Your vote wasn't saved. Try again.",
     "store": "Shop",
+    "storePlaceholder": "Type a shop name",
     "category": "Category",
-    "noCoupons": "No coupon matches. Try another shop or category.",
-    "order": "Sorted by reliability from votes."
+    "noCoupons": "No coupon for this choice. Try another shop or category.",
+    "order": "Sorted by reliability from votes.",
+    "goToStore": "Go to shop",
+    "toMine": "Save to my discounts",
+    "inMine": "In my discounts",
+    "more": "Show more"
   },
   "profile": {
     "title": "My profile",
@@ -473,10 +610,6 @@
       "phonesD": "Demo D Studio"
     },
     "coupons": {
-      "dairy20": "On dairy products",
-      "electro300": "On headphones and speakers",
-      "soap10": "On soaps and shower gels",
-      "bakery15": "On bakery after 6 pm",
       "pubPantry": "On pantry food, online only",
       "pubHousehold": "On household goods, new customers only",
       "pubElectro": "On accessories"
@@ -616,9 +749,9 @@
     "budget": "Monthly shopping budget (CZK)",
     "otherStore": "Another shop",
     "loyalty": "Loyalty cards",
-    "loyaltyNote": "The app will remind you of a card when your list has something from that shop. Adding cards arrives in phase 5.",
+    "loyaltyNote": "Your list will remind you of the cards in your wallet.",
     "alerts": "Discount alerts",
-    "alertsNote": "For now only your choice is saved. Alerts start in phase 5.",
+    "alertsNote": "Your list and the home page will remind you of your discounts, mainly those ending within 3 days.",
     "save": "Save",
     "ingredients": {
       "title": "Which ingredients do you like?",
@@ -724,16 +857,16 @@
     "healthText": "Your allergies and diets will be deleted. Recommendations may then include things you must not eat.",
     "export": "All your data in one JSON file.",
     "exportButton": "Download my data",
-    "delete": "Deleting your account removes your profile, allergies, list and consent history. It can't be undone.",
+    "delete": "Deleting the account removes your profile, allergies, list, wallet and consent records. It can't be undone.",
     "deleteButton": "Delete account",
     "deleteTitle": "Really delete your account?",
     "deleteText": "All account data will be deleted. This can't be undone, so download it first if you need it.",
     "deleteWord": "delete",
     "typeWord": "To confirm, type: {word}",
-    "clear": "Your profile and list are only in this browser.",
+    "clear": "Your profile, list and wallet are only in this browser.",
     "clearButton": "Delete data from device",
     "clearTitle": "Delete data from this device?",
-    "clearText": "Your profile, allergies and shopping list will be gone. This can't be undone.",
+    "clearText": "Your profile, allergies, shopping list, cards and discounts will be gone. It can't be undone.",
     "cancel": "Cancel",
     "failed": "That didn't work. Try again."
   },
@@ -776,11 +909,11 @@
       },
       "guest": {
         "title": "Without an account",
-        "text": "Your profile and list stay in your browser. We don't send them to the server until you create an account or sign in."
+        "text": "Your profile, list and wallet stay in your browser, the wallet encrypted. We don't send them to the server until you create an account or sign in."
       },
       "data": {
         "title": "What we store with an account",
-        "text": "Your email, a password hash, taste profile, shopping list and consent history. If you sign in with Google or Apple, also the basic details they pass on, such as your name."
+        "text": "E-mail, a hashed password, taste profile, shopping list, encrypted wallet, coupon votes and a record of consents. When you sign in with Google or Apple, also the basic details they pass on, such as your name."
       },
       "health": {
         "title": "Allergies and diets",
@@ -813,6 +946,10 @@
       "cookies": {
         "title": "Cookies",
         "text": "We only use essential cookies: language, appearance and sign-in. No tracking."
+      },
+      "wallet": {
+        "title": "Wallet",
+        "text": "Cards and discounts in your account are stored encrypted and never shown to anyone. Cards are read from the scan or photo directly on your device. A coupon photo or longer text is sent via Vercel AI Gateway to the model provider (Google, with OpenAI as backup) to be transcribed, and we don't store it. So keep anything private out of the photo. Your coupon vote is only visible in totals."
       }
     }
   },

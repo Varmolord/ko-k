@@ -2,8 +2,8 @@
 
 Open-source aplikace pro chytré nákupy. Nastavíš, co máš a nemáš rád, a aplikace ti připraví nákupní seznam podle jídla nebo chuti.
 
-Hotové jsou fáze 1 až 4: kostra, účet, nákup s AI a porovnávač skutečných produktů podle názvu nebo odkazu.
-Peněženka zatím ukazuje smyšlená data.
+Hotové jsou fáze 1 až 5: kostra, účet, nákup s AI, porovnávač skutečných produktů a peněženka na karty a slevy.
+Veřejné kupóny jsou smyšlené, dokud nepřipojíš zdroj podle [docs/kupony.md](docs/kupony.md).
 
 ## Spuštění
 
@@ -39,7 +39,12 @@ Aplikace poběží na http://localhost:3000. Bez proměnných prostředí běž�
 - `supabase/migrations/` tabulky, RLS a souhlasy
 - `src/lib/providers/` zdroje produktů pro porovnávač, návod v [docs/adaptery.md](docs/adaptery.md)
 - `src/lib/safe-fetch.ts` stahování cizích stránek s ochranou proti SSRF
-- `src/data/samples.ts` smyšlená data peněženky a ukázky v porovnávači
+- `src/lib/wallet-crypto.ts` a `src/lib/guest-wallet.ts` šifrování peněženky v účtu a v prohlížeči
+- `src/lib/cards.ts` pravidla pro karty, odmítá platební karty a doklady
+- `src/lib/deals.ts` kdy se sleva smí započítat do ceny
+- `src/lib/coupon-draft.ts` kontrola slev přečtených AI
+- `src/lib/coupon-providers/` zdroje veřejných kupónů
+- `src/data/samples.ts` smyšlené kupóny a ukázky v porovnávači
 - `src/features/` jednotlivé sekce
 - `src/components/shelf/` kreslené obaly
 - `src/components/ui/` komponenty shadcn/ui

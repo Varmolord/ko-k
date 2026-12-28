@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { addDays } from "@/lib/dates";
 import {
-  comparedProductSchema, couponSchema, loyaltyCardSchema, publicCouponSchema,
+  comparedProductSchema, publicCouponSchema,
 } from "@/lib/schemas";
 
 const comparedSet = z.object({
@@ -34,26 +34,16 @@ export const sampleComparisons = z.array(comparedSet).parse([
   },
 ]);
 
-export const sampleCards = z.array(loyaltyCardSchema).parse([
-  { id: "cardMarket", store: "market", codeType: "ean13", codeValue: "2000000000008", color: "#8a1550" },
-  { id: "cardDrugstore", store: "drugstore", codeType: "qrcode", codeValue: "UKAZKOVA-KARTA-0007", color: "#1b613c" },
-  { id: "cardElectro", store: "electro", codeType: "code128", codeValue: "UKAZKA-0042", color: "#20506b" },
-]);
+const sampleCoupon = publicCouponSchema.omit({ source: true, conditions: true, url: true }).extend({
+  id: z.enum(["pubPantry", "pubHousehold", "pubElectro"]),
+  store: z.enum(["market", "drugstore", "electro"]),
+});
 
 /** Data platnosti se počítají od dneška, aby ukázka nezestárla. */
-export function sampleCoupons(today: string) {
-  return z.array(couponSchema).parse([
-    { id: "dairy20", store: "market", discount: { type: "percent", value: 20 }, code: "UKAZKA20", validUntil: addDays(today, 2), minPurchase: 200, used: false },
-    { id: "electro300", store: "electro", discount: { type: "amount", value: 300 }, code: "UKAZKA300", validUntil: addDays(today, 24), minPurchase: 2000, used: false },
-    { id: "soap10", store: "drugstore", discount: { type: "percent", value: 10 }, code: null, validUntil: addDays(today, 12), minPurchase: null, used: true },
-    { id: "bakery15", store: "market", discount: { type: "percent", value: 15 }, code: "UKAZKA15", validUntil: addDays(today, -5), minPurchase: 100, used: false },
-  ]);
-}
-
 export function samplePublicCoupons(today: string) {
-  return z.array(publicCouponSchema).parse([
+  return z.array(sampleCoupon).parse([
     { id: "pubPantry", store: "market", category: "pantry", discount: { type: "percent", value: 10 }, code: "UKAZKATRV10", validUntil: addDays(today, 9), minPurchase: 300, verifiedAt: addDays(today, -1), affiliate: false, worked: 41, failed: 5 },
     { id: "pubHousehold", store: "drugstore", category: "household", discount: { type: "amount", value: 50 }, code: "UKAZKA50", validUntil: addDays(today, 3), minPurchase: 400, verifiedAt: addDays(today, -2), affiliate: true, worked: 12, failed: 9 },
-    { id: "pubElectro", store: "electro", category: "other", discount: { type: "percent", value: 25 }, code: "UKAZKA25", validUntil: null, minPurchase: null, verifiedAt: addDays(today, -6), affiliate: true, worked: 0, failed: 0 },
+    { id: "pubElectro", store: "electro", category: null, discount: { type: "percent", value: 25 }, code: "UKAZKA25", validUntil: null, minPurchase: null, verifiedAt: addDays(today, -6), affiliate: true, worked: 0, failed: 0 },
   ]);
 }

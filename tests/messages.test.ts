@@ -1,7 +1,7 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import {
-  sampleCards, sampleComparisons, sampleCoupons, samplePublicCoupons,
+  sampleComparisons, samplePublicCoupons,
 } from "@/data/samples";
 import { foodIdeas } from "@/data/ideas";
 import { ingredientIds } from "@/lib/foods";
@@ -37,8 +37,8 @@ describe("překlady", () => {
         ...["name", "description", "term"].map((f) => `products.${p.id}.${f}`),
       ]),
       ...sampleComparisons.flatMap((s) => s.products.map((p) => `compared.${p.id}`)),
-      ...[...sampleCoupons(today), ...samplePublicCoupons(today)].map((c) => `coupons.${c.id}`),
-      ...sampleCards.map((c) => `stores.${c.store}`),
+      ...samplePublicCoupons(today).map((c) => `coupons.${c.id}`),
+      ...samplePublicCoupons(today).map((c) => `stores.${c.store}`),
     ];
     for (const key of needed) expect(csKeys.has(`samples.${key}`), key).toBe(true);
   });

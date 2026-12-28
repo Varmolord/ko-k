@@ -18,7 +18,7 @@ export function EditDialog({ item, isNew, onSave, onClose }: {
   const t = useTranslations("compare");
   const common = useTranslations("common");
   const [form, setForm] = useState({
-    name: item.name, price: text(item.price), amount: text(item.amount?.value), unit: item.amount?.unit ?? "g",
+    name: item.name, store: item.store ?? "", price: text(item.price), amount: text(item.amount?.value), unit: item.amount?.unit ?? "g",
     stars: item.quality === null ? "" : text(Math.round(item.quality / 2) / 10), nutriscore: item.nutriscore ?? "",
     durability: text(item.durability?.value), durabilityUnit: item.durability?.unit ?? "hours", warranty: text(item.warranty),
   });
@@ -37,7 +37,7 @@ export function EditDialog({ item, isNew, onSave, onClose }: {
     const starsChanged = form.stars !== (item.quality === null ? "" : text(Math.round(item.quality / 2) / 10));
     const next = {
       ...item,
-      name: form.name, price: positive(form.price), amount: amount === null ? null : { value: amount, unit: form.unit },
+      name: form.name, store: form.store.trim() || null, price: positive(form.price), amount: amount === null ? null : { value: amount, unit: form.unit },
       quality: starsChanged ? (stars === null ? null : stars * 20) : item.quality,
       nutriscore: form.nutriscore || null,
       durability: durability === null ? null : { value: durability, unit: form.durabilityUnit },
@@ -67,6 +67,7 @@ export function EditDialog({ item, isNew, onSave, onClose }: {
         </DialogHeader>
         <form onSubmit={save} noValidate className="grid gap-4">
           <label className={row}>{t("edit.name")}<Input {...field("name")} maxLength={120} className="font-normal" /></label>
+          <label className={row}>{t("edit.store")}<Input {...field("store")} maxLength={60} className="font-normal" /><span className="font-normal text-muted-foreground">{t("edit.storeHint")}</span></label>
           <div className="grid grid-cols-2 gap-4">
             <label className={row}>{t("edit.price")}<Input {...field("price")} inputMode="decimal" className="font-normal" /></label>
             <label className={row}>{t("edit.stars")}<Input {...field("stars")} inputMode="decimal" className="font-normal" /></label>

@@ -7,7 +7,6 @@ import "@fontsource-variable/sofia-sans-extra-condensed/wght.css";
 import "./globals.css";
 import { AccountGate, AccountUnavailable } from "@/components/layout/account-gate";
 import { AppShell } from "@/components/layout/app-shell";
-import { SampleStateProvider } from "@/components/sample-state";
 import { UserDataProvider } from "@/components/user-data";
 import { THEME_COOKIE, themeSchema } from "@/i18n/config";
 import { loadAccount } from "@/lib/account";
@@ -38,13 +37,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={locale} data-theme={theme}>
       <body>
         <NextIntlClientProvider>
-          <SampleStateProvider today={todayInPrague()}>
-            <UserDataProvider key={loaded?.userId ?? "guest"} account={loaded} accountsEnabled={supabaseConfig !== null}>
-              <AppShell>
-                {account?.status === "unavailable" ? <AccountUnavailable /> : <AccountGate>{children}</AccountGate>}
-              </AppShell>
-            </UserDataProvider>
-          </SampleStateProvider>
+          <UserDataProvider key={loaded?.userId ?? "guest"} account={loaded} accountsEnabled={supabaseConfig !== null} today={todayInPrague()}>
+            <AppShell>
+              {account?.status === "unavailable" ? <AccountUnavailable /> : <AccountGate>{children}</AccountGate>}
+            </AppShell>
+          </UserDataProvider>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -1,18 +1,15 @@
 "use client";
 
-import { Minus, Plus, Tag, X } from "lucide-react";
+import { Minus, Plus, X } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
-import { useDiscountText } from "@/components/discount-value";
-import { useSampleState } from "@/components/sample-state";
+import { StoreDeals } from "@/components/store-deals";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useUserData } from "@/components/user-data";
-import { sampleCards } from "@/data/samples";
-import { couponStatus } from "@/lib/coupons";
-import { categorySchema, storeSchema, type Category, type ListItem } from "@/lib/schemas";
+import { categorySchema, type Category, type ListItem } from "@/lib/schemas";
 import { totals } from "@/lib/shopping-list";
 import { cn } from "@/lib/utils";
 
@@ -64,7 +61,7 @@ export function ListView() {
         <Button type="submit" className="self-end">{t("list.add")}</Button>
       </form>
 
-      <StoreHints items={items} />
+      {ready && <StoreDeals />}
 
       {!ready ? null : items.length === 0 ? (
         <div className="grid justify-items-start gap-3">
@@ -89,36 +86,6 @@ export function ListView() {
           )}
         </div>
       )}
-    </div>
-  );
-}
-
-/** U obchodů, kde je co koupit, připomene platnou slevu a věrnostní kartu. */
-function StoreHints({ items }: { items: ListItem[] }) {
-  const t = useTranslations();
-  const format = useFormatter();
-  const discountText = useDiscountText();
-  const { coupons, today } = useSampleState();
-  const stores = [...new Set(items.filter((i) => !i.done).flatMap((i) => storeSchema.safeParse(i.store).data ?? []))];
-  const hints = stores.flatMap((store) => {
-    const deals = coupons
-      .filter((c) => c.store === store && ["active", "expiring"].includes(couponStatus(c, today)))
-      .map((c) => t("list.deal", { discount: discountText(c.discount) }));
-    if (sampleCards.some((c) => c.store === store)) deals.push(t("list.card"));
-    return deals.length ? [{ store, deals }] : [];
-  });
-  if (hints.length === 0) return null;
-  return (
-    <div className="flex items-start gap-3 rounded-sm bg-paper-sale px-4 py-3 text-paper-ink">
-      <Tag className="mt-0.5 size-5 shrink-0" aria-hidden />
-      <div>
-        {hints.map(({ store, deals }) => (
-          <p key={store}>{t("list.hint", { store: t(`samples.stores.${store}`), deals: format.list(deals) })}</p>
-        ))}
-        <Link href="/penezenka" className="font-semibold underline underline-offset-4 outline-paper-ink!">
-          {t("list.openWallet")}
-        </Link>
-      </div>
     </div>
   );
 }

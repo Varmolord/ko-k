@@ -1,4 +1,4 @@
-import type { Allergen, Craving, Diet, FoodIdea, Health, Profile, Taste } from "./schemas";
+import type { Allergen, Category, Craving, Diet, FoodIdea, Health, Profile, Taste } from "./schemas";
 import { normalizeText } from "./text";
 
 const DISLIKE_PENALTY = 60;
@@ -16,6 +16,8 @@ export type Recommendation = {
   disliked: string[];
   allergensUnknown: boolean;
   dietUnknown: boolean;
+  /** Uživatel má platnou slevu na tuhle kategorii. */
+  deal: boolean;
 };
 
 export type Hidden = { idea: FoodIdea; allergens: Allergen[]; diets: Diet[] };
@@ -47,6 +49,7 @@ export function recommend(
   profile: Profile,
   health: Pick<Health, "allergies" | "diets"> | null,
   craving: Craving | null,
+  dealCategories: readonly Category[] = [],
 ): { items: Recommendation[]; hidden: Hidden[] } {
   const hidden: Hidden[] = [];
   const items: Recommendation[] = [];
@@ -88,9 +91,11 @@ export function recommend(
       tastes,
       disliked,
       allergensUnknown: idea.allergens === null,
+      deal: dealCategories.includes(idea.category),
       dietUnknown: suitableFor === null && (health?.diets.length ?? 0) > 0,
     });
   }
-  items.sort((a, b) => b.score - a.score);
+  // Sleva rozhoduje jen mezi tipy, které sedí stejně. Chuť ani alergie nepřebije.
+  items.sort((a, b) => Math.round(b.score) - Math.round(a.score) || Number(b.deal) - Number(a.deal));
   return { items, hidden };
 }

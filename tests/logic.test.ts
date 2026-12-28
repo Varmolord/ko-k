@@ -75,6 +75,12 @@ describe("filtr alergenů a diet", () => {
     expect(run(null).items.find((r) => r.idea.id === "chickpeas")).toMatchObject({ liked: ["chickpea"], tastes: ["salty", "spicy"] });
     for (const r of run(null, null, emptyProfile).items) expect([r.liked, r.tastes, r.disliked]).toEqual([[], [], []]);
   });
+  it("sleva rozhodne jen mezi stejně vhodnými tipy", () => {
+    const order = (p: Profile) => recommend(foodIdeas, (i) => i.id, p, null, null, ["drinks"]).items;
+    expect(order(emptyProfile)[0]!.idea.category).toBe("drinks");
+    const loves = order({ ...emptyProfile, likes: [{ label: "kimchi", kind: "other", ingredient: null, love: true }] });
+    expect(loves[0]!.idea.id).toBe("kimchi");
+  });
   it("„Miluju to“ přidá víc než „mám rád“, alergii ale nepřebije", () => {
     const name = "Kimchi ze zelí";
     const score = (likes: Profile["likes"]) => recommend(foodIdeas, (i) => (i.id === "kimchi" ? name : i.id), { ...emptyProfile, likes }, null, null).items.find((r) => r.idea.id === "kimchi")!.score;

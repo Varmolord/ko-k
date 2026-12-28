@@ -12,6 +12,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useUserData } from "@/components/user-data";
 import { guestStore } from "@/lib/guest-store";
+import { guestWallet } from "@/lib/guest-wallet";
 import { hasUserData } from "@/lib/schemas";
 
 const link = "font-semibold text-primary underline underline-offset-4";
@@ -56,7 +57,8 @@ function download(json: string) {
 
 export function PrivacySection() {
   const t = useTranslations("privacy");
-  const { account, data, saveHealth } = useUserData();
+  const { account, data, saveHealth, wallet } = useUserData();
+  const hasData = hasUserData(data) || wallet.length > 0;
   const [marketing, setMarketingState] = useState(account?.marketing ?? false);
   const [failed, setFailed] = useState(false);
 
@@ -69,7 +71,7 @@ export function PrivacySection() {
   const exportData = () =>
     run(async () => {
       if (!account) {
-        download(JSON.stringify({ exportedAt: new Date().toISOString(), ...data }, null, 2));
+        download(JSON.stringify({ exportedAt: new Date().toISOString(), ...data, wallet }, null, 2));
         return true;
       }
       const result = await exportAccount();
@@ -102,7 +104,7 @@ export function PrivacySection() {
           <Confirm title={t("healthTitle")} text={t("healthText")} button={t("healthButton")} onConfirm={() => run(() => saveHealth(null))} />
         </div>
       )}
-      {(account || hasUserData(data)) && (
+      {(account || hasData) && (
         <div className="grid justify-items-start gap-2">
           <p className="max-w-prose">{t("export")}</p>
           <Button variant="outline" onClick={exportData}>{t("exportButton")}</Button>
@@ -126,14 +128,14 @@ export function PrivacySection() {
           />
         </div>
       ) : (
-        hasUserData(data) && (
+        hasData && (
           <div className="grid justify-items-start gap-2">
             <p className="max-w-prose">{t("clear")}</p>
             <Confirm
               title={t("clearTitle")} text={t("clearText")} button={t("clearButton")}
               onConfirm={async () => {
                 guestStore.set(null);
-                return true;
+                return guestWallet.set(() => []);
               }}
             />
           </div>

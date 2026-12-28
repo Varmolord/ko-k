@@ -2,8 +2,7 @@
   "app": {
     "name": "Košík",
     "description": "Open-source pomocník pro chytré nákupy",
-    "skip": "Přeskočit na obsah",
-    "sample": "Tahle stránka zatím ukazuje smyšlená data: obchody, produkty, ceny, slevy i karty."
+    "skip": "Přeskočit na obsah"
   },
   "nav": {
     "label": "Hlavní navigace",
@@ -101,7 +100,9 @@
     "listLeft": "{count, plural, one {Na seznamu zbývá # položka.} few {Na seznamu zbývají # položky.} other {Na seznamu zbývá # položek.}}",
     "listDone": "Všechno ze seznamu je koupené.",
     "listEmpty": "Nákupní seznam je zatím prázdný.",
-    "openList": "Otevřít seznam"
+    "openList": "Otevřít seznam",
+    "expiring": "Brzy vyprší:",
+    "openDeals": "Otevřít slevy"
   },
   "rec": {
     "hidden": "{count, plural, one {Skrytý # produkt} few {Skryté # produkty} other {Skryto # produktů}} kvůli alergii nebo dietě: {reasons}",
@@ -119,7 +120,8 @@
     "liked": "Máš v oblibě: {list}.",
     "tastes": "Sedí ti chuť: {list}.",
     "added": "V seznamu",
-    "love": "Miluju to"
+    "love": "Miluju to",
+    "deal": "Na tuhle kategorii máš slevu: {stores}."
   },
   "compare": {
     "title": "Co chceš porovnat?",
@@ -215,7 +217,9 @@
       "nutriscore": "Nutri-Score",
       "error": "Zkontroluj název a čísla. Hodnocení je od 0 do 5.",
       "save": "Uložit údaje",
-      "add": "Přidat produkt"
+      "add": "Přidat produkt",
+      "store": "Obchod",
+      "storeHint": "Podle něj najdeme tvoji slevu."
     },
     "amount": {
       "g": "{value} g",
@@ -265,6 +269,14 @@
         "value": "Výhodnější poměr mezi kandidáty není."
       },
       "addToCompare": "Přidat k porovnání"
+    },
+    "priceBefore": "Cena před slevou",
+    "priceAfter": "Cena po slevě",
+    "dealApplied": "Po tvé slevě, původně {price}",
+    "deal": {
+      "applied": "S tvou slevou {discount}: {price}",
+      "check": "Se slevou {discount} by stál {price}. Ověř, že splňuješ podmínky:",
+      "min": "Sleva {discount} platí až od nákupu za {min}."
     }
   },
   "list": {
@@ -281,25 +293,85 @@
     "empty": "Seznam je prázdný",
     "emptyText": "Napiš první položku nahoře, nebo si nech poradit.",
     "suggest": "Zobrazit doporučení",
-    "hint": "{store}: máš tu {deals}",
-    "deal": "slevu {discount}",
-    "card": "věrnostní kartu",
+    "deal": "sleva {discount}",
     "openWallet": "Otevřít peněženku",
     "quantity": "{count}×",
-    "usedFor": "Potřeba na:"
+    "usedFor": "Potřeba na:",
+    "deals": "Vezmi si k pokladně",
+    "showCard": "ukázat kartu"
   },
   "wallet": {
     "title": "Peněženka",
     "cards": "Karty",
     "mine": "Moje slevy",
     "find": "Najít kupóny",
+    "loadingWallet": "Otevírám peněženku",
+    "off": "Peněženka v účtu teď není dostupná. Nic se neztratilo, zkus to prosím později.",
     "show": "Zobrazit kód",
-    "codeAlt": "Čárový kód karty {store}, hodnota {value}",
-    "codeHint": "Ukázkový kód, u pokladny neplatí.",
+    "codeAlt": "Kód pro {store}, hodnota je napsaná pod ním",
+    "codeHint": "Ukaž u pokladny. Displej mezitím nezhasne.",
     "loading": "Vykresluji kód",
     "codeError": "Kód se nepodařilo vykreslit. Nadiktuj číslo pod ním.",
-    "addSoon": "Přidání karty skenem, fotkou nebo ručně přijde ve fázi 5.",
-    "couponSoon": "Focení slevových knížek a vkládání kódů přijde ve fázi 5.",
+    "close": "Zavřít",
+    "back": "Zpět",
+    "edit": "Upravit",
+    "remove": "Odebrat",
+    "removeSure": "Opravdu odebrat",
+    "keep": "Nechat",
+    "saveFailed": "Uložení se nepovedlo. Zkus to znovu.",
+    "aiPrivacy": "Víc o soukromí",
+    "add": {
+      "title": "Přidat kartu",
+      "private": "Fotka i sken zůstávají v zařízení, uloží se jen číslo.",
+      "scan": "Naskenovat",
+      "scanHint": "Namiř kameru na kód",
+      "photo": "Z fotky",
+      "photoHint": "Vyfoť kartu nebo vyber obrázek",
+      "manual": "Zadat ručně",
+      "manualHint": "Opiš číslo pod kódem",
+      "camera": "Obraz z kamery",
+      "aim": "Namiř čárový nebo QR kód doprostřed.",
+      "pending": "Hledám kód na fotce",
+      "notFound": "Na fotce jsme kód nenašli. Zkus ho vyfotit zblízka a rovně, nebo ho opiš.",
+      "scanFailed": "Čtečka se nenačetla. Zkus to znovu, nebo číslo opiš.",
+      "denied": "Kamera není povolená. Povol ji v nastavení prohlížeče, nebo vyber fotku.",
+      "noCamera": "Kameru se nepodařilo spustit. Vyber fotku, nebo číslo opiš."
+    },
+    "card": {
+      "add": "Přidat kartu",
+      "emptyTitle": "Měj všechny kartičky v telefonu",
+      "empty": "Naskenuj věrnostní kartu a u pokladny ukážeš jen displej.",
+      "saved": "Uloženo: {name}",
+      "remind": "Připomínat karty v seznamu",
+      "formTitle": "Čí je to karta?",
+      "editTitle": "Upravit kartu",
+      "found": "Kód máme. Doplň název obchodu.",
+      "typeIt": "Opiš číslo přesně, včetně nul na začátku.",
+      "name": "Obchod",
+      "namePlaceholder": "Třeba Albert",
+      "number": "Číslo karty",
+      "type": "Typ kódu",
+      "typeHint": "Vybrali jsme ho podle čísla. Změň ho, když má karta jiný.",
+      "color": "Barva",
+      "colorN": "Barva {n}",
+      "save": "Uložit kartu",
+      "problem": {
+        "name": "Doplň název obchodu.",
+        "payment": "Tohle vypadá jako platební karta. Ty sem kvůli bezpečí ukládat nejde.",
+        "document": "Tohle vypadá jako osobní doklad nebo bankovní údaj. Ty sem ukládat nejde.",
+        "checksum": "Číslo pro tenhle typ kódu nesedí. Zkontroluj ho, nebo vyber jiný typ.",
+        "code": "Tohle číslo do vybraného typu kódu uložit nejde.",
+        "save": "Uložení se nepovedlo. Zkus to znovu."
+      }
+    },
+    "codeType": {
+      "ean13": "EAN-13 (13 číslic)",
+      "ean8": "EAN-8 (8 číslic)",
+      "code128": "Code 128 (čárový kód)",
+      "qrcode": "QR kód",
+      "azteccode": "Aztec",
+      "pdf417": "PDF417"
+    },
     "filter": "Stav slevy",
     "all": "Vše",
     "active": "Aktivní",
@@ -316,18 +388,83 @@
     "markUsed": "Označit jako použité",
     "markUnused": "Vrátit mezi aktivní",
     "none": "V tomhle stavu nemáš žádnou slevu.",
+    "open": "Otevřít odkaz",
+    "coupon": {
+      "add": "Přidat slevu",
+      "addHint": "Než něco uložíme, všechno si zkontroluješ.",
+      "emptyTitle": "Slevy, na které nezapomeneš",
+      "empty": "Vyfoť kupón nebo vlož kód. Ohlídáme platnost a slevu započítáme do porovnání.",
+      "saved": "{count, plural, one {Uložena # sleva} few {Uloženy # slevy} other {Uloženo # slev}}",
+      "remind": "Upozorňovat v aplikaci",
+      "photo": "Vyfotit kupón",
+      "photoHint": "Nebo vyber obrázek, klidně celou stránku slevové knížky",
+      "paste": "Vložit kód, text nebo odkaz",
+      "pasteHint": "Třeba z e-mailu od obchodu",
+      "pasteLabel": "Kód, text nebo odkaz",
+      "manualHint": "Vyplníš obchod, slevu a platnost",
+      "read": "Přečíst",
+      "fillByHand": "Vyplnit ručně",
+      "aiNotice": "Fotku a delší text přečte AI a nikam je neuložíme. Samotný kód nebo odkaz zpracujeme bez ní.",
+      "state": {
+        "pending": "Čtu slevu, chvíli to potrvá",
+        "photoFailed": "Tenhle obrázek nejde otevřít. Zkus jiný.",
+        "off": "AI není zapnutá, slevu vyplň ručně.",
+        "limit": "Dnešní počet dotazů na AI je vyčerpaný. Slevu můžeš vyplnit ručně.",
+        "failed": "AI teď neodpověděla. Zkus to znovu, nebo slevu vyplň ručně.",
+        "nothing": "Žádnou slevu jsme tam nenašli."
+      },
+      "review": "Zkontroluj slevu",
+      "reviewN": "Zkontroluj slevu {index} z {total}",
+      "editTitle": "Upravit slevu",
+      "reviewHint": "Co nevíš, nech prázdné. Uvidíš u toho „neuvedeno“.",
+      "reviewUnsure": "Orámované údaje porovnej s kupónem, nejsou jisté.",
+      "verify": "Ověř podle kupónu",
+      "discount": "Sleva",
+      "discountType": "Druh",
+      "type": {
+        "percent": "procenta",
+        "amount": "koruny",
+        "other": "jiná"
+      },
+      "code": "Kód",
+      "min": "Minimální nákup (Kč)",
+      "for": "Na co platí",
+      "forAll": "na všechno nebo nevím",
+      "conditions": "Další podmínky",
+      "conditionsHint": "S podmínkou slevu v porovnání jen ukážeme, cenu nezměníme.",
+      "save": "Mám zkontrolováno, uložit",
+      "skip": "Neukládat",
+      "problem": {
+        "store": "Doplň obchod.",
+        "discount": "Doplň slevu, u procent a korun jako číslo.",
+        "minPurchase": "Minimální nákup zapiš jako číslo.",
+        "payment": "Tohle vypadá jako číslo platební karty. To sem ukládat nejde.",
+        "invalid": "Některý údaj nesedí. Zkontroluj slevu a datum.",
+        "save": "Uložení se nepovedlo. Zkus to znovu."
+      },
+      "calendar": "Připomenout v kalendáři",
+      "reminderTitle": "Končí sleva {discount}: {store}"
+    },
     "source": "Zdroj",
-    "sourceValue": "ukázkový adaptér",
     "verified": "Naposledy ověřeno",
+    "sample": "Tyhle kupóny jsou smyšlené a v obchodě neplatí. Ukazují, jak bude hledání fungovat, až provozovatel připojí skutečný zdroj.",
+    "sourceDown": "Zdroj kupónů teď neodpovídá.",
     "affiliate": "Partnerský odkaz: z nákupu může mít projekt provizi. Pořadí neovlivňuje.",
     "votes": "Fungovalo {worked} z {total} lidí",
     "noVotes": "Zatím bez hlasů",
     "worked": "Fungovalo",
     "failed": "Nefungovalo",
+    "voteSignIn": "Hlasovat můžeš po přihlášení.",
+    "voteFailed": "Hlas se neuložil. Zkus to znovu.",
     "store": "Obchod",
+    "storePlaceholder": "Napiš název obchodu",
     "category": "Kategorie",
     "noCoupons": "Pro tenhle výběr tu kupón není. Zkus jiný obchod nebo kategorii.",
-    "order": "Seřazeno podle spolehlivosti z hlasů."
+    "order": "Seřazeno podle spolehlivosti z hlasů.",
+    "goToStore": "Přejít do obchodu",
+    "toMine": "Uložit do mých slev",
+    "inMine": "V mých slevách",
+    "more": "Zobrazit další"
   },
   "profile": {
     "title": "Můj profil",
@@ -473,10 +610,6 @@
       "phonesD": "Vzor D Studio"
     },
     "coupons": {
-      "dairy20": "Na mléčné výrobky",
-      "electro300": "Na sluchátka a reproduktory",
-      "soap10": "Na mýdla a sprchové gely",
-      "bakery15": "Na pečivo po 18. hodině",
       "pubPantry": "Na trvanlivé potraviny, jen online",
       "pubHousehold": "Na úklid a domácnost, pro nové zákazníky",
       "pubElectro": "Na příslušenství"
@@ -616,9 +749,9 @@
     "budget": "Měsíční rozpočet na nákupy (Kč)",
     "otherStore": "Jiný obchod",
     "loyalty": "Věrnostní karty",
-    "loyaltyNote": "Aplikace bude připomínat kartu, když máš na seznamu něco z daného obchodu. Karty půjde přidat ve fázi 5.",
+    "loyaltyNote": "U nákupního seznamu připomeneme karty, které máš v peněžence.",
     "alerts": "Upozornění na slevy",
-    "alertsNote": "Zatím se jen uloží tvoje volba. Upozornění začnou chodit od fáze 5.",
+    "alertsNote": "U seznamu a na úvodní stránce připomeneme tvoje slevy, hlavně ty, co končí do 3 dnů.",
     "save": "Uložit",
     "ingredients": {
       "title": "Které suroviny máš rád?",
@@ -724,16 +857,16 @@
     "healthText": "Alergie a diety se smažou. Doporučení pak můžou obsahovat i to, co jíst nesmíš.",
     "export": "Všechna tvoje data v jednom souboru JSON.",
     "exportButton": "Stáhnout moje data",
-    "delete": "Smazáním účtu zmizí profil, alergie, seznam i záznam souhlasů. Nejde to vrátit.",
+    "delete": "Smazáním účtu zmizí profil, alergie, seznam, peněženka i záznam souhlasů. Nejde to vrátit.",
     "deleteButton": "Smazat účet",
     "deleteTitle": "Opravdu smazat účet?",
     "deleteText": "Smažou se všechna data účtu. Vrátit to nepůjde, případně si je nejdřív stáhni.",
     "deleteWord": "smazat",
     "typeWord": "Pro potvrzení napiš: {word}",
-    "clear": "Profil a seznam jsou jen v tomhle prohlížeči.",
+    "clear": "Profil, seznam a peněženka jsou jen v tomhle prohlížeči.",
     "clearButton": "Smazat data ze zařízení",
     "clearTitle": "Smazat data ze zařízení?",
-    "clearText": "Zmizí profil, alergie i nákupní seznam. Nejde to vrátit.",
+    "clearText": "Zmizí profil, alergie, nákupní seznam i karty a slevy. Nejde to vrátit.",
     "cancel": "Zrušit",
     "failed": "Nepovedlo se to. Zkus to znovu."
   },
@@ -776,11 +909,11 @@
       },
       "guest": {
         "title": "Bez účtu",
-        "text": "Profil i seznam zůstávají jen v tvém prohlížeči. Na server je neposíláme, dokud si nezaložíš účet nebo se nepřihlásíš."
+        "text": "Profil, seznam i peněženka zůstávají jen v tvém prohlížeči, peněženka zašifrovaná. Na server je neposíláme, dokud si nezaložíš účet nebo se nepřihlásíš."
       },
       "data": {
         "title": "Co ukládáme s účtem",
-        "text": "E-mail, zašifrovaný otisk hesla, chuťový profil, nákupní seznam a záznam souhlasů. Při přihlášení přes Google nebo Apple také základní údaje, které nám předají, například jméno."
+        "text": "E-mail, zašifrovaný otisk hesla, chuťový profil, nákupní seznam, zašifrovanou peněženku, hlasy u kupónů a záznam souhlasů. Při přihlášení přes Google nebo Apple také základní údaje, které nám předají, například jméno."
       },
       "health": {
         "title": "Alergie a diety",
@@ -813,6 +946,10 @@
       "cookies": {
         "title": "Cookies",
         "text": "Používáme jen nezbytné cookies: jazyk, vzhled a přihlášení. Žádné sledování."
+      },
+      "wallet": {
+        "title": "Peněženka",
+        "text": "Karty a slevy v účtu ukládáme zašifrované a nikomu je neukazujeme. Karty čte ze skenu i fotky přímo tvoje zařízení. Fotku nebo delší text kupónu pošleme přes Vercel AI Gateway poskytovateli modelu (Google, záložně OpenAI), aby je přepsal, a sami je neukládáme. Na fotku proto nedávej nic soukromého. Hlas u kupónu je vidět jen v součtu."
       }
     }
   },

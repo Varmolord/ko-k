@@ -21,9 +21,6 @@ export const categorySchema = z.enum([
 ]);
 export type Category = z.infer<typeof categorySchema>;
 
-export const storeSchema = z.enum(["market", "drugstore", "electro"]);
-export type StoreId = z.infer<typeof storeSchema>;
-
 export const amountSchema = z.object({
   value: z.number().positive(),
   unit: z.enum(["g", "ml"]),
@@ -124,6 +121,8 @@ export const compareItemSchema = z.object({
   loadedAt: z.iso.datetime(),
   price: z.number().positive().max(10_000_000).nullable(),
   foreignCurrency: z.string().max(3).nullable(),
+  /** Obchod, podle kterého se hledá sleva. Z odkazu se bere doména. */
+  store: z.string().trim().max(60).nullable().default(null),
   /** Skladem podle obchodu v čase načtení, null = neuvedeno. */
   inStock: z.boolean().nullable(),
   amount: amountSchema.nullable(),
@@ -146,37 +145,62 @@ export type CompareItem = z.infer<typeof compareItemSchema>;
 
 const isoDate = z.iso.date();
 
+export const codeTypeSchema = z.enum(["ean13", "ean8", "code128", "qrcode", "azteccode", "pdf417"]);
+export type CodeType = z.infer<typeof codeTypeSchema>;
+
+const storeName = z.string().trim().min(1).max(60);
+const webUrl = z.url({ protocol: /^https?$/ }).max(2000);
+
 export const couponSchema = z.object({
-  id: z.string(),
-  store: storeSchema,
+  id: z.string().min(1).max(120),
+  store: storeName,
   discount: z.discriminatedUnion("type", [
     z.object({ type: z.literal("percent"), value: z.number().positive().max(100) }),
-    z.object({ type: z.literal("amount"), value: z.number().positive() }),
+    z.object({ type: z.literal("amount"), value: z.number().positive().max(1_000_000) }),
+    /** Třeba "1+1 zdarma". Do cen se nepočítá. */
+    z.object({ type: z.literal("other"), text: z.string().trim().min(1).max(60) }),
   ]),
-  code: z.string().nullable(),
+  code: z.string().trim().min(1).max(500).nullable(),
   validUntil: isoDate.nullable(),
-  minPurchase: z.number().nonnegative().nullable(),
-  used: z.boolean(),
+  minPurchase: z.number().nonnegative().max(1_000_000).nullable(),
+  conditions: z.string().trim().min(1).max(500).nullable(),
+  /** Na co sleva platí, null = na všechno nebo neuvedeno. */
+  category: categorySchema.nullable(),
+  url: webUrl.nullable(),
 });
 export type Coupon = z.infer<typeof couponSchema>;
 
-export const publicCouponSchema = couponSchema.omit({ used: true }).extend({
-  category: categorySchema,
-  verifiedAt: isoDate,
+/** Kupón z veřejného zdroje, doplněný o hlasy uživatelů. */
+export const publicCouponSchema = couponSchema.extend({
+  source: z.object({ id: z.string(), name: z.string(), sample: z.boolean() }),
+  verifiedAt: isoDate.nullable(),
   affiliate: z.boolean(),
   worked: z.number().int().nonnegative(),
   failed: z.number().int().nonnegative(),
 });
 export type PublicCoupon = z.infer<typeof publicCouponSchema>;
 
-export const loyaltyCardSchema = z.object({
-  id: z.string(),
-  store: storeSchema,
-  codeType: z.enum(["ean13", "ean8", "code128", "qrcode", "azteccode", "pdf417"]),
-  codeValue: z.string().min(1),
-  color: z.string(),
-});
-export type LoyaltyCard = z.infer<typeof loyaltyCardSchema>;
+export const cardColors = ["#8a1550", "#1b613c", "#20506b", "#7a3b12", "#4a3f8f", "#3d4a50"] as const;
+
+/** Soukromá položka peněženky. Ukládá se jen zašifrovaná. */
+export const walletItemSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("card"),
+    id: z.uuid(),
+    name: storeName,
+    codeType: codeTypeSchema,
+    codeValue: z.string().min(1).max(2000),
+    color: z.enum(cardColors),
+  }),
+  couponSchema.extend({
+    kind: z.literal("coupon"),
+    id: z.uuid(),
+    /** Když byl na kupónu čárový kód, vykreslí se u pokladny znovu. */
+    codeType: codeTypeSchema.nullable(),
+    used: z.boolean(),
+  }),
+]);
+export type WalletItem = z.infer<typeof walletItemSchema>;
 
 /** K jakému jídlu je položka potřeba a kolik přesně, zaokrouhluje se až součet. */
 export const itemUseSchema = z.object({

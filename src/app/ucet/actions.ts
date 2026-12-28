@@ -4,10 +4,11 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { LOCALE_COOKIE } from "@/i18n/config";
-import { healthRow, itemRow, loadAccount, profileRow } from "@/lib/account";
+import { healthRow, itemRow, loadAccount, loadWallet, profileRow, walletCrypto } from "@/lib/account";
+import { cardProblem, isPaymentCard } from "@/lib/cards";
 import { HEALTH_CONSENT_VERSION, TERMS_VERSION } from "@/lib/consents";
 import {
-  allergenSchema, dietSchema, listItemSchema, profileSchema, userDataSchema, type Health, type ListItem, type UserData,
+  allergenSchema, dietSchema, listItemSchema, profileSchema, userDataSchema, walletItemSchema, type Health, type ListItem, type UserData, type WalletItem,
 } from "@/lib/schemas";
 import { providerSchema } from "@/lib/supabase/config";
 import { createClient, getSession } from "@/lib/supabase/server";
@@ -217,11 +218,30 @@ export async function deleteItems(input: unknown): Promise<Result> {
   });
 }
 
+const walletInput = walletItemSchema.refine((i) => i.kind === "card" ? !cardProblem(i) : !i.code || !isPaymentCard(i.code));
+
+function sealedRow(userId: string, item: WalletItem) {
+  if (!walletCrypto) throw new Error("chybí WALLET_SECRET");
+  return { id: item.id, user_id: userId, kind: item.kind, secret: walletCrypto.seal(userId, item) };
+}
+
+export async function saveWalletItem(input: unknown): Promise<Result> {
+  return write(async ({ supabase, userId }) => {
+    check(await supabase.from("wallet_items").upsert(sealedRow(userId, walletInput.parse(input))));
+  });
+}
+
+export async function deleteWalletItem(id: unknown): Promise<Result> {
+  return write(async ({ supabase, userId }) => {
+    check(await supabase.from("wallet_items").delete().eq("user_id", userId).eq("id", z.uuid().parse(id)));
+  });
+}
+
 /**
  * Převede data hosta do účtu. Opakované spuštění nic nezdvojí. Profil, který už
  * v účtu je, se nepřepíše, alergie se sčítají, aby se žádná neztratila.
  */
-export async function importGuest(input: unknown): Promise<{ ok: true; data: UserData } | { ok: false }> {
+export async function importGuest(input: unknown, walletItems: unknown): Promise<{ ok: true; data: UserData; wallet: WalletItem[] | null } | { ok: false }> {
   const session = await getSession();
   if (!session) return { ok: false };
   const { supabase, userId } = session;
@@ -231,6 +251,11 @@ export async function importGuest(input: unknown): Promise<{ ok: true; data: Use
     if (current.status !== "ok" || current.needsTerms) throw new Error("účet není připravený na převod");
     if (guest.items.length) {
       await upsertItems(supabase, userId, guest.items, true);
+    }
+    // Bez zapnuté peněženky v účtu zůstanou karty v prohlížeči.
+    const wallet = z.array(walletInput).max(300).parse(walletItems);
+    if (wallet.length && current.wallet) {
+      check(await supabase.from("wallet_items").upsert(wallet.map((i) => sealedRow(userId, i)), { onConflict: "id", ignoreDuplicates: true }));
     }
     if (guest.health) {
       const saved = await saveHealth({
@@ -247,7 +272,7 @@ export async function importGuest(input: unknown): Promise<{ ok: true; data: Use
   });
   if (!result.ok) return { ok: false };
   const account = await loadAccount(session);
-  return account.status === "ok" ? { ok: true, data: account.data } : { ok: false };
+  return account.status === "ok" ? { ok: true, data: account.data, wallet: account.wallet } : { ok: false };
 }
 
 export async function exportAccount(): Promise<{ ok: true; json: string } | { ok: false }> {
@@ -255,9 +280,10 @@ export async function exportAccount(): Promise<{ ok: true; json: string } | { ok
   if (!session) return { ok: false };
   const { supabase, userId, email } = session;
   const all = (table: string) => supabase.from(table).select("*").eq("user_id", userId);
-  const [profile, health, consents, items] = await Promise.all(
-    ["profiles", "health_profiles", "consents", "list_items"].map(all),
-  );
+  const [[profile, health, consents, items], votes, wallet] = await Promise.all([
+    Promise.all(["profiles", "health_profiles", "consents", "list_items"].map(all)),
+    all("coupon_votes"), loadWallet(session),
+  ]);
   if (!profile || !health || !consents || !items || [profile, health, consents, items].some((r) => r.error)) return { ok: false };
   return {
     ok: true,
@@ -265,6 +291,7 @@ export async function exportAccount(): Promise<{ ok: true; json: string } | { ok
       {
         exportedAt: new Date().toISOString(), email, userId,
         profile: profile.data, allergiesAndDiets: health.data, consents: consents.data, shoppingList: items.data,
+        wallet, couponVotes: votes.data,
       },
       null, 2,
     ),

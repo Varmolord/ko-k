@@ -4,8 +4,12 @@ import { Pencil, ShieldAlert, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useDiscountText } from "@/components/discount-value";
+import { useDeals } from "@/components/use-deals";
+import { useMoney } from "@/components/use-money";
 import { useUserData } from "@/components/user-data";
 import type { CompareItem } from "@/lib/schemas";
+import { cn } from "@/lib/utils";
 import { EditDialog } from "./edit-dialog";
 import { useConflicts, useItemFormat } from "./use-item-format";
 
@@ -18,6 +22,10 @@ export function ItemCard({ item, note, onChange, onRemove }: {
   const conflicts = useConflicts()(item);
   const { data: { health } } = useUserData();
   const [editing, setEditing] = useState(false);
+  const { dealOf } = useDeals();
+  const discountText = useDiscountText();
+  const money = useMoney();
+  const deal = dealOf(item);
   const watched = (health?.allergies.length ?? 0) + (health?.diets.length ?? 0) > 0;
 
   return (
@@ -32,6 +40,14 @@ export function ItemCard({ item, note, onChange, onRemove }: {
           ) : cells.source(item)}
           {(item.source === "url" || item.source === "off") && `, ${t("compare.loadedAt", { time: cells.loaded(item) })}`}
         </p>
+        {deal && (
+          <p className={cn("mt-1 font-semibold", deal.state === "applied" && "text-positive")}>
+            {deal.state === "min"
+              ? t("compare.deal.min", { discount: discountText(deal.coupon.discount), min: money(deal.coupon.minPurchase ?? 0) })
+              : t(`compare.deal.${deal.state}`, { discount: discountText(deal.coupon.discount), price: money(deal.price) })}
+          </p>
+        )}
+        {deal?.state === "check" && <p className="text-muted-foreground">{[deal.coupon.category && t(`categories.${deal.coupon.category}`), deal.coupon.conditions].filter(Boolean).join(", ")}</p>}
         {item.inStock === false && <p className="mt-1 font-semibold text-destructive">{t("compare.soldOut")}</p>}
         {conflicts.length > 0 ? (
           <p className="mt-1 flex items-start gap-2 font-semibold text-destructive">

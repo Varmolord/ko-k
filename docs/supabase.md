@@ -16,6 +16,8 @@ Ve Vercelu v **Settings > Environment Variables** (a místně v `.env.local`) vy
 - `SUPABASE_URL` a `SUPABASE_PUBLISHABLE_KEY` z okna **Connect** (fungují i s předponou `NEXT_PUBLIC_`)
 - `OPERATOR_NAME` a `OPERATOR_EMAIL`, objeví se v podmínkách a zásadách soukromí
 
+- `WALLET_SECRET` náhodný text aspoň 32 znaků, například ze správce hesel. Šifruje karty a slevy. Ulož si ho i jinam: bez něj už uložené karty nikdo nepřečte.
+
 `SUPABASE_SECRET_KEY` ani `SUPABASE_JWKS_URL` aplikace nepotřebuje, do Vercelu je nedávej. Po změně proměnných spusť nové nasazení.
 
 ## 4. E-maily

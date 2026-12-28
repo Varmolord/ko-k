@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { findSimilar } from "@/app/porovnavac/actions";
 import { Button } from "@/components/ui/button";
 import { toCompared } from "@/lib/compare-item";
+import { useDeals } from "@/components/use-deals";
 import type { CompareItem } from "@/lib/schemas";
 import { findAlternatives } from "@/lib/scoring";
 import { AddToList } from "./results";
@@ -15,6 +16,7 @@ import { useConflicts, useItemFormat } from "./use-item-format";
 export function Alternatives({ base, others, onAdd }: { base: CompareItem; others: CompareItem[]; onAdd: (item: CompareItem) => void }) {
   const t = useTranslations("compare");
   const cells = useItemFormat();
+  const { withDeal } = useDeals();
   const conflictsOf = useConflicts();
   const { category } = base;
   const [similar, setSimilar] = useState<CompareItem[] | null | "loading">(category ? "loading" : []);
@@ -30,7 +32,7 @@ export function Alternatives({ base, others, onAdd }: { base: CompareItem; other
 
   const pool = [...others, ...(Array.isArray(similar) ? similar : [])].filter((i, index, all) => i.key !== base.key && all.findIndex((x) => x.key === i.key) === index);
   const safe = pool.filter((i) => conflictsOf(i).length === 0);
-  const found = findAlternatives([base, ...safe].map(toCompared), base.key);
+  const found = findAlternatives([base, ...safe].map(withDeal).map(toCompared), base.key);
   const noPrice = base.price === null;
 
   return (
@@ -44,7 +46,8 @@ export function Alternatives({ base, others, onAdd }: { base: CompareItem; other
       </div>
       <dl className="border-t-4 border-rail">
         {(["cheaper", "better", "value"] as const).map((kind) => {
-          const item = safe.find((i) => i.key === found[kind]);
+          const original = safe.find((i) => i.key === found[kind]);
+          const item = original && withDeal(original);
           const needsPrice = kind !== "better" && (noPrice || !safe.some((i) => i.price !== null));
           const needsRating = kind !== "cheaper" && found.by === null;
           return (
@@ -57,6 +60,7 @@ export function Alternatives({ base, others, onAdd }: { base: CompareItem; other
                     {[item.brand, item.price !== null && cells.price(item), item.price !== null && item.amount && cells.unit(item),
                       found.by && toCompared(item)[found.by] !== null && cells[found.by](item)].filter(Boolean).join(", ")}
                   </p>
+                  {original && item.price !== original.price && <p className="font-semibold text-positive">{t("dealApplied", { price: cells.price(original) })}</p>}
                   {item.inStock === false && <p className="font-semibold text-destructive">{t("soldOut")}</p>}
                   <p className="text-muted-foreground">
                     {item.url ? <a href={item.url} target="_blank" rel="noreferrer nofollow" className="underline underline-offset-4">{cells.source(item)}</a> : cells.source(item)}
@@ -66,7 +70,7 @@ export function Alternatives({ base, others, onAdd }: { base: CompareItem; other
                   <div className="flex flex-wrap gap-2">
                     <AddToList item={item} />
                     {!others.some((o) => o.key === item.key) && (
-                      <Button variant="outline" onClick={() => onAdd(item)}><Plus aria-hidden />{t("alt.addToCompare")}</Button>
+                      <Button variant="outline" onClick={() => onAdd(original!)}><Plus aria-hidden />{t("alt.addToCompare")}</Button>
                     )}
                   </div>
                 </dd>

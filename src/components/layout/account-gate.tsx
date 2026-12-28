@@ -9,14 +9,15 @@ import { Button } from "@/components/ui/button";
 import { CheckRow } from "@/components/ui/check-row";
 import { useUserData } from "@/components/user-data";
 import { guestStore } from "@/lib/guest-store";
+import { guestWallet } from "@/lib/guest-wallet";
 import { hasUserData } from "@/lib/schemas";
 
 /** Hlídá stavy, ve kterých by obsah aplikace mátl: chybějící souhlas a nedokončený převod. */
 export function AccountGate({ children }: { children: ReactNode }) {
   const t = useTranslations("account");
-  const { account, guest, saveFailed } = useUserData();
+  const { account, guest, guestWalletItems, walletStatus, saveFailed } = useUserData();
   const pathname = usePathname();
-  const waiting = account !== null && !account.needsTerms && hasUserData(guest);
+  const waiting = account !== null && !account.needsTerms && (hasUserData(guest) || (walletStatus === "ok" && guestWalletItems.length > 0));
 
   // Podmínky si musí jít přečíst i ten, kdo je ještě nepřijal.
   if (pathname === "/podminky" || pathname === "/soukromi") return children;
@@ -56,12 +57,14 @@ function useTransfer() {
   const [state, setState] = useState<"idle" | "pending" | "failed">("idle");
   const run = useCallback(async () => {
     setState("pending");
-    const result = await importGuest(guest).catch(() => ({ ok: false as const }));
+    await guestWallet.load();
+    const result = await importGuest(guest, guestWallet.get().items).catch(() => ({ ok: false as const }));
     if (!result.ok) return setState("failed");
     // Kdo má nastavení hotové z doby bez účtu, průvodce podruhé nepotřebuje.
     if (result.data.profile.onboardedAt && window.location.pathname === "/pruvodce") router.replace("/");
-    replaceData(result.data);
+    replaceData(result.data, result.wallet);
     guestStore.set(null);
+    if (result.wallet) void guestWallet.set(() => []);
   }, [guest, replaceData, router]);
   return { state, run };
 }
@@ -100,7 +103,7 @@ function TransferOffer() {
       {state === "failed" && <p role="alert" className="font-semibold text-destructive">{t("transferFailed")}</p>}
       <div className="flex flex-wrap gap-3">
         <Button disabled={state === "pending"} onClick={run}>{t("offerYes")}</Button>
-        <Button disabled={state === "pending"} variant="outline" onClick={() => guestStore.set(null)}>{t("offerNo")}</Button>
+        <Button disabled={state === "pending"} variant="outline" onClick={() => { guestStore.set(null); void guestWallet.set(() => []); }}>{t("offerNo")}</Button>
       </div>
     </section>
   );

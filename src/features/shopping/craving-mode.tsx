@@ -17,6 +17,8 @@ import { allergensInText, dietConflicts } from "@/lib/allergens";
 import { matchFood } from "@/lib/foods";
 import { recommend } from "@/lib/matching";
 import { cravingSchema, dietSchema, type Craving, type FoodEntry, type FoodIdea } from "@/lib/schemas";
+import { couponStatus } from "@/lib/coupons";
+import type { WalletCoupon } from "@/lib/deals";
 import { normalizeText } from "@/lib/text";
 import { AiNotice, AiProblemMessage, type Problem } from "./ai-messages";
 import { RealProducts } from "./real-products";
@@ -59,7 +61,7 @@ function fromAi(items: AiIdeas["items"]): AiList {
 export function CravingMode({ craving: initial }: { craving: Craving | null }) {
   const t = useTranslations();
   const format = useFormatter();
-  const { data: { profile, health }, saveProfile } = useUserData();
+  const { data: { profile, health }, saveProfile, wallet, today } = useUserData();
   const [craving, setCraving] = useState(initial);
   const [text, setText] = useState("");
   const [ai, setAi] = useState<AiList | null>(null);
@@ -72,7 +74,9 @@ export function CravingMode({ craving: initial }: { craving: Craving | null }) {
       description: t(`samples.products.${idea.id}.description`),
       search: t(`samples.products.${idea.id}.term`),
     };
-  const { items, hidden } = recommend(ai?.ideas ?? foodIdeas, (i) => textsOf(i).name, profile, health, ai ? null : craving);
+  const deals = wallet.filter((i): i is WalletCoupon => i.kind === "coupon" && ["active", "expiring"].includes(couponStatus(i, today)));
+  const storesFor = (category: string) => [...new Set(deals.filter((d) => d.category === category).map((d) => d.store))];
+  const { items, hidden } = recommend(ai?.ideas ?? foodIdeas, (i) => textsOf(i).name, profile, health, ai ? null : craving, deals.flatMap((d) => d.category ?? []));
   const hiddenBy = [...new Set(hidden.flatMap((h) => [...h.allergens.map((a) => t(`allergens.${a}`)), ...h.diets.map((d) => t(`diets.${d}`))]))];
 
   const submit = async (event: FormEvent) => {
@@ -162,7 +166,7 @@ export function CravingMode({ craving: initial }: { craving: Craving | null }) {
               const texts = textsOf(r.idea);
               return (
                 <Idea
-                  key={`${r.idea.id}-${texts.name}`} item={r} texts={texts} onRate={(kind) => rate(texts.name, kind)}
+                  key={`${r.idea.id}-${texts.name}`} item={r} texts={texts} dealStores={r.deal ? storesFor(r.idea.category) : []} onRate={(kind) => rate(texts.name, kind)}
                   liked={profile.likes.find(same(texts.name.slice(0, 60)))} disliked={profile.dislikes.some(same(texts.name.slice(0, 60)))}
                 />
               );
@@ -175,8 +179,8 @@ export function CravingMode({ craving: initial }: { craving: Craving | null }) {
   );
 }
 
-function Idea({ item, texts, liked, disliked, onRate }: {
-  item: ReturnType<typeof recommend>["items"][number]; texts: Texts; liked: FoodEntry | undefined; disliked: boolean;
+function Idea({ item, texts, dealStores, liked, disliked, onRate }: {
+  item: ReturnType<typeof recommend>["items"][number]; texts: Texts; dealStores: string[]; liked: FoodEntry | undefined; disliked: boolean;
   onRate: (kind: Rating) => void;
 }) {
   const t = useTranslations();
@@ -200,6 +204,7 @@ function Idea({ item, texts, liked, disliked, onRate }: {
             {item.tastes.length > 0 && t("rec.tastes", { list: format.list(item.tastes.map((x) => t(`tastes.${x}`).toLowerCase())) })}
           </p>
         )}
+        {dealStores.length > 0 && <p className="font-semibold">{t("rec.deal", { stores: format.list(dealStores) })}</p>}
         {item.disliked.length > 0 && (
           <p className="font-semibold text-destructive">{t("rec.disliked", { list: format.list(item.disliked.map(food.ingredient)) })}</p>
         )}

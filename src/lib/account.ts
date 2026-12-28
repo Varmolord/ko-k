@@ -1,12 +1,13 @@
 import "server-only";
 import type { getSession } from "./supabase/server";
-import { emptyProfile, healthSchema, listItemSchema, profileSchema, type Health, type ListItem, type Profile, type UserData } from "./schemas";
+import { createWalletCrypto } from "./wallet-crypto";
+import { emptyProfile, healthSchema, listItemSchema, profileSchema, type Health, type ListItem, type Profile, type UserData, type WalletItem } from "./schemas";
 
 export type Session = NonNullable<Awaited<ReturnType<typeof getSession>>>;
 
 export type Account =
   | { status: "unavailable"; email: string | null }
-  | { status: "ok"; userId: string; email: string | null; needsTerms: boolean; hasProfile: boolean; marketing: boolean; data: UserData };
+  | { status: "ok"; userId: string; email: string | null; needsTerms: boolean; hasProfile: boolean; marketing: boolean; data: UserData; /** null = peněženka v účtu není zapnutá nebo ji nejde přečíst. */ wallet: WalletItem[] | null };
 
 const profileColumns =
   "nickname, language, city, goals, tastes, likes, dislikes, monthlyBudget:monthly_budget, householdSize:household_size, stores, loyaltyCards:loyalty_cards, dealAlerts:deal_alerts, onboardedAt:onboarded_at";
@@ -24,17 +25,36 @@ export const itemRow = (i: ListItem) => ({
   id: i.id, name: i.name, category: i.category, quantity: i.quantity, store: i.store, done: i.done, uses: i.uses,
 });
 
+export const walletCrypto = createWalletCrypto(process.env.WALLET_SECRET);
+
+/** Bez klíče nebo tabulky zbytek účtu funguje dál, jen peněženka hlásí, že není zapnutá. */
+export async function loadWallet({ supabase, userId }: Pick<Session, "supabase" | "userId">): Promise<WalletItem[] | null> {
+  if (!walletCrypto) return null;
+  const { data, error } = await supabase.from("wallet_items").select("id, secret").eq("user_id", userId).order("created_at");
+  if (error) {
+    console.error("Peněženku nejde načíst:", error.code);
+    return null;
+  }
+  try {
+    return data.map((row) => walletCrypto.open(userId, row.id, row.secret));
+  } catch {
+    console.error("Peněženku nejde rozšifrovat. Změnil se WALLET_SECRET?");
+    return null;
+  }
+}
+
 /**
  * Načte data účtu. Při chybě vrací "unavailable", nikdy prázdný profil:
  * ten by vypadal, jako by uživatel neměl žádné alergie.
  */
 export async function loadAccount({ supabase, userId, email }: Session): Promise<Account> {
-  const [profile, health, consents, items] = await Promise.all([
+  const [profile, health, consents, items, wallet] = await Promise.all([
     supabase.from("profiles").select(profileColumns).eq("user_id", userId).maybeSingle(),
     supabase.from("health_profiles").select(healthColumns).eq("user_id", userId).maybeSingle(),
     supabase.from("consents").select("kind, granted").eq("user_id", userId).order("id", { ascending: true }),
     // Hvězdička schválně: nová verze aplikace tak načte seznam i před spuštěním migrace.
     supabase.from("list_items").select("*").eq("user_id", userId).order("created_at"),
+    loadWallet({ supabase, userId }),
   ]);
   const error = profile.error ?? health.error ?? consents.error ?? items.error;
   if (error) {
@@ -48,6 +68,7 @@ export async function loadAccount({ supabase, userId, email }: Session): Promise
       needsTerms: !consent("terms"),
       hasProfile: profile.data !== null,
       marketing: consent("marketing"),
+      wallet,
       data: {
         profile: profile.data ? profileSchema.parse(profile.data) : emptyProfile,
         health: health.data ? healthSchema.parse(health.data) : null,

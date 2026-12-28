@@ -19,4 +19,5 @@ Model změníš proměnnou `AI_MODEL`. Výchozí je `google/gemini-2.5-flash-lit
 ## Co AI dostane
 - Jídlo: jen jeho název.
 - Chuť: text, cíle, chutě a to, co uživatel má a nemá rád.
+- Kupón: fotku nebo vložený text. Aplikace je neukládá. Karty se do AI neposílají, kód z nich čte zařízení.
 - Nikdy: jméno, e-mail, město, alergie a diety. Alergie hlídá kód až nad odpovědí (`src/lib/allergens.ts`).

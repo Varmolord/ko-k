@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { hostLabel } from "../deals";
 import { parseProductPage } from "../product-page";
 import { isAllowedByRobots } from "../robots";
 import { safeFetch, SafeFetchError, USER_AGENT } from "../safe-fetch";
@@ -56,7 +57,7 @@ export const urlProvider: ProductProvider = {
         item: {
           key: `url-${createHash("sha256").update(page.url.href).digest("hex").slice(0, 16)}`,
           name: found.name, brand: found.brand, source: "url", url: page.url.href, loadedAt: new Date().toISOString(),
-          price: found.price, foreignCurrency: found.foreignCurrency, inStock: found.inStock, amount: found.amount,
+          price: found.price, foreignCurrency: found.foreignCurrency, store: hostLabel(page.url.hostname), inStock: found.inStock, amount: found.amount,
           quality: found.quality, ratingCount: found.ratingCount, nutriscore: null, durability: found.durability, warranty: found.warranty,
           extra: found.extra.slice(0, 40), allergens: null, traces: [], ingredients: null, category: null, manual: [],
         },

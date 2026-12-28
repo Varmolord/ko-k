@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Package } from "@/components/shelf/package";
 import { Button } from "@/components/ui/button";
+import { ExpiringDeals } from "@/components/store-deals";
 import { useUserData } from "@/components/user-data";
 import type { FoodIdea } from "@/lib/schemas";
 
@@ -54,6 +55,7 @@ export function HomeView() {
   return (
     <div className="grid gap-8">
       <h1>{profile.nickname ? t("titleName", { name: profile.nickname }) : t("title")}</h1>
+      <ExpiringDeals />
       <div className="grid gap-5 md:grid-cols-2">
         <Tile href="/nakoupit" title={t("shop.title")} text={t("shop.text")} packs={shopping} />
         <Tile href="/porovnavac" title={t("compare.title")} text={t("compare.text")} packs={comparing} />

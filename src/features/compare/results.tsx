@@ -6,6 +6,7 @@ import { useState } from "react";
 import { explain, type ExplanationFacts } from "@/app/porovnavac/actions";
 import { Button } from "@/components/ui/button";
 import { Choice, ChoiceGroup } from "@/components/ui/choice";
+import { useDeals } from "@/components/use-deals";
 import { useUserData } from "@/components/user-data";
 import type { AiProblem } from "@/lib/ai";
 import { toCompared } from "@/lib/compare-item";
@@ -15,7 +16,10 @@ import { useConflicts, useItemFormat } from "./use-item-format";
 
 const priorities = prioritySchema.options;
 
-export function Results({ items }: { items: CompareItem[] }) {
+export function Results({ items: original }: { items: CompareItem[] }) {
+  const { withDeal } = useDeals();
+  const items = original.map(withDeal);
+  const before = (item: CompareItem) => original.find((o) => o.key === item.key) ?? item;
   const t = useTranslations("compare");
   const format = useFormatter();
   const cells = useItemFormat();
@@ -36,7 +40,7 @@ export function Results({ items }: { items: CompareItem[] }) {
   const facts = (): ExplanationFacts => ({
     priorities: result.counted, notCounted: result.skipped, winner: winners.map((w) => w.name),
     products: eligible.map((i) => ({
-      name: i.name, score: result.scores[eligible.indexOf(i)] ?? null, price: cells.price(i), unitPrice: cells.unit(i),
+      name: i.name, ...(before(i).price !== i.price && { priceBeforeDiscount: cells.price(before(i)) }), score: result.scores[eligible.indexOf(i)] ?? null, price: cells.price(i), unitPrice: cells.unit(i),
       rating: cells.quality(i), composition: cells.composition(i), durability: cells.durability(i), warranty: cells.warranty(i), availability: cells.stock(i),
     })),
   });
@@ -73,7 +77,7 @@ export function Results({ items }: { items: CompareItem[] }) {
 
       {winners.length > 0 && <WinnerActions key={JSON.stringify(facts())} winners={winners} facts={facts} />}
 
-      <Table items={items} />
+      <Table items={items} original={original} />
 
       <ul className="grid gap-x-10 sm:grid-cols-2">
         {items.map((i) => {
@@ -121,17 +125,19 @@ export function AddToList({ item }: { item: CompareItem }) {
   const name = item.name.slice(0, 80);
   const on = data.items.some((i) => i.name === name);
   return (
-    <Button disabled={on} onClick={() => addItem({ name, category: "other", quantity: 1, store: null })}>
+    <Button disabled={on} onClick={() => addItem({ name, category: "other", quantity: 1, store: item.store })}>
       {on ? <Check aria-hidden /> : <Plus aria-hidden />}
       {t(on ? "added" : "add")}
     </Button>
   );
 }
 
-function Table({ items }: { items: CompareItem[] }) {
+function Table({ items, original }: { items: CompareItem[]; original: CompareItem[] }) {
   const t = useTranslations("compare");
   const cells = useItemFormat();
   const products = items.map(toCompared);
+  /** Aspoň jeden produkt má slevu, u které jde ověřit, že platí. */
+  const reduced = items.some((i) => i.price !== original.find((o) => o.key === i.key)!.price);
   const hasUnits = items.some((i) => i.price !== null && i.amount !== null);
 
   const isBest = (priority: Priority, index: number) => {
@@ -145,7 +151,8 @@ function Table({ items }: { items: CompareItem[] }) {
   const extraNames = [...new Set(items.flatMap((i) => i.extra.map((e) => e.name)))]
     .filter((name) => items.filter((i) => i.extra.some((e) => e.name === name)).length > 1).slice(0, 12);
   const rows: Row[] = [
-    { label: t("price"), cell: cells.price, best: hasUnits ? undefined : "price", manual: "price" },
+    ...(reduced ? [{ label: t("priceBefore"), cell: (i: CompareItem) => cells.price(original.find((o) => o.key === i.key)!), manual: "price" as const }] : []),
+    { label: t(reduced ? "priceAfter" : "price"), cell: cells.price, best: hasUnits ? undefined : "price", manual: reduced ? undefined : "price" },
     ...(items.some((i) => i.amount) ? [{ label: t("size"), cell: cells.amount, manual: "amount" as const }] : []),
     ...(hasUnits ? [{ label: t("unitPrice"), cell: cells.unit, best: "price" as const }] : []),
     ...(items.some((i) => i.inStock !== null) ? [{ label: t("stock"), cell: cells.stock }] : []),

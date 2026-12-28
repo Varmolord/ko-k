@@ -1,6 +1,5 @@
 "use client";
 
-import { FlaskConical } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -83,12 +82,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           tabIndex={-1}
           className="mx-auto max-w-5xl px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] outline-none lg:px-10 lg:pt-8 lg:pb-16"
         >
-          {pathname === "/penezenka" && (
-            <p className="mb-7 flex items-start gap-2 text-sm text-muted-foreground lg:mb-10">
-              <FlaskConical className="mt-0.5 size-4 shrink-0" aria-hidden />
-              {t("app.sample")}
-            </p>
-          )}
           {children}
         </main>
       </div>

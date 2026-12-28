@@ -34,9 +34,11 @@ beforeAll(async () => {
   await as(ANNA, "insert into profiles (nickname) values ('Anna')");
   await as(ANNA, "insert into health_profiles (allergies, consent_version, consented_at) values ('{nuts}', 'v1', now())");
   await as(ANNA, "insert into list_items (id, name, category) values (gen_random_uuid(), 'Chléb', 'bakery')");
+  await as(ANNA, "insert into wallet_items (id, kind, secret) values (gen_random_uuid(), 'card', 'v1.a.b')");
+  await as(ANNA, "insert into coupon_votes (coupon_id, worked) values ('feed:1', true)");
 });
 
-const tables = ["profiles", "health_profiles", "consents", "list_items"];
+const tables = ["profiles", "health_profiles", "consents", "list_items", "wallet_items", "coupon_votes"];
 
 describe("RLS", () => {
   it("je zapnuté na každé tabulce", async () => {
@@ -59,6 +61,23 @@ describe("RLS", () => {
     expect(await as(ANNA, "select name from list_items")).toEqual([{ name: "Chléb" }]);
     await expect(as(BOB, "insert into profiles (user_id) values ($1)", [ANNA])).rejects.toThrow(/row-level security/);
     await expect(as(ANNA, "update list_items set user_id = $1", [BOB])).rejects.toThrow(/row-level security/);
+  });
+});
+
+describe("peněženka a hlasy", () => {
+  it("nezašifrovaný text databáze odmítne", async () => {
+    await expect(as(ANNA, "insert into wallet_items (id, kind, secret) values (gen_random_uuid(), 'card', '123')")).rejects.toThrow(/check constraint/);
+  });
+  it("cizí položku nejde převzít ani přepsat", async () => {
+    expect(await as(BOB, "update wallet_items set secret = 'v1.x.y' returning id")).toEqual([]);
+    await expect(as(BOB, "insert into wallet_items (id, user_id, kind, secret) values (gen_random_uuid(), $1, 'card', 'v1.a.b')", [ANNA])).rejects.toThrow(/row-level security/);
+  });
+  it("součty hlasů vidí každý, ale jen jako čísla", async () => {
+    await as(BOB, "insert into coupon_votes (coupon_id, worked) values ('feed:1', false)");
+    const [row] = await as<{ r: unknown }>(null, "select coupon_vote_counts('{feed:1,feed:2}') as r");
+    expect(row!.r).toEqual({ "feed:1": { worked: 1, failed: 1 } });
+    await expect(as(BOB, "insert into coupon_votes (coupon_id, worked) values ('feed:1', true)")).rejects.toThrow(/duplicate key/);
+    await as(BOB, "delete from coupon_votes");
   });
 });
 
