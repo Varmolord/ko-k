@@ -29,7 +29,6 @@ export function feedProvider(url: string, name: string): CouponProvider {
   return {
     id: "feed",
     name,
-    sample: false,
     async load() {
       try {
         const response = await fetch(url, { headers: { Accept: "application/json" }, next: { revalidate: 3600 }, signal: AbortSignal.timeout(8000) });

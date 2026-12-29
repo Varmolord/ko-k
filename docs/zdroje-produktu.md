@@ -9,7 +9,8 @@
 | Produktové feedy ve formátu Heureka | nabídky, ceny a fotky z obchodů | čeká na `PRODUCT_FEEDS` | podle dohody s obchodem nebo sítí |
 | Heureka Bidding Data API | nabídky z více obchodů | není napojené, viz níže | placené |
 | Ceny z vlastních nákupů | cena, obchod a datum, které si člověk zapsal | zapnuté | zdarma |
-| Kupi.cz | letákové slevy | nepoužíváme, veřejné API jsme nenašli | |
+| Kupi.cz | letákové slevy | jen odkazujeme; [podmínky](https://napoveda.seznam.cz/cz/smluvni-podminky/podminky-kupi-cz/) zakazují přebírat obsah i vytěžovat databázi | jen s písemným souhlasem |
+| Letáky řetězců | platný leták na webu obchodu | odkazujeme, `src/lib/flyers.ts` | zdarma |
 
 ## Pravidla
 - Cenu od lidí ukazujeme vždy s datem a jako zapsanou lidmi, nikdy jako aktuální. Po 60 dnech je označená jako starší, po roce se neukáže.

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { foodIdeas } from "@/data/ideas";
-import { sampleComparisons } from "@/data/samples";
 import { allergensInText, dietConflicts } from "@/lib/allergens";
 import { couponStatus, sortByReliability } from "@/lib/coupons";
 import { addDays, daysBetween, todayInPrague } from "@/lib/dates";
@@ -39,7 +38,7 @@ const profile: Profile = {
   dislikes: [{ label: "koprovka", kind: "dish", ingredient: "dill" }],
 };
 const health = (patch: Partial<Health>) => ({ allergies: [], diets: [], ...patch });
-const nameOf = (idea: { id: string }) => cs.samples.products[idea.id as keyof typeof cs.samples.products].name;
+const nameOf = (idea: { id: string }) => cs.ideas[idea.id as keyof typeof cs.ideas].name;
 const run = (h: ReturnType<typeof health> | null, craving: Parameters<typeof recommend>[4] = null, p = profile) =>
   recommend(foodIdeas, nameOf, p, h, craving);
 
@@ -235,9 +234,6 @@ describe("skóre", () => {
     const small = product("small", { price: 30, amount: { value: 100, unit: "g" }, quality: 80 });
     const large = product("large", { price: 60, amount: { value: 400, unit: "g" }, quality: 78 });
     expect(findAlternatives([small, large], "small")).toMatchObject({ cheaper: "large", better: null, value: "large" });
-  });
-  it("ukázkové sady jdou porovnat", () => {
-    for (const set of sampleComparisons) expect(compare(set.products, ["price", "quality"]).winners.length).toBeGreaterThan(0);
   });
 });
 

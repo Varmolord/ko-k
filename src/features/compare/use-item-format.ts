@@ -34,8 +34,7 @@ export function useItemFormat() {
     warranty: (p: CompareItem) => (p.warranty === null ? unknown : t("compare.months", { value: p.warranty })),
     source: (p: Candidate) =>
       p.partner ? t("product.offers.partner", { shop: p.store ?? unknown }) :
-      p.source === "manual" ? t("compare.source.manual") : p.source === "sample" ? t("compare.source.sample")
-        : p.source === "off" ? databaseName(p.url) : p.url ? new URL(p.url).hostname.replace(/^www\./, "") : unknown,
+      p.source === "manual" ? t("compare.source.manual") : p.source === "off" ? databaseName(p.url) : p.url ? new URL(p.url).hostname.replace(/^www\./, "") : unknown,
     loaded: (p: CompareItem) => format.dateTime(new Date(p.loadedAt), { dateStyle: "short", timeStyle: "short" }),
   };
 }
@@ -46,7 +45,7 @@ export function useConflicts() {
   const { data: { health } } = useUserData();
   return (p: Candidate): string[] => {
     // U odkazu, feedu a ručního zadání známe jen název, i ten ale může alergen prozradit.
-    if (!health || p.source === "sample") return [];
+    if (!health) return [];
     const words = `${p.name}, ${p.ingredients ?? ""}`;
     const contains = [...new Set([...(p.allergens ?? []), ...p.traces, ...allergensInText(words)])];
     return [

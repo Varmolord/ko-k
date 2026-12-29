@@ -4,7 +4,6 @@ import { getLocale } from "next-intl/server";
 import { z } from "zod";
 import { askForExplanation, askForProductShot, type AiProblem, type AiProductShot } from "@/lib/ai";
 import { loadFromUrl, searchByName, searchSimilar } from "@/lib/providers";
-import { sampleProvider } from "@/lib/providers/sample";
 import type { Candidate, LoadProblem } from "@/lib/providers/types";
 import { withinRate } from "@/lib/rate-limit";
 import { prioritySchema, type CompareItem } from "@/lib/schemas";
@@ -45,10 +44,6 @@ export async function findSimilar(category: unknown): Promise<Candidate[] | null
   const parsed = z.string().max(80).safeParse(category);
   if (!parsed.success || !(await withinRate("similar", LIMIT))) return null;
   return searchSimilar(parsed.data);
-}
-
-export async function loadSample(set: unknown): Promise<CompareItem[]> {
-  return (await sampleProvider.search?.(z.enum(["oat", "headphones"]).parse(set))) ?? [];
 }
 
 const value = z.union([z.string().max(120), z.number()]).nullable();

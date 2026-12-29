@@ -19,7 +19,7 @@ Měřítko: co člověk při běžném nákupu opravdu potřebuje.
 ## Důležité
 1. **Účtenka z fotky.** Přečte položky a ceny a uloží je do historie. Porovnání obchodů se tak naplní samo.
 2. **Aktuální ceny řetězců.** Potřebují svolení nebo smlouvu, viz [zdroje-produktu.md](zdroje-produktu.md). Produktové feedy už aplikace číst umí.
-3. **Skutečné kupóny.** Zdroj od affiliate sítě, viz [kupony.md](kupony.md). Do té doby jsou v aplikaci označené ukázky.
+3. **Skutečné kupóny.** Zdroj od affiliate sítě, viz [kupony.md](kupony.md). Do té doby aplikace odkazuje na letáky obchodů, Lidl Plus a Kupi.cz.
 4. **Upozornění.** Pozvánka, změna sdíleného seznamu nebo končící sleva, jen se souhlasem.
 5. **Pořadí oddělení podle obchodu.** Uživatel si srovná cestu obchodem, seznam se podle ní řadí.
 

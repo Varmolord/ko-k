@@ -36,8 +36,7 @@ export function CompareView({ mode, shared }: { mode: "compare" | "better"; shar
         <AddProduct
           key={mode}
           label={t(mode === "compare" ? "add.label" : items.length ? "add.labelMore" : "add.labelOne")}
-          taken={items.map((i) => i.key)} showSample={items.length === 0} shared={shared} onAdd={add}
-          onSample={(sample) => setItems(mode === "compare" ? sample.slice(0, 3) : sample)}
+          taken={items.map((i) => i.key)} shared={shared} onAdd={add}
         />
       ) : (
         <p className="font-semibold">{t("full", { max: MAX })}</p>

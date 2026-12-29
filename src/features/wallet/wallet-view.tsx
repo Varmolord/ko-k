@@ -6,7 +6,7 @@ import { useUserData } from "@/components/user-data";
 import type { PublicCoupons } from "@/lib/coupon-providers";
 import { Cards } from "./cards";
 import { MyDiscounts } from "./discounts";
-import { FindCoupons } from "./find-coupons";
+import { StoreDeals } from "./store-deals";
 
 export const walletTabs = { karty: "cards", slevy: "mine", kupony: "find" } as const;
 
@@ -27,7 +27,7 @@ export function WalletView({ tab, card, coupons }: { tab: keyof typeof walletTab
         </TabsList>
         <TabsContent value="karty">{own(<Cards open={card} />)}</TabsContent>
         <TabsContent value="slevy">{own(<MyDiscounts />)}</TabsContent>
-        <TabsContent value="kupony"><FindCoupons data={coupons} /></TabsContent>
+        <TabsContent value="kupony"><StoreDeals data={coupons} /></TabsContent>
       </Tabs>
     </div>
   );

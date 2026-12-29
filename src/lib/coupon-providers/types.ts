@@ -10,8 +10,6 @@ export type ProvidedCoupon = Omit<PublicCoupon, "source">;
 export interface CouponProvider {
   readonly id: string;
   readonly name: string;
-  /** Smyšlená data se v aplikaci viditelně označí. */
-  readonly sample: boolean;
   /** null = zdroj neodpověděl. */
   load(today: string): Promise<ProvidedCoupon[] | null>;
 }

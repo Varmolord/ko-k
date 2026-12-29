@@ -54,11 +54,9 @@ export function FindCoupons({ data }: { data: PublicCoupons }) {
   const rows = sortByReliability(data.coupons).filter(
     (c) => normalizeText(c.store).includes(normalizeText(store)) && (category === "all" || c.category === category),
   );
-  const hasSample = data.coupons.some((c) => c.source.sample);
 
   return (
     <div className="grid gap-6">
-      {hasSample && <p className="max-w-prose rounded-md border-2 border-dashed border-foreground px-4 py-3 font-semibold">{t("wallet.sample")}</p>}
       {data.failed && <p role="status" className="font-semibold">{t("wallet.sourceDown")}</p>}
       <div className="grid gap-4 sm:max-w-xl sm:grid-cols-2">
         <label className="grid gap-1 font-semibold">
@@ -92,8 +90,7 @@ export function FindCoupons({ data }: { data: PublicCoupons }) {
               <div className="flex flex-wrap items-center gap-3">
                 <CopyCode code={c.code} />
                 {c.url && <Button asChild><a href={c.url} target="_blank" rel={`noreferrer nofollow${c.affiliate ? " sponsored" : ""}`}>{t("wallet.goToStore")}</a></Button>}
-                {/* Smyšlený kupón do skutečné peněženky nepatří, počítal by se do cen. */}
-                {!c.source.sample && walletStatus === "ok" && (
+                {walletStatus === "ok" && (
                   <Button
                     variant="outline" disabled={mine}
                     onClick={() => saveWalletItem({

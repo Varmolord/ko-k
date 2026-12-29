@@ -64,7 +64,7 @@ export function Alternatives({ base, others, onAdd }: { base: CompareItem; other
                   {item.inStock === false && <p className="font-semibold text-destructive">{t("soldOut")}</p>}
                   <p className="text-muted-foreground">
                     {item.url ? <a href={item.url} target="_blank" rel="noreferrer nofollow" className="underline underline-offset-4">{cells.source(item)}</a> : cells.source(item)}
-                    {item.source !== "manual" && item.source !== "sample" && `, ${t("loadedAt", { time: cells.loaded(item) })}`}
+                    {item.source !== "manual" && `, ${t("loadedAt", { time: cells.loaded(item) })}`}
                   </p>
                   {item.source === "off" && item.allergens === null && <p className="font-semibold text-destructive">{t("unverified")}</p>}
                   <div className="flex flex-wrap gap-2">

@@ -1,8 +1,7 @@
 # Zdroje kupónů
 
-Kupóny pro záložku Najít kupóny dodávají adaptéry v `src/lib/coupon-providers/`. Rozhraní je v `types.ts`.
+Kupóny pro záložku Letáky a kupóny dodávají adaptéry v `src/lib/coupon-providers/`. Rozhraní je v `types.ts`.
 
-- `sample.ts` smyšlená ukázka, zmizí po připojení skutečného zdroje
 - `feed.ts` affiliate feed ve formátu JSON
 
 ## Připojení feedu
@@ -29,6 +28,8 @@ Nastav `COUPON_FEED_URL` (jen https) a `COUPON_FEED_NAME`, který uvidí uživat
 ```
 
 `discount.type` je `percent`, `amount` (koruny) nebo `other` s polem `text`. Povinné jsou jen `id`, `store` a `discount`. Neznámý údaj vynech, neodhaduj ho.
+
+Bez feedu se kódy v aplikaci neukazují. Záložka pak jen odkazuje na letáky obchodů, kupóny Lidl Plus a Kupi.cz (`src/lib/flyers.ts`).
 
 ## Pravidla
 - Obsah kupónových webů nestahujeme. Zdroj musí být určený k předávání.

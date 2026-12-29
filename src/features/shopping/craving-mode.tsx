@@ -70,9 +70,9 @@ export function CravingMode({ craving: initial }: { craving: Craving | null }) {
 
   const textsOf = (idea: FoodIdea): Texts =>
     ai?.texts.get(idea.id) ?? {
-      name: t(`samples.products.${idea.id}.name`),
-      description: t(`samples.products.${idea.id}.description`),
-      search: t(`samples.products.${idea.id}.term`),
+      name: t(`ideas.${idea.id}.name`),
+      description: t(`ideas.${idea.id}.description`),
+      search: t(`ideas.${idea.id}.term`),
     };
   const deals = wallet.filter((i): i is WalletCoupon => i.kind === "coupon" && ["active", "expiring"].includes(couponStatus(i, today)));
   const storesFor = (category: string) => [...new Set(deals.filter((d) => d.category === category).map((d) => d.store))];

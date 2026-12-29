@@ -115,7 +115,7 @@ export const compareItemSchema = z.object({
   key: z.string().max(80),
   name: z.string().trim().min(1).max(120),
   brand: z.string().max(60).nullable(),
-  source: z.enum(["url", "off", "manual", "sample"]),
+  source: z.enum(["url", "off", "manual"]),
   /** Odkud údaje jsou: adresa stránky a čas načtení. */
   url: z.url({ protocol: /^https?$/ }).nullable(),
   loadedAt: z.iso.datetime(),
@@ -172,7 +172,7 @@ export type Coupon = z.infer<typeof couponSchema>;
 
 /** Kupón z veřejného zdroje, doplněný o hlasy uživatelů. */
 export const publicCouponSchema = couponSchema.extend({
-  source: z.object({ id: z.string(), name: z.string(), sample: z.boolean() }),
+  source: z.object({ id: z.string(), name: z.string() }),
   verifiedAt: isoDate.nullable(),
   affiliate: z.boolean(),
   worked: z.number().int().nonnegative(),

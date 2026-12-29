@@ -100,7 +100,7 @@
       "cook": "For a dish",
       "scan": "Scan",
       "craving": "By craving",
-      "coupons": "Coupons",
+      "coupons": "Flyers",
       "profile": "Profile",
       "history": "History",
       "recipes": "Recipes"
@@ -188,10 +188,6 @@
       "pasteFailed": "The clipboard is empty or the browser blocked it. Press and hold in the field to paste.",
       "fill": "Fill in by hand"
     },
-    "sample": {
-      "oat": "Sample: oat drinks",
-      "headphones": "Sample: headphones"
-    },
     "problem": {
       "invalid": "This link can't be loaded.",
       "robots": "The shop doesn't allow automatic loading of this page.",
@@ -262,8 +258,7 @@
       "years": "{value, plural, one {# year} other {# years}}"
     },
     "source": {
-      "manual": "entered by hand",
-      "sample": "made-up sample"
+      "manual": "entered by hand"
     },
     "sourceLabel": "Source",
     "stock": "Availability",
@@ -397,7 +392,7 @@
     "title": "Wallet",
     "cards": "Cards",
     "mine": "My discounts",
-    "find": "Find coupons",
+    "find": "Flyers and coupons",
     "loadingWallet": "Opening your wallet",
     "off": "The wallet in your account isn't available right now. Nothing is lost, please try again later.",
     "show": "Show code",
@@ -540,7 +535,6 @@
     },
     "source": "Source",
     "verified": "Last verified",
-    "sample": "These coupons are made up and won't work in shops. They show how search will work once the operator connects a real source.",
     "sourceDown": "The coupon source isn't responding.",
     "affiliate": "Affiliate link: the project may earn a commission. It doesn't affect the order.",
     "votes": "Worked for {worked} of {total} people",
@@ -586,6 +580,26 @@
       "less": "{name}: less",
       "more": "{name}: more",
       "background": "Background colour"
+    },
+    "deals": {
+      "now": "Where it's on sale",
+      "nowHint": "Type what you want to buy or tap something on your list. We'll open the deals on Kupi.cz.",
+      "label": "What are you looking for",
+      "placeholder": "Butter, for example",
+      "go": "Find deals",
+      "fromList": "From your list",
+      "flyers": "Current flyers",
+      "flyersHint": "Always the store's own current flyer. Stores you have a card for come first.",
+      "flyer": "flyer",
+      "coupons": "Coupons",
+      "lidl": "Lidl Plus coupons",
+      "lidlHint": "On Lidl's website",
+      "eshops": "Codes for online stores",
+      "eshopsHint": "On Kupi.cz, with expiry dates",
+      "saveTitle": "Spotted a deal in a flyer?",
+      "saveHint": "Take a photo and we'll save it with its expiry date. Then we'll count it when you compare.",
+      "save": "Save a deal",
+      "newTab": "opens another website"
     }
   },
   "profile": {
@@ -628,115 +642,6 @@
     "lovesDish": "Favourite dishes",
     "lovesFood": "Favourite ingredients",
     "install": "Add to your home screen"
-  },
-  "samples": {
-    "stores": {
-      "market": "Sample Market",
-      "drugstore": "Demo Drugstore",
-      "electro": "Test Electro"
-    },
-    "products": {
-      "skyr": {
-        "name": "Blueberry skyr",
-        "term": "blueberry skyr",
-        "description": "Fresh and slightly tangy, good for breakfast or after training."
-      },
-      "chickpeas": {
-        "name": "Roasted chilli chickpeas",
-        "term": "roasted chilli chickpeas",
-        "description": "A crunchy snack with a kick."
-      },
-      "kimchi": {
-        "name": "Cabbage kimchi",
-        "term": "kimchi",
-        "description": "Fermented cabbage with chilli, bold and hot."
-      },
-      "gingerade": {
-        "name": "Ginger lemonade",
-        "term": "ginger lemonade",
-        "description": "Refreshing with a gentle kick."
-      },
-      "chocolate": {
-        "name": "Dark chocolate",
-        "term": "dark chocolate",
-        "description": "Only lightly sweet, more on the bitter side."
-      },
-      "pralines": {
-        "name": "Hazelnut pralines",
-        "term": "hazelnut pralines",
-        "description": "Very sweet, with caramel."
-      },
-      "olives": {
-        "name": "Green olives",
-        "term": "green olives",
-        "description": "Salty and slightly bitter, good with dinner or on their own."
-      },
-      "soup": {
-        "name": "Tomato soup",
-        "term": "tomato soup",
-        "description": "A thick soup with basil, just heat it up."
-      },
-      "elderflower": {
-        "name": "Elderflower water",
-        "term": "elderflower water",
-        "description": "A lightly sweet, mild drink."
-      },
-      "dillSpread": {
-        "name": "Dill spread",
-        "term": "herb spread",
-        "description": "Salty and fresh, for bread."
-      },
-      "driedMango": {
-        "name": "Dried mango",
-        "description": "Sweet and chewy, keeps in your bag.",
-        "term": "dried mango"
-      },
-      "peanutButter": {
-        "name": "Peanut butter",
-        "description": "On bread or with an apple.",
-        "term": "peanut butter"
-      },
-      "pickles": {
-        "name": "Pickled cucumbers",
-        "description": "Sour, salty and light.",
-        "term": "pickles"
-      },
-      "hummus": {
-        "name": "Hummus",
-        "description": "A creamy chickpea dip for vegetables.",
-        "term": "hummus"
-      },
-      "cornChips": {
-        "name": "Corn chips",
-        "description": "Crunchy and spicy for film night.",
-        "term": "tortilla chips"
-      },
-      "kefir": {
-        "name": "Kefir",
-        "description": "A sour milk drink, best chilled.",
-        "term": "kefir"
-      },
-      "icedTea": {
-        "name": "Iced tea",
-        "description": "Sweet and refreshing.",
-        "term": "iced tea"
-      }
-    },
-    "compared": {
-      "oatA": "Oat Classic",
-      "oatB": "Oat Barista",
-      "oatC": "Oat Small",
-      "oatD": "Oat Basic",
-      "phonesA": "Demo A1",
-      "phonesB": "Demo B2 Pro",
-      "phonesC": "Demo C Lite",
-      "phonesD": "Demo D Studio"
-    },
-    "coupons": {
-      "pubPantry": "On pantry food, online only",
-      "pubHousehold": "On household goods, new customers only",
-      "pubElectro": "On accessories"
-    }
   },
   "diets": {
     "vegetarian": "vegetarian",
@@ -1626,5 +1531,92 @@
     "nextLink": "Try copying the recipe and pasting it as text, or take a photo.",
     "nextRead": "Add the heading Ingredients with each ingredient on its own line below it. We can read that without AI.",
     "privacy": "Only you can see your recipes. We don't keep the photo, only what we read from it."
+  },
+  "ideas": {
+    "skyr": {
+      "name": "Blueberry skyr",
+      "term": "blueberry skyr",
+      "description": "Fresh and slightly tangy, good for breakfast or after training."
+    },
+    "chickpeas": {
+      "name": "Roasted chilli chickpeas",
+      "term": "roasted chilli chickpeas",
+      "description": "A crunchy snack with a kick."
+    },
+    "kimchi": {
+      "name": "Cabbage kimchi",
+      "term": "kimchi",
+      "description": "Fermented cabbage with chilli, bold and hot."
+    },
+    "gingerade": {
+      "name": "Ginger lemonade",
+      "term": "ginger lemonade",
+      "description": "Refreshing with a gentle kick."
+    },
+    "chocolate": {
+      "name": "Dark chocolate",
+      "term": "dark chocolate",
+      "description": "Only lightly sweet, more on the bitter side."
+    },
+    "pralines": {
+      "name": "Hazelnut pralines",
+      "term": "hazelnut pralines",
+      "description": "Very sweet, with caramel."
+    },
+    "olives": {
+      "name": "Green olives",
+      "term": "green olives",
+      "description": "Salty and slightly bitter, good with dinner or on their own."
+    },
+    "soup": {
+      "name": "Tomato soup",
+      "term": "tomato soup",
+      "description": "A thick soup with basil, just heat it up."
+    },
+    "elderflower": {
+      "name": "Elderflower water",
+      "term": "elderflower water",
+      "description": "A lightly sweet, mild drink."
+    },
+    "dillSpread": {
+      "name": "Dill spread",
+      "term": "herb spread",
+      "description": "Salty and fresh, for bread."
+    },
+    "driedMango": {
+      "name": "Dried mango",
+      "description": "Sweet and chewy, keeps in your bag.",
+      "term": "dried mango"
+    },
+    "peanutButter": {
+      "name": "Peanut butter",
+      "description": "On bread or with an apple.",
+      "term": "peanut butter"
+    },
+    "pickles": {
+      "name": "Pickled cucumbers",
+      "description": "Sour, salty and light.",
+      "term": "pickles"
+    },
+    "hummus": {
+      "name": "Hummus",
+      "description": "A creamy chickpea dip for vegetables.",
+      "term": "hummus"
+    },
+    "cornChips": {
+      "name": "Corn chips",
+      "description": "Crunchy and spicy for film night.",
+      "term": "tortilla chips"
+    },
+    "kefir": {
+      "name": "Kefir",
+      "description": "A sour milk drink, best chilled.",
+      "term": "kefir"
+    },
+    "icedTea": {
+      "name": "Iced tea",
+      "description": "Sweet and refreshing.",
+      "term": "iced tea"
+    }
   }
 }

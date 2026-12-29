@@ -19,7 +19,7 @@ Vyzkoušej ji na https://carter-sand.vercel.app.
 
 ## Čemu můžeš věřit
 - Ceny, slevy a alergeny počítá kód. AI si je nesmí vymyslet.
-- Neznámý údaj je „neuvedeno“, ukázková data jsou označená.
+- Neznámý údaj je „neuvedeno“, smyšlená data v aplikaci nejsou.
 - Aktuální ceny řetězců aplikace nezná, protože je nikdo otevřeně nenabízí. Podrobně v [docs/zdroje-produktu.md](docs/zdroje-produktu.md).
 - Aplikace nenahrazuje etiketu. U alergie si vždycky ověř obal.
 

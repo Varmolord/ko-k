@@ -4,7 +4,7 @@ import { ClipboardPaste, ImageUp } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { addProduct, loadSample, readProductShot, type AddResult } from "@/app/porovnavac/actions";
+import { addProduct, readProductShot, type AddResult } from "@/app/porovnavac/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { findLink } from "@/lib/find-link";
@@ -22,14 +22,12 @@ import { startOf, useItemFormat } from "./use-item-format";
 const never = () => () => {};
 const isUrl = (text: string) => /^(https?:\/\/|www\.)/i.test(text.trim());
 
-export function AddProduct({ label, taken, showSample, shared, onAdd, onSample }: {
+export function AddProduct({ label, taken, shared, onAdd }: {
   label: string;
   taken: string[];
-  showSample: boolean;
   /** Odkaz poslaný do aplikace přes Sdílet v telefonu. */
   shared: string | null;
   onAdd: (items: CompareItem[]) => void;
-  onSample: (items: CompareItem[]) => void;
 }) {
   const t = useTranslations("compare");
   const product = useTranslations("product");
@@ -133,9 +131,6 @@ export function AddProduct({ label, taken, showSample, shared, onAdd, onSample }
       <div className="flex flex-wrap items-center gap-2">
         {canPaste && <Button variant="outline" onClick={paste}><ClipboardPaste aria-hidden />{t("add.paste")}</Button>}
         <Button variant="outline" onClick={startManual}>{t("add.manual")}</Button>
-        {showSample && (["oat", "headphones"] as const).map((set) => (
-          <Button key={set} variant="secondary" onClick={async () => onSample(await loadSample(set).catch(() => []))}>{t(`sample.${set}`)}</Button>
-        ))}
       </div>
 
       {pasteFailed && <p role="alert" className="font-semibold">{t("add.pasteFailed")}</p>}

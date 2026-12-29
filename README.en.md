@@ -19,7 +19,7 @@ Try it at https://carter-sand.vercel.app. The interface is in Czech and English.
 
 ## What you can rely on
 - Prices, discounts and allergens are computed in code. AI isn't allowed to make them up.
-- Unknown values are shown as "not stated", and sample data is marked.
+- Unknown values are shown as "not stated", and there is no made-up data in the app.
 - The app doesn't know the chains' current shelf prices, because nobody offers them openly. See [docs/zdroje-produktu.md](docs/zdroje-produktu.md) (in Czech).
 - The app doesn't replace the label. If you have an allergy, always check the packaging.
 

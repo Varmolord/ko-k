@@ -1,8 +1,5 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
-import {
-  sampleComparisons, samplePublicCoupons,
-} from "@/data/samples";
 import { foodIdeas } from "@/data/ideas";
 import { ingredientIds } from "@/lib/foods";
 import { recipeIds } from "@/lib/recipes";
@@ -30,17 +27,8 @@ describe("překlady", () => {
     }
   });
 
-  it("pokrývají všechna ukázková data", () => {
-    const today = "2026-01-01";
-    const needed = [
-      ...foodIdeas.flatMap((p) => [
-        ...["name", "description", "term"].map((f) => `products.${p.id}.${f}`),
-      ]),
-      ...sampleComparisons.flatMap((s) => s.products.map((p) => `compared.${p.id}`)),
-      ...samplePublicCoupons(today).map((c) => `coupons.${c.id}`),
-      ...samplePublicCoupons(today).map((c) => `stores.${c.store}`),
-    ];
-    for (const key of needed) expect(csKeys.has(`samples.${key}`), key).toBe(true);
+  it("popisují každý nápad na chuť", () => {
+    for (const p of foodIdeas) for (const f of ["name", "description", "term"]) expect(csKeys.has(`ideas.${p.id}.${f}`), p.id).toBe(true);
   });
 
   it("znají každou surovinu ze slovníku i z produktů", () => {

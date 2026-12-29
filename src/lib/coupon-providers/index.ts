@@ -5,13 +5,12 @@ import { todayInPrague } from "../dates";
 import type { PublicCoupon } from "../schemas";
 import { getSession, createClient } from "../supabase/server";
 import { feedProvider } from "./feed";
-import { sampleCouponProvider } from "./sample";
 import type { CouponProvider } from "./types";
 
-/** Aktivní zdroje. S připojeným feedem ukázka zmizí, aby se nemíchala se skutečnými kupóny. */
+/** Aktivní zdroje. Bez připojeného feedu žádné kupóny neukazujeme, smyšlené sem nepatří. */
 function providers(): CouponProvider[] {
   const url = process.env.COUPON_FEED_URL?.trim();
-  return url?.startsWith("https://") ? [feedProvider(url, process.env.COUPON_FEED_NAME?.trim() || new URL(url).hostname)] : [sampleCouponProvider];
+  return url?.startsWith("https://") ? [feedProvider(url, process.env.COUPON_FEED_NAME?.trim() || new URL(url).hostname)] : [];
 }
 
 export type Vote = "worked" | "failed";
@@ -24,7 +23,7 @@ export async function loadPublicCoupons(): Promise<PublicCoupons> {
   const loaded = await Promise.all(providers().map(async (p) => ({ p, rows: await p.load(today) })));
   let coupons = loaded.flatMap(({ p, rows }) =>
     (rows ?? []).filter((c) => couponStatus({ ...c, used: false }, today) !== "expired")
-      .map((c): PublicCoupon => ({ ...c, id: `${p.id}:${c.id}`, source: { id: p.id, name: p.name, sample: p.sample } })),
+      .map((c): PublicCoupon => ({ ...c, id: `${p.id}:${c.id}`, source: { id: p.id, name: p.name } })),
   );
   const result: PublicCoupons = { coupons, votes: {}, canVote: false, failed: loaded.some((l) => l.rows === null) };
   const supabase = await createClient();

@@ -100,7 +100,7 @@
       "cook": "Na jídlo",
       "scan": "Skenovat",
       "craving": "Podle chuti",
-      "coupons": "Kupóny",
+      "coupons": "Letáky",
       "profile": "Profil",
       "history": "Historie",
       "recipes": "Recepty"
@@ -188,10 +188,6 @@
       "pasteFailed": "Schránka je prázdná, nebo k ní prohlížeč nepustil. Vlož odkaz podržením prstu v poli.",
       "fill": "Doplnit ručně"
     },
-    "sample": {
-      "oat": "Ukázka: ovesné nápoje",
-      "headphones": "Ukázka: sluchátka"
-    },
     "problem": {
       "invalid": "Tenhle odkaz načíst nejde.",
       "robots": "Obchod automatické načítání této stránky nepovoluje.",
@@ -262,8 +258,7 @@
       "years": "{value, plural, one {# rok} few {# roky} many {# roku} other {# let}}"
     },
     "source": {
-      "manual": "zadáno ručně",
-      "sample": "smyšlená ukázka"
+      "manual": "zadáno ručně"
     },
     "sourceLabel": "Zdroj",
     "stock": "Dostupnost",
@@ -397,7 +392,7 @@
     "title": "Peněženka",
     "cards": "Karty",
     "mine": "Moje slevy",
-    "find": "Najít kupóny",
+    "find": "Letáky a kupóny",
     "loadingWallet": "Otevírám peněženku",
     "off": "Peněženka v účtu teď není dostupná. Nic se neztratilo, zkus to prosím později.",
     "show": "Zobrazit kód",
@@ -540,7 +535,6 @@
     },
     "source": "Zdroj",
     "verified": "Naposledy ověřeno",
-    "sample": "Tyhle kupóny jsou smyšlené a v obchodě neplatí. Ukazují, jak bude hledání fungovat, až provozovatel připojí skutečný zdroj.",
     "sourceDown": "Zdroj kupónů teď neodpovídá.",
     "affiliate": "Partnerský odkaz: z nákupu může mít projekt provizi. Pořadí neovlivňuje.",
     "votes": "Fungovalo {worked} z {total} lidí",
@@ -586,6 +580,26 @@
       "less": "{name}: ubrat",
       "more": "{name}: přidat",
       "background": "Barva pozadí"
+    },
+    "deals": {
+      "now": "Kde to mají v akci",
+      "nowHint": "Napiš, co chceš koupit, nebo ťukni na věc ze seznamu. Otevřeme akční nabídky na Kupi.cz.",
+      "label": "Co hledáš v akci",
+      "placeholder": "Třeba máslo",
+      "go": "Najít akce",
+      "fromList": "Z tvého seznamu",
+      "flyers": "Aktuální letáky",
+      "flyersHint": "Vždycky platný leták přímo od obchodu. První jsou obchody, ke kterým máš kartu.",
+      "flyer": "leták",
+      "coupons": "Kupóny",
+      "lidl": "Kupóny Lidl Plus",
+      "lidlHint": "Na webu Lidlu",
+      "eshops": "Kódy do e-shopů",
+      "eshopsHint": "Na Kupi.cz, i s platností",
+      "saveTitle": "Líbí se ti sleva z letáku?",
+      "saveHint": "Vyfoť ji a uložíme ji i s platností. Pak ji započítáme do porovnání.",
+      "save": "Uložit slevu",
+      "newTab": "otevře se na jiném webu"
     }
   },
   "profile": {
@@ -628,115 +642,6 @@
     "lovesDish": "Nejoblíbenější jídla",
     "lovesFood": "Nejoblíbenější suroviny",
     "install": "Přidat na plochu telefonu"
-  },
-  "samples": {
-    "stores": {
-      "market": "Ukázkový market",
-      "drugstore": "Vzorová drogerie",
-      "electro": "Testovací elektro"
-    },
-    "products": {
-      "skyr": {
-        "name": "Skyr s borůvkami",
-        "term": "skyr borůvka",
-        "description": "Svěží, lehce kyselý, vhodný ke snídani i po tréninku."
-      },
-      "chickpeas": {
-        "name": "Pečená cizrna s chilli",
-        "term": "pečená cizrna chilli",
-        "description": "Křupavá svačina, která pálí."
-      },
-      "kimchi": {
-        "name": "Kimchi ze zelí",
-        "term": "kimchi",
-        "description": "Kvašené zelí s chilli, výrazné a ostré."
-      },
-      "gingerade": {
-        "name": "Zázvorová limonáda",
-        "term": "zázvorová limonáda",
-        "description": "Osvěžuje a jemně pálí."
-      },
-      "chocolate": {
-        "name": "Hořká čokoláda",
-        "term": "hořká čokoláda",
-        "description": "Sladká jen zlehka, spíš do hořka."
-      },
-      "pralines": {
-        "name": "Oříškové pralinky",
-        "term": "oříškové pralinky",
-        "description": "Hodně sladké, s karamelem."
-      },
-      "olives": {
-        "name": "Zelené olivy",
-        "term": "zelené olivy",
-        "description": "Slané a trochu hořké, dobré k večeři i samotné."
-      },
-      "soup": {
-        "name": "Rajčatová polévka",
-        "term": "rajčatová polévka",
-        "description": "Hustá polévka s bazalkou, stačí ohřát."
-      },
-      "elderflower": {
-        "name": "Bezinková voda",
-        "term": "bezinková voda",
-        "description": "Lehce sladké pití bez výrazné chuti."
-      },
-      "dillSpread": {
-        "name": "Koprová pomazánka",
-        "term": "bylinková pomazánka",
-        "description": "Slaná a svěží, na chleba."
-      },
-      "driedMango": {
-        "name": "Sušené mango",
-        "description": "Sladké a vláčné, vydrží v tašce.",
-        "term": "sušené mango"
-      },
-      "peanutButter": {
-        "name": "Arašídové máslo",
-        "description": "Na chleba nebo k jablku.",
-        "term": "arašídové máslo"
-      },
-      "pickles": {
-        "name": "Nakládané okurky",
-        "description": "Kyselé, slané a lehké.",
-        "term": "okurky sterilované"
-      },
-      "hummus": {
-        "name": "Hummus",
-        "description": "Krémová pomazánka z cizrny k zelenině.",
-        "term": "hummus"
-      },
-      "cornChips": {
-        "name": "Kukuřičné lupínky",
-        "description": "Křupavé a pálivé k filmu.",
-        "term": "tortilla chips"
-      },
-      "kefir": {
-        "name": "Kefír",
-        "description": "Kyselý mléčný nápoj, dobře vychlazený.",
-        "term": "kefír"
-      },
-      "icedTea": {
-        "name": "Ledový čaj",
-        "description": "Sladký a osvěžující.",
-        "term": "ledový čaj"
-      }
-    },
-    "compared": {
-      "oatA": "Oves Klasik",
-      "oatB": "Oves Barista",
-      "oatC": "Oves Malý",
-      "oatD": "Oves Základ",
-      "phonesA": "Vzor A1",
-      "phonesB": "Vzor B2 Pro",
-      "phonesC": "Vzor C Lite",
-      "phonesD": "Vzor D Studio"
-    },
-    "coupons": {
-      "pubPantry": "Na trvanlivé potraviny, jen online",
-      "pubHousehold": "Na úklid a domácnost, pro nové zákazníky",
-      "pubElectro": "Na příslušenství"
-    }
   },
   "diets": {
     "vegetarian": "vegetariánská",
@@ -1626,5 +1531,92 @@
     "nextLink": "Zkus recept zkopírovat a vložit jako text, nebo ho vyfoť.",
     "nextRead": "Napiš do textu nadpis Suroviny a pod něj každou surovinu na zvláštní řádek. To přečteme i bez AI.",
     "privacy": "Recepty vidíš jen ty. Fotku neukládáme, jen to, co z ní přečteme."
+  },
+  "ideas": {
+    "skyr": {
+      "name": "Skyr s borůvkami",
+      "term": "skyr borůvka",
+      "description": "Svěží, lehce kyselý, vhodný ke snídani i po tréninku."
+    },
+    "chickpeas": {
+      "name": "Pečená cizrna s chilli",
+      "term": "pečená cizrna chilli",
+      "description": "Křupavá svačina, která pálí."
+    },
+    "kimchi": {
+      "name": "Kimchi ze zelí",
+      "term": "kimchi",
+      "description": "Kvašené zelí s chilli, výrazné a ostré."
+    },
+    "gingerade": {
+      "name": "Zázvorová limonáda",
+      "term": "zázvorová limonáda",
+      "description": "Osvěžuje a jemně pálí."
+    },
+    "chocolate": {
+      "name": "Hořká čokoláda",
+      "term": "hořká čokoláda",
+      "description": "Sladká jen zlehka, spíš do hořka."
+    },
+    "pralines": {
+      "name": "Oříškové pralinky",
+      "term": "oříškové pralinky",
+      "description": "Hodně sladké, s karamelem."
+    },
+    "olives": {
+      "name": "Zelené olivy",
+      "term": "zelené olivy",
+      "description": "Slané a trochu hořké, dobré k večeři i samotné."
+    },
+    "soup": {
+      "name": "Rajčatová polévka",
+      "term": "rajčatová polévka",
+      "description": "Hustá polévka s bazalkou, stačí ohřát."
+    },
+    "elderflower": {
+      "name": "Bezinková voda",
+      "term": "bezinková voda",
+      "description": "Lehce sladké pití bez výrazné chuti."
+    },
+    "dillSpread": {
+      "name": "Koprová pomazánka",
+      "term": "bylinková pomazánka",
+      "description": "Slaná a svěží, na chleba."
+    },
+    "driedMango": {
+      "name": "Sušené mango",
+      "description": "Sladké a vláčné, vydrží v tašce.",
+      "term": "sušené mango"
+    },
+    "peanutButter": {
+      "name": "Arašídové máslo",
+      "description": "Na chleba nebo k jablku.",
+      "term": "arašídové máslo"
+    },
+    "pickles": {
+      "name": "Nakládané okurky",
+      "description": "Kyselé, slané a lehké.",
+      "term": "okurky sterilované"
+    },
+    "hummus": {
+      "name": "Hummus",
+      "description": "Krémová pomazánka z cizrny k zelenině.",
+      "term": "hummus"
+    },
+    "cornChips": {
+      "name": "Kukuřičné lupínky",
+      "description": "Křupavé a pálivé k filmu.",
+      "term": "tortilla chips"
+    },
+    "kefir": {
+      "name": "Kefír",
+      "description": "Kyselý mléčný nápoj, dobře vychlazený.",
+      "term": "kefír"
+    },
+    "icedTea": {
+      "name": "Ledový čaj",
+      "description": "Sladký a osvěžující.",
+      "term": "ledový čaj"
+    }
   }
 }
