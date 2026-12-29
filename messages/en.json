@@ -312,7 +312,9 @@
     "fit": "{value} out of 100",
     "goalFit": "By your goal",
     "material": "Material",
-    "materialNote": "We read the material from the shop's name, parameters and description. “Not stated” doesn't mean the product has no plastic or PFAS."
+    "materialNote": "We read the material from the shop's name, parameters and description. “Not stated” doesn't mean the product has no plastic or PFAS.",
+    "goalUsed": "Rated by goal: {list}.",
+    "goalMissing": "Some products lack data for: {list}."
   },
   "list": {
     "title": "Shopping list",

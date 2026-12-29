@@ -29,6 +29,8 @@ export type CatalogPrice = { price: number; date: string; store: string | null; 
 /** Cena sdílená z účtenek uživatelů. `reports`: kolik lidí ji potvrdilo. */
 export type SharedPrice = { code: string; price: number; store: string; branch: string | null; date: string; discounted: boolean; reports: number };
 export type CatalogProduct = OffProduct & { department: Category | null; /** Druh zboží, třeba "jogurt". */ kind: string | null; price: CatalogPrice | null };
+/** Do regálu nic z toho samo nedáme, ani nealkoholickou verzi. */
+const ADULT = /pivo|piva|birell|radler|beer|v[ií]no\b|wine|energy|energet/i;
 /** Starší cena už nic neříká. */
 const PRICE_DAYS = 180;
 export type CatalogKind = { id: number; category: Category; name: string; count: number };
@@ -72,7 +74,7 @@ export function createCatalog(input: unknown) {
   const fitOf = (goals: readonly Goal[]): number[] | null => {
     if (!goals.length) return null;
     const key = [...goals].sort().join();
-    const known = fits.get(key) ?? products.map((p) => foodFit({ facts: p[9] ? unpackFacts(p[9]) : null, nutriscore: p[8] }, goals) ?? UNKNOWN);
+    const known = fits.get(key) ?? products.map((p) => foodFit({ facts: p[9] ? unpackFacts(p[9]) : null, nutriscore: p[8] }, goals, UNKNOWN) ?? UNKNOWN);
     if (!fits.has(key) && fits.size < 40) fits.set(key, known);
     return known;
   };
@@ -132,7 +134,7 @@ export function createCatalog(input: unknown) {
      */
     shelf(names: readonly string[], seed: string, limit: number, goals: readonly Goal[] = []): CatalogProduct[] {
       const mix = (text: string) => [...text].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16_777_619) >>> 0, 2_166_136_261);
-      const rows = names.map((name) => ranked(withPlace.filter(({ p }) => p[4] !== null && p[5] !== null && kinds[p[5]]?.[1] === name).slice(0, goals.length ? 150 : 40), goals).slice(0, 40)
+      const rows = names.map((name) => ranked(withPlace.filter(({ p }) => p[4] !== null && p[5] !== null && kinds[p[5]]?.[1] === name && !ADULT.test(`${p[1]} ${p[2] ?? ""}`)).slice(0, goals.length ? 150 : 40), goals).slice(0, 40)
         .sort((a, b) => mix(seed + a[0]) - mix(seed + b[0])));
       const taken = Array.from({ length: limit }, (_, round) => rows.flatMap((row) => (row[round] ? [row[round]] : []))).flat();
       return taken.slice(0, limit).map(toProduct);

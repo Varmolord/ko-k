@@ -12,7 +12,8 @@ import type { AiProblem } from "@/lib/ai";
 import { nutrientKeys, type Nutrient } from "@/lib/facts";
 import { MaterialAdvice } from "@/components/material-advice";
 import { useFactsFormat } from "@/components/use-facts-format";
-import { byGoal, toCompared } from "@/lib/compare-item";
+import { comparableGoals } from "@/lib/goals";
+import { toCompared } from "@/lib/compare-item";
 import { prioritySchema, type CompareItem, type Goal, type Priority } from "@/lib/schemas";
 import { compare, criterionValues, prosAndCons } from "@/lib/scoring";
 import { useConflicts, useItemFormat } from "./use-item-format";
@@ -32,8 +33,10 @@ export function Results({ items: original }: { items: CompareItem[] }) {
 
   // Produkt, který uživatel jíst nesmí, nemůže vyhrát.
   const { data: { profile } } = useUserData();
-  const goals = byGoal(items, profile.goals) ? profile.goals : null;
   const eligible = items.filter((i) => conflictsOf(i).length === 0);
+  const { used, missing } = comparableGoals(eligible, profile.goals);
+  const goals = used.length ? used : null;
+  const goalName = useTranslations("profile.goal");
   const products = eligible.map((i) => toCompared(i, goals));
   const complete = priorities.filter((p) => products.length > 0 && criterionValues(products, p).every((v) => v !== null));
   const wanted = chosen ?? complete;
@@ -76,6 +79,7 @@ export function Results({ items: original }: { items: CompareItem[] }) {
         {winners.filter((w) => w.inStock === false).map((w) => (
           <p key={w.key} className="mt-1 font-semibold">{t("winnerSoldOut", { name: w.name })}</p>
         ))}
+        {goals && wanted.includes("composition") && <p>{t("goalUsed", { list: format.list(goals.map((g) => goalName(g))) })}{missing.length > 0 && ` ${t("goalMissing", { list: format.list(missing.map((g) => goalName(g))) })}`}</p>}
         {result.skipped.length > 0 && <p>{t("skipped", { list: list(result.skipped) })}</p>}
         {eligible.length < items.length && <p className="font-semibold">{t("excluded", { list: format.list(items.filter((i) => !eligible.includes(i)).map((i) => i.name)) })}</p>}
       </div>
@@ -165,7 +169,7 @@ function Table({ items, original, goals }: { items: CompareItem[]; original: Com
   const optional = (["quality", "composition", "durability", "warranty"] as const).filter((k) => products.some((p) => p[k] !== null));
   // Parametry od obchodu mají smysl jen tam, kde je uvádějí aspoň dva produkty.
   const extraNames = [...new Set(items.flatMap((i) => i.extra.map((e) => e.name)))]
-    .filter((name) => items.filter((i) => i.extra.some((e) => e.name === name)).length > 1).slice(0, 12);
+    .filter((name) => !/^materi/i.test(name) && items.filter((i) => i.extra.some((e) => e.name === name)).length > 1).slice(0, 12);
   const things = items.some((i) => !i.facts && !i.nutriscore);
   /** Bez cíle neříkáme, že je méně nebo více něčeho lepší. */
   const better = (key: Nutrient | "additives" | "nova", of: (i: CompareItem) => number | null) => {

@@ -312,7 +312,9 @@
     "fit": "{value} ze 100",
     "goalFit": "Podle tvého cíle",
     "material": "Materiál",
-    "materialNote": "Materiál čteme z názvu, parametrů a popisu obchodu. „Neuvedeno“ neznamená, že plast nebo PFAS ve výrobku není."
+    "materialNote": "Materiál čteme z názvu, parametrů a popisu obchodu. „Neuvedeno“ neznamená, že plast nebo PFAS ve výrobku není.",
+    "goalUsed": "Podle cíle hodnotíme: {list}.",
+    "goalMissing": "U některého výrobku chybí údaje pro: {list}."
   },
   "list": {
     "title": "Nákupní seznam",

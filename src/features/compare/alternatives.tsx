@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { findSimilar } from "@/app/porovnavac/actions";
 import { Button } from "@/components/ui/button";
 import { useUserData } from "@/components/user-data";
-import { byGoal, toCompared } from "@/lib/compare-item";
+import { goalFit } from "@/lib/goals";
+import { toCompared } from "@/lib/compare-item";
 import { useDeals } from "@/components/use-deals";
 import type { CompareItem } from "@/lib/schemas";
 import { findAlternatives } from "@/lib/scoring";
@@ -35,8 +36,11 @@ export function Alternatives({ base, others, onAdd }: { base: CompareItem; other
 
   const pool = [...others, ...(Array.isArray(similar) ? similar : [])].filter((i, index, all) => i.key !== base.key && all.findIndex((x) => x.key === i.key) === index);
   const safe = pool.filter((i) => conflictsOf(i).length === 0);
-  const goals = byGoal([base, ...safe], chosen) ? chosen : null;
-  const found = findAlternatives([base, ...safe].map(withDeal).map((i) => toCompared(i, goals)), base.key);
+  // Rozhodují cíle, které jde posoudit u výchozího výrobku. Ostatní musí mít tytéž údaje.
+  const judged = chosen.filter((g) => goalFit(base, [g]) !== null);
+  const goals = judged.length ? judged : null;
+  const complete = (i: CompareItem) => !goals || goals.every((g) => goalFit(i, [g]) !== null);
+  const found = findAlternatives([base, ...safe].map(withDeal).map((i) => ({ ...toCompared(i, goals), ...(!complete(i) && { composition: null }) })), base.key);
   const noPrice = base.price === null;
 
   return (

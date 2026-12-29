@@ -54,6 +54,7 @@ describe("katalog výrobků", () => {
       const got = full.shelf(shelf.kinds, "2026-12-29", 24);
       expect(got, shelf.id).toHaveLength(24);
       expect(new Set(got.map((p) => p.code)).size).toBe(24);
+      expect(got.filter((p) => /pivo|birell|energy/i.test(p.name))).toEqual([]);
       expect(got.every((p) => p.image && p.department === shelf.department), shelf.id).toBe(true);
     }
     const codes = (day: string) => full.shelf(shelves[0].kinds, day, 24).map((p) => p.code);

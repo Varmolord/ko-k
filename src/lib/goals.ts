@@ -31,9 +31,10 @@ const fits: Record<FoodGoal, (p: Food) => number | null> = {
   protein: ({ facts: f }) => (f?.protein == null ? null : part(f.protein, 25) * 100),
 };
 
-/** Průměr cílů, které jde spočítat. */
-export function foodFit(product: Food, goals: readonly Goal[]): number | null {
-  const known = goals.filter(isFoodGoal).map((g) => fits[g](product)).filter((n) => n !== null);
+/** Průměr cílů, které jde spočítat. `missing` je hodnota za cíl bez údajů: v řazení nesmí mezera výrobku pomoct. */
+export function foodFit(product: Food, goals: readonly Goal[], missing: number | null = null): number | null {
+  const all = goals.filter(isFoodGoal).map((g) => fits[g](product));
+  const known = all.some((n) => n !== null) ? all.map((n) => n ?? missing).filter((n) => n !== null) : [];
   return known.length ? Math.round(known.reduce((a, b) => a + b, 0) / known.length) : null;
 }
 
@@ -41,6 +42,14 @@ export function foodFit(product: Food, goals: readonly Goal[]): number | null {
 export function goalFit(item: Pick<CompareItem, "name" | "extra" | "nutriscore" | "facts">, goals: readonly Goal[]): number | null {
   if (item.facts || item.nutriscore) return foodFit(item, goals);
   return goals.includes("nontoxic") ? materialFit(materialsOf(item)) : null;
+}
+
+/** Cíle, které jde férově porovnat: údaj musí být u všech výrobků. Když takový není, zbydou ty, kde ho má aspoň někdo. */
+export function comparableGoals(items: Parameters<typeof goalFit>[0][], goals: readonly Goal[]): { used: Goal[]; missing: Goal[] } {
+  const some = goals.filter((g) => items.some((i) => goalFit(i, [g]) !== null));
+  const every = some.filter((g) => items.every((i) => goalFit(i, [g]) !== null));
+  const used = every.length ? every : some;
+  return { used, missing: goals.filter((g) => isFoodGoal(g) && !used.includes(g)) };
 }
 
 export type Reason = { key: "noAdditives" | "additives" | "organic" | "protein" | "kcal" | "nutriscore"; value: number | string };

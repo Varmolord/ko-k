@@ -3,9 +3,6 @@ import { durabilityUnits, type CompareItem, type ComparedProduct, type Goal } fr
 
 const nutriPoints = { a: 100, b: 75, c: 50, d: 25, e: 0 } as const;
 
-/** Cíl, podle kterého jde aspoň jeden z výrobků posoudit. Jinak se složení řídí Nutri-Score. */
-export const byGoal = (items: CompareItem[], goals: readonly Goal[]) => items.some((i) => goalFit(i, goals) !== null);
-
 /**
  * Převod na čísla pro výpočet skóre. Neuvedený údaj zůstává null.
  * Složení se s `goals` počítá podle cíle člověka, bez nich podle Nutri-Score.

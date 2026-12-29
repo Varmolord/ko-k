@@ -63,7 +63,7 @@ export function CatalogList({ products, limit, layout = "rows", ref, onAdd }: {
           const label = productLabel(p);
           const onList = items.some((i) => !i.done && i.name === label);
           const price = priceOf(p);
-          const reasons = goalReasons(p, profile.goals).map(facts.reason);
+          const reasons = goalReasons(p, profile.goals);
           const chosen = isChosenBrand(p, profile.brands);
           const about = [p.brand, p.quantity].filter(Boolean).join(", ");
           return (
@@ -74,7 +74,7 @@ export function CatalogList({ products, limit, layout = "rows", ref, onAdd }: {
                   <strong className="line-clamp-2 font-semibold break-words">{p.name}</strong>
                   {about && <span className="block truncate text-[0.9375rem] text-muted-foreground">{about}</span>}
                   {chosen && <span className="block text-sm font-bold text-primary">{t("product.catalog.yourBrand")}</span>}
-                  {reasons.length > 0 && <span className="block text-sm font-semibold text-positive">{reasons.join(", ")}</span>}
+                  {reasons.length > 0 && <span className="block text-sm">{reasons.map((r) => <span key={r.key} className={cn("block", r.key === "additives" ? "text-muted-foreground" : "font-semibold text-positive")}>{facts.reason(r)}</span>)}</span>}
                   {price && <span className="block text-[0.9375rem]"><strong className="font-display">{price.value}</strong> <span className="text-muted-foreground">{price.from}</span></span>}
                   {careful && p.allergens === null && <span className="block text-sm font-semibold text-destructive">{t("product.catalog.unverified")}</span>}
                   {disliked.length > 0 && <span className="block text-sm font-semibold text-destructive">{t("rec.disliked", { list: format.list(disliked) })}</span>}
