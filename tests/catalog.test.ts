@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { goods } from "@/data/goods";
 import { allergensInText } from "@/lib/allergens";
+import { shelves } from "@/lib/shelves";
 import { suggestGoods } from "@/lib/suggest";
 
 vi.mock("server-only", () => ({}));
@@ -46,6 +47,18 @@ describe("katalog výrobků", () => {
     expect(small.browse("dairy", null, 10)).toHaveLength(3);
     expect(small.browse("dairy", 2, 10).map((p) => p.name)).toEqual(["Jogurt bílý"]);
     expect(small.browse("dairy", null, 1, 1)[0]?.name).toBe("Čerstvé máslo");
+  });
+  it("regál střídá druhy, má jen výrobky s fotkou a každý den je jiný", () => {
+    const full = catalog()!;
+    for (const shelf of shelves) {
+      const got = full.shelf(shelf.kinds, "2026-12-29", 24);
+      expect(got, shelf.id).toHaveLength(24);
+      expect(new Set(got.map((p) => p.code)).size).toBe(24);
+      expect(got.every((p) => p.image && p.department === shelf.department), shelf.id).toBe(true);
+    }
+    const codes = (day: string) => full.shelf(shelves[0].kinds, day, 24).map((p) => p.code);
+    expect(codes("2026-12-29")).toEqual(codes("2026-12-29"));
+    expect(codes("2026-12-30")).not.toEqual(codes("2026-12-29"));
   });
   it("přiložený soubor má správný tvar a běžné věci v něm jsou", () => {
     const full = catalog()!;

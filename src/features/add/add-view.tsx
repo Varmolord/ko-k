@@ -19,6 +19,8 @@ import { purchaseHistory } from "@/lib/purchase-history";
 import type { Category } from "@/lib/schemas";
 import { itemKey } from "@/lib/shopping-list";
 import { cn } from "@/lib/utils";
+import { ProductShelf } from "@/features/products/product-shelf";
+import { Departments } from "@/features/products/products-view";
 import { ProductHit } from "./product-hit";
 
 /** Základ, dokud člověk nemá vlastní zvyky: jídlo i drogerie. */
@@ -33,6 +35,7 @@ export function AddView({ scan }: { scan: boolean }) {
     <div className="grid gap-6">
       <h1>{t("title")}</h1>
       {ready && <AddPanel scan={scan} />}
+      {ready && <div className="mt-4 grid gap-10"><ProductShelf /><Departments /></div>}
     </div>
   );
 }

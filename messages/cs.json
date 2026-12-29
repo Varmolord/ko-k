@@ -1373,6 +1373,26 @@
       "have": "Už je na seznamu: {name}",
       "unverified": "Alergeny neznáme",
       "paid": "tvoje poslední cena"
+    },
+    "shelf": {
+      "title": "Z regálů",
+      "pick": "Vyber regál",
+      "pause": "Zastavit střídání",
+      "play": "Spustit střídání",
+      "back": "Posunout zpět",
+      "forward": "Posunout dál",
+      "all": "Celé oddělení",
+      "loading": "Rovnám regály",
+      "names": {
+        "drinks": "Pití",
+        "meat": "Maso a uzeniny",
+        "snacks": "Snacky",
+        "dairy": "Mléčné",
+        "sweets": "Sladké",
+        "bakery": "Pečivo",
+        "pantry": "Do spíže",
+        "frozen": "Mražené"
+      }
     }
   },
   "lists": {

@@ -18,6 +18,7 @@ import { itemKey } from "@/lib/shopping-list";
 import { cn } from "@/lib/utils";
 import { CatalogList } from "./catalog-list";
 import { ProductSearch } from "./product-search";
+import { ProductShelf } from "./product-shelf";
 import { SourceNote } from "./source-note";
 import { useCatalog } from "./use-catalog";
 
@@ -39,21 +40,26 @@ export function ProductsView({ query, department, kinds }: { query: string; depa
         <Input type="search" value={text} onChange={(e) => setText(e.target.value)} maxLength={80} aria-label={t("product.catalog.label")} placeholder={t("product.catalog.placeholder")} autoComplete="off" className="h-14" />
         {text.trim().length >= 2 && (text === query ? <Results query={text.trim()} onAdd={add} /> : <ProductSearch query={text} onAdd={add} />)}
       </div>
-      {text.trim().length < 2 && (department ? <Department department={department} kinds={kinds} onAdd={add} /> : (
-        <section className="grid gap-3">
-          <h2>{t("product.catalog.departments")}</h2>
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {categorySchema.options.map((c) => (
-              <li key={c}>
-                <Link href={`/produkty?oddeleni=${c}`} className="flex min-h-20 items-center gap-4 rounded-lg bg-card px-4 py-3 font-semibold hover:bg-accent">
-                  <Tile name={examples[c]} category={c} className="size-14" /><span className="min-w-0 flex-1">{t(`categories.${c}`)}</span><ChevronRight className="size-5.5 shrink-0 text-primary" strokeWidth={2.5} aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {text.trim().length < 2 && (department ? <Department department={department} kinds={kinds} onAdd={add} /> : <><ProductShelf /><Departments /></>)}
     </div>
+  );
+}
+/** Dlaždice všech oddělení. */
+export function Departments() {
+  const t = useTranslations();
+  return (
+    <section className="grid gap-3">
+      <h2>{t("product.catalog.departments")}</h2>
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {categorySchema.options.map((c) => (
+          <li key={c}>
+            <Link href={`/produkty?oddeleni=${c}`} className="flex min-h-20 items-center gap-4 rounded-lg bg-card px-4 py-3 font-semibold hover:bg-accent">
+              <Tile name={examples[c]} category={c} className="size-14" /><span className="min-w-0 flex-1">{t(`categories.${c}`)}</span><ChevronRight className="size-5.5 shrink-0 text-primary" strokeWidth={2.5} aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -63,7 +69,7 @@ function Results({ query, onAdd }: { query: string; onAdd: (name: string, catego
   return (
     <div className="grid gap-3">
       <p role="status" className="empty:hidden">{products.length ? "" : t(status === "loading" ? "search.loading" : status === "failed" ? "catalog.failed" : "catalog.none")}</p>
-      <CatalogList products={products} grid onAdd={onAdd} />
+      <CatalogList products={products} layout="grid" onAdd={onAdd} />
       {more && <Button variant="outline" className="justify-self-start" onClick={loadMore}>{t("catalog.more")}</Button>}
       {products.length > 0 && <SourceNote db="food" prices />}
     </div>
@@ -116,7 +122,7 @@ function Department({ department, kinds, onAdd }: { department: Category; kinds:
             </fieldset>
           )}
           <p role="status" className="empty:hidden">{products.length ? "" : t(status === "loading" ? "search.loading" : status === "failed" ? "catalog.failed" : "catalog.none")}</p>
-          <CatalogList products={products} grid onAdd={onAdd} />
+          <CatalogList products={products} layout="grid" onAdd={onAdd} />
           {more && <Button variant="outline" className="justify-self-start" onClick={loadMore}>{t("catalog.more")}</Button>}
           {products.length > 0 && <SourceNote db="food" prices />}
         </section>

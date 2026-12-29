@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { usePurchases } from "@/components/use-prices";
 import { useUserData } from "@/components/user-data";
 import type { ArtName } from "@/lib/art";
+import { ProductShelf } from "@/features/products/product-shelf";
 import { purchaseHistory } from "@/lib/purchase-history";
 import { RestockDialog } from "./restock-dialog";
 import { Invites, JoinedLists } from "@/components/invites";
@@ -60,6 +61,7 @@ export function HomeView() {
           <p className="standalone:hidden"><Link href="/instalace" className={link}>{t("install")}</Link></p>
         </div>
       </div>
+      <ProductShelf />
       <RestockDialog />
     </div>
   );

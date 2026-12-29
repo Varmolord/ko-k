@@ -13,6 +13,7 @@ import type { WalletCoupon } from "@/lib/deals";
 import { sharedLists } from "@/lib/offline-store";
 import { isMembership } from "@/lib/list-api";
 import { Invites } from "@/components/invites";
+import { ProductShelf } from "@/features/products/product-shelf";
 import { AddButton, AddDialog } from "@/features/add/add-button";
 import { Cheapest } from "./cheapest";
 import { Folders } from "./folders";
@@ -69,7 +70,7 @@ export function ListView({ shopping }: { shopping: boolean }) {
             <StoreDeals />
           </>
         }
-        empty={<Empty title={t("empty")} text={t("emptyText")} />}
+        empty={<div className="grid gap-8"><Empty title={t("empty")} text={t("emptyText")} /><ProductShelf /></div>}
       />
     </div>
   );

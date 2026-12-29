@@ -97,6 +97,16 @@ export function createCatalog(input: unknown) {
       }).sort((a, b) => b.score - a.score);
       return { products: found.slice(0, limit).map((f) => toProduct(f.p)), sure: found[0]?.sure === true && found[1]?.sure !== true };
     },
+    /**
+     * Pestrý výběr do regálu: z každého druhu střídavě jeden, jen oblíbené a s fotkou. Podle `seed` je každý den jiný.
+     */
+    shelf(names: readonly string[], seed: string, limit: number): CatalogProduct[] {
+      const mix = (text: string) => [...text].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16_777_619) >>> 0, 2_166_136_261);
+      const rows = names.map((name) => products.filter((p) => p[4] !== null && p[5] !== null && kinds[p[5]]?.[1] === name).slice(0, 40)
+        .sort((a, b) => mix(seed + a[0]) - mix(seed + b[0])));
+      const taken = Array.from({ length: limit }, (_, round) => rows.flatMap((row) => (row[round] ? [row[round]] : []))).flat();
+      return taken.slice(0, limit).map(toProduct);
+    },
     byCode(code: string): CatalogProduct | null {
       const found = byCode.get(code.replace(/^0+/, ""));
       return found ? toProduct(found) : null;

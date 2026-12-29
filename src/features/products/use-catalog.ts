@@ -25,9 +25,9 @@ const nothing: State = { url: null, products: [], more: false, status: "ready" }
  * Výrobky z katalogu. Při psaní chvíli počká a starší dotaz zruší. Než přijde odpověď, nechá předchozí výsledky,
  * ať nabídka pod prstem neproblikává.
  */
-export function useCatalog(params: { q?: string; oddeleni?: string; druh?: number | null }) {
+export function useCatalog(params: { regal?: string; q?: string; oddeleni?: string; druh?: number | null }) {
   const search = new URLSearchParams(Object.entries(params).flatMap(([k, v]) => (v === undefined || v === null || v === "" ? [] : [[k, String(v)]])));
-  const url = params.oddeleni || (params.q?.length ?? 0) >= 2 ? `/api/produkty?${search}` : null;
+  const url = params.regal || params.oddeleni || (params.q?.length ?? 0) >= 2 ? `/api/produkty?${search}` : null;
   const [state, setState] = useState<State>(nothing);
 
   useEffect(() => {

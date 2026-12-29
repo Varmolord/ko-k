@@ -1373,6 +1373,26 @@
       "have": "Already on your list: {name}",
       "unverified": "Allergens unknown",
       "paid": "your last price"
+    },
+    "shelf": {
+      "title": "On the shelves",
+      "pick": "Choose a shelf",
+      "pause": "Stop rotating",
+      "play": "Start rotating",
+      "back": "Scroll back",
+      "forward": "Scroll forward",
+      "all": "Whole department",
+      "loading": "Stocking the shelves",
+      "names": {
+        "drinks": "Drinks",
+        "meat": "Meat",
+        "snacks": "Snacks",
+        "dairy": "Dairy",
+        "sweets": "Sweets",
+        "bakery": "Bakery",
+        "pantry": "Pantry",
+        "frozen": "Frozen"
+      }
     }
   },
   "lists": {
