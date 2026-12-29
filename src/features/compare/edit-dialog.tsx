@@ -48,6 +48,7 @@ export function EditDialog({ item, isNew, onSave, onClose }: {
     const changed = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b);
     const saved = parsed.data;
     onSave({
+      ...item,
       ...saved,
       manual: [...new Set([
         ...item.manual,

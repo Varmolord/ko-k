@@ -5,7 +5,7 @@ import { withinRate } from "@/lib/rate-limit";
 
 export type CodeResult = { ok: true; product: OffProduct } | { ok: false; reason: "unknown" | "failed" | "busy" };
 
-/** Najde potravinu podle čárového kódu v Open Food Facts. */
+/** Najde výrobek podle čárového kódu v Open Food Facts a sesterských databázích. */
 export async function findByCode(input: unknown): Promise<CodeResult> {
   if (typeof input !== "string" || !/^\d{8,14}$/.test(input)) return { ok: false, reason: "unknown" };
   if (!(await withinRate("code", 20))) return { ok: false, reason: "busy" };

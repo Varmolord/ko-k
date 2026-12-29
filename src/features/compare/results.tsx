@@ -121,11 +121,11 @@ function WinnerActions({ winners, facts }: { winners: CompareItem[]; facts: () =
 
 export function AddToList({ item }: { item: CompareItem }) {
   const t = useTranslations("rec");
-  const { data, addItem } = useUserData();
+  const { data, addItems } = useUserData();
   const name = item.name.slice(0, 80);
   const on = data.items.some((i) => i.name === name);
   return (
-    <Button disabled={on} onClick={() => addItem({ name, category: "other", quantity: 1, store: item.store })}>
+    <Button disabled={on} onClick={() => addItems([{ name, category: "other", quantity: 1, store: item.store }])}>
       {on ? <Check aria-hidden /> : <Plus aria-hidden />}
       {t(on ? "added" : "add")}
     </Button>

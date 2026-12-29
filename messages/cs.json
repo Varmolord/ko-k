@@ -1004,11 +1004,11 @@
       },
       "ai": {
         "title": "Umělá inteligence",
-        "text": "Když si necháš poradit, pošleme přes Vercel AI Gateway poskytovateli modelu (Google, záložně OpenAI) tvůj text a u tipů také cíle, chutě a to, co máš a nemáš rád. Jméno, e-mail, město, alergie ani diety neposíláme. Kvůli dennímu limitu si u hostů na den pamatujeme otisk adresy zařízení."
+        "text": "Když si necháš poradit, pošleme přes Vercel AI Gateway poskytovateli modelu (Google, záložně OpenAI) tvůj text a u tipů také cíle, chutě a to, co máš a nemáš rád. Jméno, e-mail, město, alergie ani diety neposíláme. Kvůli dennímu limitu si u hostů na den pamatujeme otisk adresy zařízení. Stejnou cestou jde fotka jídla, seznamu nebo nákupu, když ji necháš přečíst, a text stránky s receptem, pokud z ní suroviny nejde přečíst jinak. Fotky neukládáme. Nefoť na ně nic soukromého."
       },
       "products": {
         "title": "Data o produktech",
-        "text": "Skutečné produkty hledá náš server v databázi Open Food Facts, pošle jí jen hledaný výraz. Fotky načítá tvůj prohlížeč přímo z jejích serverů, ty proto uvidí adresu tvého zařízení. Když vložíš odkaz do porovnávače, stránku obchodu načte náš server a obchod se o tobě nic nedozví. Když si necháš vysvětlit výsledek, AI dostane údaje z tabulky."
+        "text": "Skutečné produkty hledá náš server v databázi Open Food Facts, pošle jí jen hledaný výraz. Fotky načítá tvůj prohlížeč přímo z jejích serverů, ty proto uvidí adresu tvého zařízení. Když vložíš odkaz do porovnávače, stránku obchodu načte náš server a obchod se o tobě nic nedozví. Když si necháš vysvětlit výsledek, AI dostane údaje z tabulky. Podobně hledáme drogerii a další zboží v sesterských databázích a ceny v Open Prices. Recept z odkazu stahuje také náš server."
       },
       "processors": {
         "title": "Kdo data zpracovává za nás",
@@ -1032,7 +1032,7 @@
       },
       "sharing": {
         "title": "Sdílení a offline režim",
-        "text": "Když vytvoříš odkaz na seznam, uvidí a změní ho každý, kdo odkaz má. Tvoje jméno ani jiné údaje v něm nejsou a sdílení můžeš kdykoliv zrušit. Aby aplikace fungovala bez internetu, drží v zařízení zašifrovanou kopii seznamu a peněženky. Odhlášením se smaže."
+        "text": "Když vytvoříš odkaz na seznam, uvidí a změní ho každý, kdo odkaz má. Tvoje jméno ani jiné údaje v něm nejsou a sdílení můžeš kdykoliv zrušit. Aby aplikace fungovala bez internetu, drží v zařízení zašifrovanou kopii seznamu a peněženky. Odhlášením se smaže. V zařízení je i zašifrovaná historie toho, co často přidáváš. Vymažeš ji v profilu."
       }
     }
   },
@@ -1186,19 +1186,21 @@
     "close": "Zavřít",
     "ways": {
       "scan": "Naskenovat produkt",
-      "scanHint": "Čárový kód z obalu potraviny",
+      "scanHint": "Čárový kód z obalu",
       "link": "Vložit odkaz z obchodu",
       "linkHint": "Porovnáš cenu a přidáš na seznam",
       "dish": "Suroviny na jídlo",
-      "dishHint": "Vybereš jídlo, seznam doplníme",
+      "dishHint": "Vyber jídlo nebo vlož odkaz na recept",
       "craving": "Podle chuti",
-      "cravingHint": "Poradíme podle toho, co máš v oblibě"
+      "cravingHint": "Poradíme podle toho, co máš v oblibě",
+      "photo": "Vyfotit",
+      "photoHint": "Jídlo, produkt nebo psaný seznam"
     },
     "scan": {
       "hint": "Namiř na čárový kód. Obraz z kamery zůstává v zařízení.",
       "loading": "Hledám výrobek",
-      "unknown": "Tenhle kód databáze potravin nezná. Napiš název ručně.",
-      "failed": "Databáze potravin teď neodpovídá. Zkus to znovu, nebo napiš název.",
+      "unknown": "Tenhle kód databáze nezná. Napiš název ručně.",
+      "failed": "Databáze produktů teď neodpovídá. Zkus to znovu, nebo napiš název.",
       "busy": "Moc skenů rychle po sobě. Za minutu to půjde znovu.",
       "again": "Naskenovat znovu"
     },
@@ -1346,7 +1348,8 @@
       "previous": "Předchozí fotka",
       "next": "Další fotka",
       "show": "Ukázat fotku: {view}",
-      "position": "({current} z {count})"
+      "position": "({current} z {count})",
+      "source": "Fotky: {name}, licence <cc>CC BY-SA 3.0</cc>"
     },
     "prices": {
       "title": "Ceny, které zapsali lidé",

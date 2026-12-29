@@ -1,21 +1,24 @@
 "use client";
 
-import { Pencil, ShieldAlert, X } from "lucide-react";
+import { Images, Pencil, ShieldAlert, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
-import { Tile } from "@/components/art";
 import { Button } from "@/components/ui/button";
 import { useDiscountText } from "@/components/discount-value";
 import { useDeals } from "@/components/use-deals";
 import { useMoney } from "@/components/use-money";
 import { useUserData } from "@/components/user-data";
+import { ProductDetail } from "@/features/products/product-detail";
+import { ProductPhoto } from "@/features/products/product-photo";
+import { isFood } from "@/features/products/use-check";
+import type { Candidate } from "@/lib/providers/types";
 import type { CompareItem } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { EditDialog } from "./edit-dialog";
-import { useConflicts, useItemFormat } from "./use-item-format";
+import { startOf, useConflicts, useItemFormat } from "./use-item-format";
 
 export function ItemCard({ item, note, onChange, onRemove }: {
-  item: CompareItem; note?: string; onChange: (item: CompareItem) => void; onRemove: () => void;
+  item: Candidate; note?: string; onChange: (item: CompareItem) => void; onRemove: () => void;
 }) {
   const t = useTranslations();
   const format = useFormatter();
@@ -23,6 +26,7 @@ export function ItemCard({ item, note, onChange, onRemove }: {
   const conflicts = useConflicts()(item);
   const { data: { health } } = useUserData();
   const [editing, setEditing] = useState(false);
+  const [detail, setDetail] = useState(false);
   const { dealOf } = useDeals();
   const discountText = useDiscountText();
   const money = useMoney();
@@ -31,7 +35,7 @@ export function ItemCard({ item, note, onChange, onRemove }: {
 
   return (
     <li className="grid grid-cols-[auto_1fr_auto] content-start items-start gap-x-4 gap-y-3 rounded-lg bg-card p-4">
-      <Tile name={item.name} className="size-16" />
+      <ProductPhoto src={item.image} name={item.name} className="size-16" />
       <div className="min-w-0">
         {note && <p className="text-sm font-semibold text-primary">{note}</p>}
         <h3 className="text-xl break-words">{item.name}</h3>
@@ -57,15 +61,21 @@ export function ItemCard({ item, note, onChange, onRemove }: {
             {t("compare.conflict", { list: format.list(conflicts) })}
           </p>
         ) : (
-          watched && item.source === "off" && item.allergens === null && <p className="mt-1 font-semibold text-destructive">{t("rec.unverified")}</p>
+          watched && (item.source === "off" || (item.partner && isFood(item.name))) && item.allergens === null && <p className="mt-1 font-semibold text-destructive">{t("rec.unverified")}</p>
         )}
       </div>
       <Button variant="ghost" size="icon" aria-label={t("compare.remove", { name: item.name })} onClick={onRemove}><X aria-hidden /></Button>
-      <Button variant="outline" size="sm" className="col-span-3 justify-self-start" onClick={() => setEditing(true)}>
-        <Pencil aria-hidden />
-        {t(item.price === null ? "compare.edit.fill" : "compare.edit.change")}
-        <span className="sr-only">: {item.name}</span>
-      </Button>
+      <div className="col-span-3 flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+          <Pencil aria-hidden />
+          {t(item.price === null ? "compare.edit.fill" : "compare.edit.change")}
+          <span className="sr-only">: {item.name}</span>
+        </Button>
+        {item.source === "off" && (
+          <Button variant="ghost" size="sm" aria-label={t("product.openOf", { name: item.name })} onClick={() => setDetail(true)}><Images aria-hidden />{t("product.open")}</Button>
+        )}
+      </div>
+      {detail && <ProductDetail start={startOf(item)} onClose={() => setDetail(false)} />}
       {editing && <EditDialog item={item} onClose={() => setEditing(false)} onSave={(next) => { onChange(next); setEditing(false); }} />}
     </li>
   );

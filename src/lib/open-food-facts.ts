@@ -1,9 +1,10 @@
 import "server-only";
 import { z } from "zod";
+import { allowedImage, dbOfRedirect, productDbIds, productDbs, type ProductDb } from "./product-db";
 import { allergenSchema, type Allergen } from "./schemas";
 
 /**
- * Open Food Facts (licence ODbL). Data se nikdy neukládají do naší databáze,
+ * Open Food Facts a sesterské databáze (licence ODbL, fotky CC BY-SA). Data se nikdy neukládají do naší databáze,
  * žijí jen v odděleném cache Next.js, a rozhraní vždy uvádí zdroj.
  */
 const tagToAllergen: Record<string, Allergen> = {
@@ -19,11 +20,16 @@ const hitSchema = z.object({
   product_name: text, product_name_cs: text, quantity: text,
   brands: tags, allergens: tags, traces: tags,
   ingredients_text: text, ingredients_text_cs: text,
-  image_front_small_url: text, nutriscore_grade: text, compared_to_category: text,
+  image_front_small_url: text, image_front_url: text, nutriscore_grade: text, compared_to_category: text,
 });
 const responseSchema = z.object({ hits: z.array(z.unknown()) });
 
+export const photoKinds = ["front", "ingredients", "nutrition", "packaging"] as const;
+const photoSchema = z.object({ kind: z.enum(photoKinds), small: z.string(), large: z.string() });
+export type ProductPhoto = z.infer<typeof photoSchema>;
+
 export const offProductSchema = z.object({
+  db: z.enum(productDbIds),
   code: z.string(),
   name: z.string(),
   brand: z.string().nullable(),
@@ -33,6 +39,8 @@ export const offProductSchema = z.object({
   traces: z.array(allergenSchema),
   ingredients: z.string().nullable(),
   image: z.string().nullable(),
+  /** Z vyhledávání jen přední strana, z detailu všechny čtyři pohledy. */
+  photos: z.array(photoSchema),
   nutriscore: z.enum(["a", "b", "c", "d", "e"]).nullable(),
   category: z.string().nullable(),
 });
@@ -42,6 +50,22 @@ const CATEGORY = /^[a-z]{2}:[a-z0-9-]{2,70}$/;
 
 const toAllergens = (list: string[] | null | undefined) => (list ?? []).flatMap((t) => tagToAllergen[t] ?? []);
 
+/** Adresy jednoho pohledu podle jazyka, například { cs: "https://…" }. */
+const byLanguage = z.record(z.string(), z.string()).optional().catch(undefined);
+const selectedSchema = z.object({ display: byLanguage, small: byLanguage, thumb: byLanguage }).optional().catch(undefined);
+const pick = (urls: Record<string, string> | undefined): string | null =>
+  urls ? [urls.cs, urls.sk, urls.en, ...Object.values(urls)].map(allowedImage).find((u) => u !== null) ?? null : null;
+
+/** Od každého pohledu nejvýš jedna fotka, nejraději česká. */
+export function parsePhotos(input: unknown): ProductPhoto[] {
+  const all = z.record(z.string(), z.unknown()).safeParse(input).data ?? {};
+  return photoKinds.flatMap((kind) => {
+    const urls = selectedSchema.parse(all[kind]);
+    const large = pick(urls?.display) ?? pick(urls?.small);
+    return large ? [{ kind, large, small: pick(urls?.small) ?? pick(urls?.thumb) ?? large }] : [];
+  });
+}
+
 export function parseHits(json: unknown): OffProduct[] {
   const seen = new Set<string>();
   return responseSchema.parse(json).hits.flatMap((raw) => {
@@ -49,8 +73,10 @@ export function parseHits(json: unknown): OffProduct[] {
     const name = (hit?.product_name_cs || hit?.product_name)?.trim();
     if (!hit || !name || seen.has(hit.code)) return [];
     seen.add(hit.code);
-    const image = hit.image_front_small_url;
+    const large = allowedImage(hit.image_front_url);
+    const image = allowedImage(hit.image_front_small_url) ?? large;
     return [{
+      db: "food" as const,
       code: hit.code,
       name: name.slice(0, 80),
       brand: hit.brands?.map((b) => b.replace(/^\w\w:/, "")).join(", ").slice(0, 60) || null,
@@ -58,7 +84,8 @@ export function parseHits(json: unknown): OffProduct[] {
       allergens: hit.allergens?.length ? toAllergens(hit.allergens) : null,
       traces: toAllergens(hit.traces),
       ingredients: (hit.ingredients_text_cs || hit.ingredients_text)?.slice(0, 1500) || null,
-      image: image?.startsWith("https://images.openfoodfacts.org/") ? image : null,
+      image,
+      photos: image ? [{ kind: "front" as const, small: image, large: large ?? image }] : [],
       nutriscore: offProductSchema.shape.nutriscore.catch(null).parse(hit.nutriscore_grade),
       category: hit.compared_to_category && CATEGORY.test(hit.compared_to_category) ? hit.compared_to_category : null,
     }];
@@ -102,28 +129,55 @@ export async function similarProducts(category: string): Promise<OffProduct[] | 
 
 /** Detail podle kódu má jiné názvy polí než vyhledávač. */
 const detailSchema = z.object({
-  product: z.object({ brands: text, allergens_tags: tags, traces_tags: tags }).loose().nullish(),
+  product: z.object({ brands: text, allergens_tags: tags, traces_tags: tags, selected_images: z.unknown().optional(), product_type: z.enum(productDbIds).optional().catch(undefined) }).loose().nullish(),
 });
 
-export function parseDetail(json: unknown, code: string): OffProduct | undefined {
+export function parseDetail(json: unknown, code: string, db: ProductDb = "food"): OffProduct | undefined {
   const { product } = detailSchema.parse(json);
   if (!product) return undefined;
-  const { brands, allergens_tags, traces_tags, ...rest } = product;
-  return parseHits({ hits: [{ ...rest, code, brands: brands ? brands.split(",").map((b) => b.trim()) : null, allergens: allergens_tags, traces: traces_tags }] })[0];
+  const { brands, allergens_tags, traces_tags, selected_images, product_type, ...rest } = product;
+  const [found] = parseHits({ hits: [{ ...rest, code, brands: brands ? brands.split(",").map((b) => b.trim()) : null, allergens: allergens_tags, traces: traces_tags }] });
+  if (!found) return undefined;
+  const selected = parsePhotos(selected_images);
+  // Co chybí ve výběru podle jazyků, bývá v hotových adresách image_*_url.
+  const photos = photoKinds.flatMap((kind) => {
+    const photo = selected.find((s) => s.kind === kind);
+    if (photo) return [photo];
+    const small = allowedImage(rest[`image_${kind}_small_url`]);
+    const large = allowedImage(rest[`image_${kind}_url`]) ?? small;
+    return large ? [{ kind, large, small: small ?? large }] : [];
+  });
+  return { ...found, db: product_type ?? db, image: found.image ?? photos[0]?.small ?? null, photos };
 }
 
-/** undefined = databáze kód nezná, null = neodpověděla. */
-export async function productByCode(code: string): Promise<OffProduct | null | undefined> {
-  const fields = "product_name,product_name_cs,quantity,brands,allergens_tags,traces_tags,ingredients_text,ingredients_text_cs,image_front_small_url,nutriscore_grade,compared_to_category";
+const detailFields = [
+  "product_type", "product_name", "product_name_cs", "quantity", "brands", "allergens_tags", "traces_tags", "ingredients_text", "ingredients_text_cs", "selected_images",
+  ...photoKinds.flatMap((kind) => [`image_${kind}_url`, `image_${kind}_small_url`]), "nutriscore_grade", "compared_to_category",
+].join(",");
+
+/**
+ * Hledá ve všech databázích najednou. Když výrobek patří do jiné, přijde přesměrování:
+ * cíl skládáme sami a jen na známou doménu. undefined = kód nikde není, null = databáze neodpověděla.
+ */
+export async function productByCode(code: string, first: ProductDb = "food"): Promise<OffProduct | null | undefined> {
+  let db = first;
   try {
-    const response = await fetch(`${process.env.OFF_BASE_URL || "https://world.openfoodfacts.org"}/api/v2/product/${code}.json?fields=${fields}`, {
-      headers, signal: AbortSignal.timeout(8000), redirect: "error", next: { revalidate: 86_400 },
-    });
-    if (response.status === 404) return undefined;
-    if (!response.ok) throw new Error(String(response.status));
-    return parseDetail(await response.json(), code);
+    for (let hop = 0; hop < 2; hop++) {
+      const response = await fetch(`${process.env.OFF_BASE_URL || `https://world.${productDbs[db].site}`}/api/v3/product/${code}?product_type=all&fields=${detailFields}`, {
+        headers, signal: AbortSignal.timeout(8000), redirect: "manual", next: { revalidate: 86_400 },
+      });
+      if (response.status === 404) return undefined;
+      const target = response.status >= 300 && response.status < 400 ? dbOfRedirect(response.headers.get("location")) : null;
+      if (target && target !== db) {
+        db = target;
+        continue;
+      }
+      if (!response.ok) throw new Error(String(response.status));
+      return parseDetail(await response.json(), code, db);
+    }
+    throw new Error("opakované přesměrování");
   } catch (error) {
-    console.error("Open Food Facts neodpovídá:", error instanceof Error ? error.message : "chyba");
+    console.error(`${productDbs[db].name} neodpovídá:`, error instanceof Error ? error.message : "chyba");
     return null;
   }
 }

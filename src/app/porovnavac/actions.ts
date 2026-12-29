@@ -5,7 +5,7 @@ import { z } from "zod";
 import { askForExplanation, type AiProblem } from "@/lib/ai";
 import { loadFromUrl, searchByName, searchSimilar } from "@/lib/providers";
 import { sampleProvider } from "@/lib/providers/sample";
-import type { LoadProblem } from "@/lib/providers/types";
+import type { Candidate, LoadProblem } from "@/lib/providers/types";
 import { withinRate } from "@/lib/rate-limit";
 import { prioritySchema, type CompareItem } from "@/lib/schemas";
 
@@ -13,7 +13,7 @@ const LIMIT = 20;
 
 export type AddResult =
   | { type: "item"; item: CompareItem }
-  | { type: "choices"; items: CompareItem[] }
+  | { type: "choices"; items: Candidate[] }
   | { type: "problem"; problem: LoadProblem | "busy" | "searchDown" };
 
 /** Odkaz rovnou načte, u názvu vrátí kandidáty k potvrzení. */
@@ -29,7 +29,7 @@ export async function addProduct(input: unknown): Promise<AddResult> {
   return items ? { type: "choices", items } : { type: "problem", problem: "searchDown" };
 }
 
-export async function findSimilar(category: unknown): Promise<CompareItem[] | null> {
+export async function findSimilar(category: unknown): Promise<Candidate[] | null> {
   const parsed = z.string().max(80).safeParse(category);
   if (!parsed.success || !(await withinRate("similar", LIMIT))) return null;
   return searchSimilar(parsed.data);

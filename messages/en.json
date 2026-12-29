@@ -1004,11 +1004,11 @@
       },
       "ai": {
         "title": "Artificial intelligence",
-        "text": "When you ask for suggestions, we send your text through Vercel AI Gateway to the model provider (Google, OpenAI as backup), and for ideas also your goals, tastes, likes and dislikes. We never send your name, email, city, allergies or diets. To enforce a daily limit, we keep a hash of guests' network address for a day."
+        "text": "When you ask for suggestions, we send your text through Vercel AI Gateway to the model provider (Google, OpenAI as backup), and for ideas also your goals, tastes, likes and dislikes. We never send your name, email, city, allergies or diets. To enforce a daily limit, we keep a hash of guests' network address for a day. The same applies to a photo of a dish, list or shopping when you ask us to read it, and to the text of a recipe page if the ingredients cannot be read another way. We do not store photos. Keep anything private out of them."
       },
       "products": {
         "title": "Product data",
-        "text": "Our server looks up real products in Open Food Facts and sends only the search term. Your browser loads photos directly from its servers, which therefore see your network address. When you paste a link into the comparison, our server loads the shop page and the shop learns nothing about you. If you ask for an explanation, AI receives the data from the table."
+        "text": "Our server looks up real products in Open Food Facts and sends only the search term. Your browser loads photos directly from its servers, which therefore see your network address. When you paste a link into the comparison, our server loads the shop page and the shop learns nothing about you. If you ask for an explanation, AI receives the data from the table. We look up drugstore and other goods in its sister databases and prices in Open Prices the same way. Recipes from a link are also downloaded by our server."
       },
       "processors": {
         "title": "Who processes data for us",
@@ -1032,7 +1032,7 @@
       },
       "sharing": {
         "title": "Sharing and offline use",
-        "text": "When you create a link to your list, anyone who has it can see and change the list. It doesn't contain your name or other details, and you can stop sharing at any time. To work without internet, the app keeps an encrypted copy of your list and wallet on your device. Signing out deletes it."
+        "text": "When you create a link to your list, anyone who has it can see and change the list. It doesn't contain your name or other details, and you can stop sharing at any time. To work without internet, the app keeps an encrypted copy of your list and wallet on your device. Signing out deletes it. Your device also keeps an encrypted history of what you often add. You can clear it in your profile."
       }
     }
   },
@@ -1186,19 +1186,21 @@
     "close": "Close",
     "ways": {
       "scan": "Scan a product",
-      "scanHint": "Barcode on a food package",
+      "scanHint": "Barcode on the package",
       "link": "Paste a store link",
       "linkHint": "Compare the price and add it to the list",
       "dish": "Ingredients for a dish",
-      "dishHint": "Pick a dish, we fill in the list",
+      "dishHint": "Pick a dish or paste a recipe link",
       "craving": "By craving",
-      "cravingHint": "Tips based on what you like"
+      "cravingHint": "Tips based on what you like",
+      "photo": "Take a photo",
+      "photoHint": "A dish, a product or a written list"
     },
     "scan": {
       "hint": "Point at the barcode. The camera image stays on your device.",
       "loading": "Looking up the product",
-      "unknown": "The food database does not know this code. Type the name instead.",
-      "failed": "The food database is not responding. Try again or type the name.",
+      "unknown": "The database does not know this code. Type the name instead.",
+      "failed": "The product database is not responding. Try again or type the name.",
       "busy": "Too many scans in a row. Try again in a minute.",
       "again": "Scan again"
     },
@@ -1346,7 +1348,8 @@
       "previous": "Previous photo",
       "next": "Next photo",
       "show": "Show photo: {view}",
-      "position": "({current} of {count})"
+      "position": "({current} of {count})",
+      "source": "Photos: {name}, <cc>CC BY-SA 3.0</cc> licence"
     },
     "prices": {
       "title": "Prices reported by people",

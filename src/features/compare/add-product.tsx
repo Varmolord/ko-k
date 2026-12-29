@@ -8,8 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { findLink } from "@/lib/find-link";
 import { emptyItem } from "@/lib/compare-item";
+import { ProductDetail } from "@/features/products/product-detail";
+import { ProductPhoto } from "@/features/products/product-photo";
+import type { Candidate } from "@/lib/providers/types";
 import type { CompareItem } from "@/lib/schemas";
 import { EditDialog } from "./edit-dialog";
+import { startOf, useItemFormat } from "./use-item-format";
 
 const never = () => () => {};
 const isUrl = (text: string) => /^(https?:\/\/|www\.)/i.test(text.trim());
@@ -24,12 +28,15 @@ export function AddProduct({ label, taken, showSample, shared, onAdd, onSample }
   onSample: (items: CompareItem[]) => void;
 }) {
   const t = useTranslations("compare");
+  const product = useTranslations("product");
   const id = useId();
   const [text, setText] = useState(shared ?? "");
   const [pasteFailed, setPasteFailed] = useState(false);
   const canPaste = useSyncExternalStore(never, () => typeof navigator.clipboard?.readText === "function", () => false);
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<Exclude<AddResult, { type: "item" }> | null>(null);
+  const [detail, setDetail] = useState<Candidate | null>(null);
+  const cells = useItemFormat();
   const [manual, setManual] = useState<CompareItem | null>(null);
 
   const done = (item: CompareItem) => {
@@ -67,6 +74,9 @@ export function AddProduct({ label, taken, showSample, shared, onAdd, onSample }
     window.history.replaceState(null, "", "/porovnavac");
     void load(shared);
   });
+  const found = result?.type === "choices" ? result.items : [];
+  // Z obou zdrojů něco, ať dlouhý seznam potravin nevytlačí nabídky obchodů.
+  const choices = [...found.filter((c) => !c.partner).slice(0, 6), ...found.filter((c) => c.partner).slice(0, 6)];
   const startManual = () =>
     setManual(emptyItem(`manual-${Date.now()}`, isUrl(text) ? "" : text.trim().slice(0, 120), new Date().toISOString()));
 
@@ -100,23 +110,28 @@ export function AddProduct({ label, taken, showSample, shared, onAdd, onSample }
         {result?.type === "choices" && (
           <div className="grid gap-3 rounded-md border-2 border-primary bg-card p-5">
             <h2 className="text-2xl">{t(result.items.length ? "choose.title" : "choose.none")}</h2>
-            <p>{t(result.items.length ? "choose.hint" : "choose.noneHint")}</p>
+            <p>{!result.items.length ? t("choose.noneHint") : choices.some((c) => c.partner) ? product("chooseHint") : t("choose.hint")}</p>
             <ul className="divide-y">
-              {result.items.slice(0, 8).map((item) => (
-                <li key={item.key} className="flex items-center justify-between gap-4 py-2">
+              {choices.map((item) => (
+                <li key={item.key} className="grid grid-cols-[4rem_1fr] items-center gap-x-4 gap-y-2 py-3 sm:grid-cols-[4rem_1fr_auto]">
+                  <ProductPhoto src={item.image} name={item.name} className="size-16" />
                   <span className="min-w-0">
                     <span className="block font-semibold break-words">{item.name}</span>
                     <span className="text-muted-foreground">
                       {[item.brand, item.amount && t(`amount.${item.amount.unit}`, { value: item.amount.value })].filter(Boolean).join(", ") || t("choose.noDetail")}
                     </span>
+                    {item.partner && <span className="block">{cells.price(item)}, {cells.source(item)}</span>}
                   </span>
-                  <Button
-                    variant="outline" disabled={taken.includes(item.key)}
-                    onClick={() => done(item)}
-                  >
-                    {t(taken.includes(item.key) ? "choose.taken" : "choose.pick")}
-                    <span className="sr-only">: {[item.name, item.brand].filter(Boolean).join(", ")}</span>
-                  </Button>
+                  <span className="col-span-full flex flex-wrap gap-2 sm:col-span-1">
+                    {item.source === "off" && <Button variant="link" className="underline max-sm:order-last" aria-label={product("openOf", { name: item.name })} onClick={() => setDetail(item)}>{product("open")}</Button>}
+                    <Button
+                      variant="outline" disabled={taken.includes(item.key)}
+                      onClick={() => done(item)}
+                    >
+                      {t(taken.includes(item.key) ? "choose.taken" : "choose.pick")}
+                      <span className="sr-only">: {[item.name, item.brand].filter(Boolean).join(", ")}</span>
+                    </Button>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -124,6 +139,7 @@ export function AddProduct({ label, taken, showSample, shared, onAdd, onSample }
           </div>
         )}
       </div>
+      {detail && <ProductDetail start={startOf(detail)} onClose={() => setDetail(null)} />}
       {manual && <EditDialog item={manual} isNew onClose={() => setManual(null)} onSave={done} />}
     </section>
   );
