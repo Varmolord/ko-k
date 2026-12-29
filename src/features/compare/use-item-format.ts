@@ -45,14 +45,13 @@ export function useConflicts() {
   const t = useTranslations();
   const { data: { health } } = useUserData();
   return (p: Candidate): string[] => {
-    /** U nabídky z feedu známe jen název, i ten ale může alergen prozradit. */
-    const readable = p.source === "off" || p.partner;
+    // U odkazu, feedu a ručního zadání známe jen název, i ten ale může alergen prozradit.
     if (!health || p.source === "sample") return [];
     const words = `${p.name}, ${p.ingredients ?? ""}`;
-    const contains = [...new Set([...(p.allergens ?? []), ...p.traces, ...(readable ? allergensInText(words) : [])])];
+    const contains = [...new Set([...(p.allergens ?? []), ...p.traces, ...allergensInText(words)])];
     return [
       ...contains.filter((a) => health.allergies.includes(a)).map((a) => t(`allergens.${a}`)),
-      ...(readable ? dietConflicts(words, contains).filter((d) => health.diets.includes(d)).map((d) => t(`diets.${d}`)) : []),
+      ...dietConflicts(words, contains).filter((d) => health.diets.includes(d)).map((d) => t(`diets.${d}`)),
     ];
   };
 }
