@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 
 /** Displej nezhasne, dokud je komponenta na stránce. Zámek se po návratu do aplikace musí vzít znovu. */
-export function useWakeLock() {
+export function useWakeLock(on = true) {
   useEffect(() => {
+    if (!on) return;
     let lock: WakeLockSentinel | null = null;
     let active = true;
     const keepAwake = async () => {
@@ -18,5 +19,5 @@ export function useWakeLock() {
       document.removeEventListener("visibilitychange", keepAwake);
       void lock?.release();
     };
-  }, []);
+  }, [on]);
 }

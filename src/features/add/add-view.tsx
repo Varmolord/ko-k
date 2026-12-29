@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronRight, CookingPot, Link2, ScanBarcode, Sparkles, type LucideIcon } from "lucide-react";
+import { Camera, Check, ChevronRight, CookingPot, Link2, ScanBarcode, Sparkles, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useListSteps } from "@/components/use-list-steps";
 import { useUserData } from "@/components/user-data";
 import { QuickAdd } from "@/features/list/quick-add";
+import { ProductSearch } from "@/features/products/product-search";
 import { Scanner } from "@/features/wallet/scanner";
 import { categoryFor } from "@/lib/art";
 import { frequent, healthConflicts, isDisliked } from "@/lib/frequent";
@@ -62,7 +63,11 @@ export function AddView({ scan: startScan }: { scan: boolean }) {
       <h1>{t("title")}</h1>
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-x-10">
         <div className="grid gap-6">
-          <QuickAdd label={t("label")} placeholder={t("placeholder")} onAdd={(added) => { steps.add(added); setScan("idle"); }} />
+          <div className="grid gap-3">
+            <QuickAdd label={t("label")} placeholder={t("placeholder")} onAdd={(added) => { steps.add(added); setScan("idle"); }}>
+              {(text) => <ProductSearch query={text} onAdd={(name, category) => add([{ name, category: category ?? "other" }])} />}
+            </QuickAdd>
+          </div>
 
           <div role="status" className="empty:hidden">
             {scan === "loading" && <p className="font-semibold">{t("scan.loading")}</p>}
@@ -106,6 +111,7 @@ export function AddView({ scan: startScan }: { scan: boolean }) {
           <h2>{t("other")}</h2>
           <ul className="grid rounded-lg bg-card py-1">
             <li><button type="button" className={wayClass} onClick={() => setScan("camera")}><Way icon={ScanBarcode} title={t("ways.scan")} hint={t("ways.scanHint")} /></button></li>
+            <li><Link href="/nakoupit?foto=1" className={wayClass}><Way icon={Camera} title={t("ways.photo")} hint={t("ways.photoHint")} /></Link></li>
             <li><Link href="/porovnavac" className={wayClass}><Way icon={Link2} title={t("ways.link")} hint={t("ways.linkHint")} /></Link></li>
             <li><Link href="/nakoupit" className={wayClass}><Way icon={CookingPot} title={t("ways.dish")} hint={t("ways.dishHint")} /></Link></li>
             <li><Link href="/nakoupit?podle=chuti" className={wayClass}><Way icon={Sparkles} title={t("ways.craving")} hint={t("ways.cravingHint")} /></Link></li>

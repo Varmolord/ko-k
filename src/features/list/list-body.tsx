@@ -74,7 +74,7 @@ export function ListBody({ title, level = 1, items, actions, state, note, empty,
       )}
 
       {items.length === 0 ? empty : (
-        <div className="grid items-start gap-5 lg:grid-cols-2">
+        <div className="grid items-start gap-5 lg:grid-cols-2 2xl:grid-cols-3">
           {categorySchema.options.map((c) => {
             const group = shown.filter((i) => i.category === c);
             if (group.length === 0) return null;

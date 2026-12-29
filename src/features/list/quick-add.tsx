@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useRef, useState, type ClipboardEvent, type FormEvent } from "react";
+import { useRef, useState, type ClipboardEvent, type FormEvent, type ReactNode } from "react";
 import { Tile } from "@/components/art";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -18,10 +18,12 @@ import { Stepper } from "./stepper";
 const MAX_TEXT = 8000;
 
 /** Pole na rychlý zápis. Víc věcí najednou nejdřív ukáže ke schválení. */
-export function QuickAdd({ label, placeholder, store = null, askCategory = false, autoFocus, className, onAdd }: {
+export function QuickAdd({ label, placeholder, store = null, askCategory = false, autoFocus, className, onAdd, children }: {
   label: string; placeholder: string; store?: string | null;
   /** Zeptat se na oddělení, když ho z názvu nepoznáme. */
   askCategory?: boolean; autoFocus?: boolean; className?: string; onAdd: (items: NewItem[]) => void;
+  /** Co nabídnout pod polem k právě napsané věci. */
+  children?: (text: string) => ReactNode;
 }) {
   const t = useTranslations();
   const [text, setText] = useState("");
@@ -69,6 +71,7 @@ export function QuickAdd({ label, placeholder, store = null, askCategory = false
           </label>
         )}
       </form>
+      {children?.(single?.name ?? "")}
       {review && <Review items={review} onAdd={add} onClose={() => setReview(null)} />}
     </>
   );

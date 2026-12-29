@@ -1,7 +1,6 @@
 import { ingredientInfo, ingredients, matchFood, type IngredientId } from "./foods";
 import { allergensInText, dietConflicts } from "./allergens";
 import type { Allergen, Category, Diet, Health, Profile } from "./schemas";
-import { dietWords, hiddenAllergens } from "./hidden-allergens";
 import { normalizeText } from "./text";
 
 export type Unit = "g" | "ml" | "pcs";
@@ -103,7 +102,7 @@ export function buildShopping(
   };
   return raw.map((line, i) => {
     const words = `${line.name}, ${line.text ?? ""}`;
-    const contains = [...new Set([...line.allergens, ...allergensInText(words), ...hiddenAllergens(words)])];
+    const contains = [...new Set([...line.allergens, ...allergensInText(words)])];
     const need = line.perPerson === null ? null : line.perPerson * persons;
     return {
       key: `${i}-${line.name}`,
@@ -114,7 +113,7 @@ export function buildShopping(
       unit: line.unit,
       category: line.category,
       allergens: contains.filter((a) => health?.allergies.includes(a)),
-      diets: dietConflicts(dietWords(words), contains).filter((d) => health?.diets.includes(d)),
+      diets: dietConflicts(words, contains).filter((d) => health?.diets.includes(d)),
       disliked: (line.ingredient !== null && dislikedIds.has(line.ingredient)) || dislikedNames.has(normalizeText(line.name)) || (line.ingredient === null && dislikedPart(line.name)),
       note: line.note ?? null,
     };

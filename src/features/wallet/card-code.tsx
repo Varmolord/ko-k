@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { useWakeLock } from "@/components/use-wake-lock";
 import type { CodeType } from "@/lib/schemas";
 
 type Library = Pick<typeof import("bwip-js/browser"), "toSVG">;
@@ -32,25 +33,8 @@ export function CardCode({ codeType, codeValue, store, load = lazy, awake = true
     };
   }, [codeType, codeValue, load]);
 
-  // Displej u pokladny nezhasne. Zámek se po návratu do aplikace musí vzít znovu.
-  useEffect(() => {
-    if (!awake) return;
-    let lock: WakeLockSentinel | null = null;
-    let active = true;
-    const keepAwake = async () => {
-      if (document.visibilityState !== "visible" || !("wakeLock" in navigator)) return;
-      const next = await navigator.wakeLock.request("screen").catch(() => null);
-      if (active) lock = next;
-      else void next?.release();
-    };
-    void keepAwake();
-    document.addEventListener("visibilitychange", keepAwake);
-    return () => {
-      active = false;
-      document.removeEventListener("visibilitychange", keepAwake);
-      void lock?.release();
-    };
-  }, [awake]);
+  // Displej u pokladny nezhasne.
+  useWakeLock(awake);
 
   return (
     <div className="grid justify-items-center gap-3 rounded-lg bg-white px-4 py-6 text-[#14204a]">

@@ -1,4 +1,5 @@
 import type { Allergen, Diet } from "./schemas";
+import { dietWords, hiddenAllergens } from "./hidden-allergens";
 import { normalizeText } from "./text";
 
 /**
@@ -31,7 +32,9 @@ const lookalikes: Partial<Record<Allergen, RegExp>> = {
 
 export function allergensInText(text: string): Allergen[] {
   const plain = normalizeText(text);
+  const hidden = hiddenAllergens(text);
   return (Object.keys(patterns) as Allergen[]).filter((a) => {
+    if (hidden.includes(a)) return true;
     const skip = lookalikes[a];
     return patterns[a].test(skip ? plain.replace(skip, " ") : plain);
   });
@@ -42,7 +45,7 @@ const honey = /\bmed\b|medov|\bhoney/;
 
 /** Diety, kterým potravina podle názvu, složení a alergenů odporuje. */
 export function dietConflicts(text: string, allergens: readonly Allergen[]): Diet[] {
-  const plain = normalizeText(text);
+  const plain = normalizeText(dietWords(text));
   const has = (...list: Allergen[]) => list.some((a) => allergens.includes(a));
   const animal = meat.test(plain) || has("fish", "crustaceans", "molluscs");
   const conflicts: Diet[] = [];
