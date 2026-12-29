@@ -1,35 +1,33 @@
 /** Poměr stran platební i věrnostní karty podle ISO 7810. */
 export const CARD_RATIO = 85.6 / 54;
-/** `wide` a `tall` roztahují obrázek zvlášť na šířku a na výšku tak, jak ho člověk vidí, tedy až po otočení. */
+/** `wide` a `tall` je velikost ořezu proti tvaru karty. Obrázek se jimi nedeformuje, jen je z něj vidět víc nebo míň. */
 export type Placement = { rotation: number; zoom: number; wide: number; tall: number; x: number; y: number };
 export const centered: Placement = { rotation: 0, zoom: 1, wide: 1, tall: 1, x: 0, y: 0 };
-export const ZOOM = { min: 0.3, max: 5 };
-export const STRETCH = { min: 0.3, max: 3 };
+export const LIMITS = { zoom: { min: 0.3, max: 5 }, wide: { min: 0.3, max: 1 }, tall: { min: 0.3, max: 1.8 } };
 
-/** Kam a jak velký obrázek nakreslit do karty. Přiblížení 1 kartu právě vyplní, posun nepustí obrázek mimo ni. */
-export function place(image: { width: number; height: number }, { rotation, zoom, wide, tall, x, y }: Placement, width: number, height: number) {
-  const sideways = rotation % 180 !== 0;
-  const [w, h] = sideways ? [image.height, image.width] : [image.width, image.height];
-  const clamp = (value: number, room: number) => Math.min(room, Math.max(-room, value)) || 0;
-  const within = (value: number, { min, max }: { min: number; max: number }) => Math.min(max, Math.max(min, value));
-  const base = Math.max(width / w, height / h) * within(zoom, ZOOM);
-  const [scaleX, scaleY] = [base * within(wide, STRETCH), base * within(tall, STRETCH)];
-  const [roomX, roomY] = [Math.abs(w * scaleX - width) / 2, Math.abs(h * scaleY - height) / 2];
-  return { scaleX, scaleY, x: clamp(x * width, roomX), y: clamp(y * height, roomY) };
+/** Velikost ořezu a kam do něj obrázek nakreslit, když je karta široká `width`. Přiblížení 1 právě vyplní tvar karty. */
+export function place(image: { width: number; height: number }, { rotation, zoom, wide, tall, x, y }: Placement, width: number) {
+  const within = (value: number, { min, max }: { min: number; max: number }) => Math.min(max, Math.max(min, value)) || 0;
+  const height = width / CARD_RATIO;
+  const frame = { width: Math.round(width * within(wide, LIMITS.wide)), height: Math.round(height * within(tall, LIMITS.tall)) };
+  const [w, h] = rotation % 180 ? [image.height, image.width] : [image.width, image.height];
+  // Měřítko určuje karta, ne ořez, takže se obrázek při změně ořezu nehne.
+  const scale = Math.max(width / w, height / h) * within(zoom, LIMITS.zoom);
+  const [roomX, roomY] = [Math.abs(w * scale - frame.width) / 2, Math.abs(h * scale - frame.height) / 2];
+  return { frame, scale, x: within(x * width, { min: -roomX, max: roomX }), y: within(y * height, { min: -roomY, max: roomY }) };
 }
 
-export function drawCard(canvas: HTMLCanvasElement, image: ImageBitmap, placement: Placement, background: string) {
-  const { width, height } = canvas;
+/** Nakreslí ořez a nastaví podle něj rozměry plátna. Prázdné místo zůstává průhledné. */
+export function drawCard(canvas: HTMLCanvasElement, image: ImageBitmap, placement: Placement, width: number) {
+  const { frame, scale, x, y } = place(image, placement, width);
+  // Nastavení rozměrů plátno zároveň vymaže.
+  canvas.width = frame.width;
+  canvas.height = frame.height;
   const context = canvas.getContext("2d")!;
-  const { scaleX, scaleY, x, y } = place(image, placement, width, height);
-  context.setTransform(1, 0, 0, 1, 0, 0);
-  context.fillStyle = background;
-  context.fillRect(0, 0, width, height);
   context.imageSmoothingQuality = "high";
-  context.translate(width / 2 + x, height / 2 + y);
-  // Nejdřív roztažení, pak otočení: šířka je tak vždycky šířka na displeji.
-  context.scale(scaleX, scaleY);
+  context.translate(frame.width / 2 + x, frame.height / 2 + y);
   context.rotate((placement.rotation * Math.PI) / 180);
+  context.scale(scale, scale);
   context.drawImage(image, -image.width / 2, -image.height / 2);
 }
 
@@ -37,19 +35,26 @@ export function drawCard(canvas: HTMLCanvasElement, image: ImageBitmap, placemen
  * Obrázek karty jako data URL do dané velikosti. Peněženka se načítá s každou stránkou, proto musí být malý.
  * Překreslením zmizí i údaje o místě a zařízení z fotky.
  */
-export function encodeCard(source: HTMLCanvasElement, maxBytes = CARD_BYTES): string {
+export function encodeCard(source: HTMLCanvasElement, background: string, maxBytes = CARD_BYTES): string {
   let smallest = "";
-  for (const width of [560, 440, 340, 260]) {
+  for (const longest of [560, 440, 340, 260]) {
+    const shrink = longest / Math.max(source.width, source.height);
     const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = Math.round(width / CARD_RATIO);
+    canvas.width = Math.max(1, Math.round(source.width * shrink));
+    canvas.height = Math.max(1, Math.round(source.height * shrink));
     const context = canvas.getContext("2d")!;
     context.imageSmoothingQuality = "high";
     context.drawImage(source, 0, 0, canvas.width, canvas.height);
     for (const quality of [0.8, 0.65, 0.5]) {
       const webp = canvas.toDataURL("image/webp", quality);
-      // Safari WebP zapisovat neumí a vrátí PNG.
-      smallest = webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", quality);
+      if (webp.startsWith("data:image/webp")) smallest = webp;
+      else {
+        // Safari WebP zapisovat neumí a vrátí PNG. JPEG zase neumí průhlednost, prázdné místo dostane barvu karty.
+        context.globalCompositeOperation = "destination-over";
+        context.fillStyle = background;
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        smallest = canvas.toDataURL("image/jpeg", quality);
+      }
       if (smallest.length * 0.75 <= maxBytes) return smallest;
     }
   }

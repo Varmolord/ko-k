@@ -570,20 +570,21 @@
       "remove": "Odebrat obrázek",
       "pickHint": "Fotka přední strany nebo logo. Platební karty a doklady nefoť.",
       "anyColor": "Namíchat vlastní barvu",
-      "crop": "Zarovnej kartu do rámečku",
+      "crop": "Ořízni obrázek",
       "private": "Obrázek uložíme zašifrovaný spolu s kartou. Vidíš ho jen ty.",
-      "frame": "Karta v rámečku. Posuneš ji prstem nebo šipkami.",
+      "frame": "Ořez obrázku. Obrázek v něm posuneš prstem nebo šipkami.",
       "zoom": "Přiblížení",
       "rotate": "Otočit",
       "hint": "Posuň obrázek prstem nebo myší.",
       "use": "Použít",
       "cancel": "Zpět",
       "failed": "Tenhle obrázek otevřít nejde. Zkus jiný.",
-      "wide": "Šířka",
-      "tall": "Výška",
+      "wide": "Šířka ořezu",
+      "tall": "Výška ořezu",
       "reset": "Začít znovu",
       "less": "{name}: ubrat",
-      "more": "{name}: přidat"
+      "more": "{name}: přidat",
+      "background": "Barva pozadí"
     }
   },
   "profile": {

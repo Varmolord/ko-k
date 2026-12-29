@@ -8,27 +8,27 @@ describe("obrázek karty", () => {
   it("při základní velikosti kartu vyplní, i otočený", () => {
     for (const rotation of [0, 90, 180, 270]) {
       for (const image of [{ width: 3000, height: 1000 }, { width: 1000, height: 3000 }]) {
-        const { scaleX, scaleY } = place(image, { ...centered, rotation }, w, h);
+        const { scale, frame } = place(image, { ...centered, rotation }, w);
         const [iw, ih] = rotation % 180 ? [image.height, image.width] : [image.width, image.height];
-        expect(iw * scaleX).toBeGreaterThanOrEqual(w - 0.01);
-        expect(ih * scaleY).toBeGreaterThanOrEqual(h - 0.01);
+        expect(frame).toEqual({ width: w, height: Math.round(h) });
+        expect(iw * scale).toBeGreaterThanOrEqual(w - 0.01);
+        expect(ih * scale).toBeGreaterThanOrEqual(h - 0.01);
       }
     }
   });
-  it("šířku a výšku mění zvlášť a po otočení platí pro to, co je vidět", () => {
+  it("změna ořezu mění jen rámeček, obrázek nedeformuje ani nezvětší", () => {
     const image = { width: 1000, height: 3000 };
-    for (const rotation of [0, 90]) {
-      const [before, after] = [place(image, { ...centered, rotation }, w, h), place(image, { ...centered, rotation, tall: 0.5 }, w, h)];
-      expect(after.scaleX).toBe(before.scaleX);
-      expect(after.scaleY).toBeCloseTo(before.scaleY / 2);
-    }
-    expect(place(image, { ...centered, wide: 99 }, w, h).scaleX).toBeCloseTo(place(image, centered, w, h).scaleX * 3);
+    const [before, after] = [place(image, centered, w), place(image, { ...centered, wide: 0.5, tall: 1.5 }, w)];
+    expect(after.scale).toBe(before.scale);
+    expect(after.frame).toEqual({ width: w / 2, height: Math.round(h * 1.5) });
+    expect(place(image, { ...centered, wide: 9, tall: 0 }, w).frame).toEqual({ width: w, height: Math.round(h * 0.3) });
   });
-  it("posun nepustí obrázek mimo kartu", () => {
+  it("posun nepustí obrázek mimo ořez", () => {
     const image = { width: 1712, height: 1712 / CARD_RATIO };
-    expect(place(image, { ...centered, x: 9, y: -9 }, w, h)).toMatchObject({ x: 0, y: 0 });
-    const zoomed = place(image, { ...centered, zoom: 2, x: 9, y: -9 }, w, h);
-    expect([zoomed.x, zoomed.y]).toEqual([w / 2, -h / 2]);
+    const still = place(image, { ...centered, x: 9, y: -9 }, w);
+    expect([Math.round(still.x), Math.round(still.y)].map(Math.abs)).toEqual([0, 0]);
+    const zoomed = place(image, { ...centered, zoom: 2, x: 9, y: -9 }, w);
+    expect([Math.round(zoomed.x), Math.round(zoomed.y)]).toEqual([w / 2, -Math.round(h / 2)]);
   });
   it("písmo je čitelné na každé barvě", () => {
     expect([textOn("#ffffff"), textOn("#f2b705"), textOn("#111111"), textOn("#8a1550")]).toEqual(["#000000", "#000000", "#ffffff", "#ffffff"]);

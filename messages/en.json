@@ -570,20 +570,21 @@
       "remove": "Remove picture",
       "pickHint": "A photo of the front or a logo. Don't photograph payment cards or ID documents.",
       "anyColor": "Mix your own colour",
-      "crop": "Fit the card into the frame",
+      "crop": "Crop the picture",
       "private": "We store the picture encrypted together with the card. Only you can see it.",
-      "frame": "Card in the frame. Move it with your finger or the arrow keys.",
+      "frame": "Crop area. Move the picture inside with your finger or the arrow keys.",
       "zoom": "Zoom",
       "rotate": "Rotate",
       "hint": "Move the picture with your finger or mouse.",
       "use": "Use",
       "cancel": "Back",
       "failed": "This picture can't be opened. Try another one.",
-      "wide": "Width",
-      "tall": "Height",
+      "wide": "Crop width",
+      "tall": "Crop height",
       "reset": "Start over",
       "less": "{name}: less",
-      "more": "{name}: more"
+      "more": "{name}: more",
+      "background": "Background colour"
     }
   },
   "profile": {

@@ -153,7 +153,7 @@ function CardForm({ draft, onSaved }: { draft: Draft; onSaved: (name: string) =>
     const card = { kind: "card" as const, id: draft.id ?? newId(), name, codeType: type, codeValue, color: form.color, image: form.image };
     let ok = await saveWalletItem(card);
     // Databáze bez poslední migrace má na kartu míň místa, menší obrázek se do ní vejde.
-    if (!ok && full && form.image) ok = await saveWalletItem({ ...card, image: encodeCard(full, CARD_BYTES_SMALL) });
+    if (!ok && full && form.image) ok = await saveWalletItem({ ...card, image: encodeCard(full, form.color, CARD_BYTES_SMALL) });
     setPending(false);
     if (ok) onSaved(name);
     else setProblem("save");
@@ -213,9 +213,8 @@ function CardForm({ draft, onSaved }: { draft: Draft; onSaved: (name: string) =>
           </div>
           <p className="text-[0.9375rem] text-muted-foreground">{t("look.pickHint")}</p>
         </section>
-        {!form.image && (
           <fieldset>
-            <legend className="mb-2 font-semibold">{t("card.color")}</legend>
+            <legend className="mb-2 font-semibold">{t(form.image ? "look.background" : "card.color")}</legend>
             <div className="flex flex-wrap gap-2">
               {cardColors.map((c, i) => (
                 <label key={c} className="relative">
@@ -229,7 +228,6 @@ function CardForm({ draft, onSaved }: { draft: Draft; onSaved: (name: string) =>
               {t("look.anyColor")}
             </label>
           </fieldset>
-        )}
         <p role="alert" className="font-semibold text-destructive empty:hidden">{problem && t(`card.problem.${problem}`)}</p>
         <Button type="submit" className="justify-self-start" disabled={pending}>{t("card.save")}</Button>
       </form>
