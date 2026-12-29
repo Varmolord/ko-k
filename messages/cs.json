@@ -197,7 +197,8 @@
       "unreachable": "Stránku se nepodařilo načíst.",
       "busy": "Moc rychle po sobě. Za minutu to půjde znovu.",
       "searchDown": "Databáze produktů teď neodpovídá.",
-      "next": "Údaje můžeš zadat ručně, stačí název a cena."
+      "next": "Údaje můžeš zadat ručně, stačí název a cena.",
+      "recipe": "Je to recept? Načíst suroviny"
     },
     "choose": {
       "title": "Který to je?",

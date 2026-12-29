@@ -1,6 +1,7 @@
 "use client";
 
 import { ClipboardPaste } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { addProduct, loadSample, type AddResult } from "@/app/porovnavac/actions";
@@ -105,6 +106,9 @@ export function AddProduct({ label, taken, showSample, shared, onAdd, onSample }
           <div className="rounded-md border-2 border-input bg-card px-4 py-3">
             <p className="font-semibold">{t(`problem.${result.problem}`)}</p>
             <p>{t("problem.next")}</p>
+            {result.problem === "noProduct" && isUrl(text) && (
+              <Link href={`/nakoupit?recept=${encodeURIComponent(text.trim())}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("problem.recipe")}</Link>
+            )}
           </div>
         )}
         {result?.type === "choices" && (

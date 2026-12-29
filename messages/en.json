@@ -197,7 +197,8 @@
       "unreachable": "The page couldn't be loaded.",
       "busy": "Too many in a row. Try again in a minute.",
       "searchDown": "The product database isn't responding.",
-      "next": "You can enter the details by hand; a name and price are enough."
+      "next": "You can enter the details by hand; a name and price are enough.",
+      "recipe": "Is it a recipe? Load the ingredients"
     },
     "choose": {
       "title": "Which one is it?",
