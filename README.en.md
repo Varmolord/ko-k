@@ -13,6 +13,7 @@ Try it at https://carter-sand.vercel.app. The interface is in Czech and English.
 - **Prices and history.** Enter what things cost. The app works out what a shop will cost and compares stores based on your own purchases.
 - **Reminders.** Once a day it asks about things you buy regularly that are probably running out.
 - **Ingredients from a recipe.** From a link, a photo or the name of a dish, scaled to the number of people.
+- **Search as you type.** Over 300 everyday ingredients and household items, plus nearly 16,000 real products sold in Czechia. You can browse them by department too.
 - **Real products.** Photos, ingredients, allergens and prices recorded by people, from open databases.
 - **Wallet.** Cards and deals are encrypted. The app refuses payment cards and ID documents.
 - **Allergies and tastes.** The app won't suggest what you can't have.

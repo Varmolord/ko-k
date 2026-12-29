@@ -22,7 +22,7 @@ import { SourceNote } from "./source-note";
 import { useCatalog } from "./use-catalog";
 
 const examples: Record<Category, string> = { produce: "Jablka", dairy: "Mléko", bakery: "Chléb", pantry: "Rýže", snacks: "Čokoláda", drinks: "Voda", household: "Mýdlo", other: "Zmrzlina" };
-const FIRST = 12;
+const FIRST = 8;
 
 /** Hledání a listování v surovinách a skutečných výrobcích. */
 export function ProductsView({ query, department, kinds }: { query: string; department: Category | null; kinds: CatalogKind[] }) {

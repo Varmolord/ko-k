@@ -13,6 +13,7 @@ Vyzkoušej ji na https://carter-sand.vercel.app.
 - **Ceny a historie.** Zadáš, co kolik stálo. Aplikace spočítá, na kolik nákup vyjde, a podle tvých nákupů porovná obchody.
 - **Připomínka.** Jednou denně se zeptá na věci, které kupuješ pravidelně a podle zvyku ti docházejí.
 - **Suroviny z receptu.** Z odkazu, z fotky nebo podle názvu jídla, přepočtené na počet lidí.
+- **Hledání při psaní.** Přes 300 běžných surovin a věcí do domácnosti a k tomu skoro 16 tisíc skutečných výrobků prodávaných v Česku. Jdou i procházet podle oddělení.
 - **Skutečné produkty.** Fotky, složení, alergeny a ceny zapsané lidmi z otevřených databází.
 - **Peněženka.** Karty a slevy šifrovaně. Platební karty a doklady aplikace odmítne.
 - **Alergie a chutě.** Co nesmíš, ti aplikace nenabídne.
