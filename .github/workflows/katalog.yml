@@ -23,16 +23,13 @@ jobs:
           import duckdb
           db = duckdb.connect()
           db.sql("install httpfs; load httpfs;")
-          for name in ("food", "beauty"):
-              print(name, db.sql(f"describe select * from read_parquet('https://huggingface.co/datasets/openfoodfacts/product-database/resolve/main/{name}.parquet')").fetchall())
           db.execute(open("scripts/katalog.sql").read())
           PY
-          ls -la katalog-*.json
-          wc -l katalog-*.json
-          shuf -n 25 --random-source=/dev/zero katalog-food.json | cut -c1-900
-          shuf -n 8 --random-source=/dev/zero katalog-beauty.json | cut -c1-900
-      - uses: actions/upload-artifact@v4
-        with:
-          name: vyber
-          path: katalog-*.json
-          retention-days: 3
+          node scripts/katalog.mjs
+          ls -la data
+      - name: Uložit do repozitáře
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/katalog.json
+          git diff --cached --quiet || (git commit -m "Katalog produktů: obnovená data z Open Food Facts" && git pull --rebase && git push)
