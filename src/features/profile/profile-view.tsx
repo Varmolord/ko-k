@@ -20,7 +20,10 @@ export function ProfileView({ theme }: { theme: Theme }) {
   const { ready, data } = useUserData();
   return (
     <div className="grid gap-6">
-      <h1>{data.profile.nickname ? t("profile.hello", { name: data.profile.nickname }) : t("profile.title")}</h1>
+      <div className="grid gap-1">
+        <h1>{t("profile.title")}</h1>
+        {data.profile.nickname && <p className="text-lg break-words text-muted-foreground">{data.profile.nickname}</p>}
+      </div>
       {/* Všechno najednou, ať nastavení neuskočí, až se data načtou. */}
       {ready && (
         <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem] xl:grid-rows-[auto_auto_1fr]">

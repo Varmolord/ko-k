@@ -20,7 +20,12 @@ const targets: Record<Shortcut, { href: string; icon: LucideIcon }> = {
   recipes: { href: "/recepty", icon: BookOpen },
   profile: { href: "/profil", icon: UserRound },
 };
-const box = "relative flex min-h-22 w-full flex-col items-center justify-center gap-2 rounded-[20px] px-1 py-3 text-center text-sm leading-tight font-semibold";
+/** Na počítači tolik sloupců, aby řady vyšly plné. Když to nejde, poslední tlačítko se roztáhne. */
+const columns: Record<number, string> = {
+  1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-2", 5: "lg:grid-cols-3 lg:*:last:col-span-2", 6: "lg:grid-cols-3",
+  7: "lg:*:last:col-span-2", 9: "lg:grid-cols-3", 10: "lg:*:last:col-span-3 xl:grid-cols-5 xl:*:last:col-span-1", 11: "lg:*:last:col-span-2",
+};
+const box = "relative flex h-full min-h-22 w-full flex-col items-center justify-center gap-2 rounded-[20px] px-1 py-3 text-center text-sm leading-tight font-semibold";
 
 export function Shortcuts() {
   const t = useTranslations("home.buttons");
@@ -34,7 +39,7 @@ export function Shortcuts() {
   const shown = editing ? shortcutSchema.options : chosen;
 
   return (
-    <section className="grid gap-2">
+    <section className="flex min-w-0 flex-col gap-2">
       <div className="flex min-h-11 items-center justify-between gap-4">
         <h2>{t("title")}</h2>
         <button type="button" aria-pressed={editing} onClick={() => setEditing(!editing)} className="min-h-11 rounded-full px-3 font-bold text-primary">
@@ -43,7 +48,7 @@ export function Shortcuts() {
       </div>
       {editing && <p className="text-muted-foreground">{t("hint")}</p>}
       {shown.length > 0 && (
-        <ul className="grid grid-cols-4 gap-2.5">
+        <ul className={cn("grid flex-1 auto-rows-fr grid-cols-4 gap-2.5", columns[shown.length])}>
           {shown.map((key) => {
             const on = chosen.includes(key);
             return (

@@ -27,41 +27,44 @@ export function HomeView() {
   const purchases = usePurchases();
   const { joined } = useMemberships();
   const history = useSyncExternalStore(purchaseHistory.subscribe, purchaseHistory.get, purchaseHistory.getServer);
-  if (!ready) return <h1>{t("hello")}</h1>;
+  if (!ready) return <h1 className="sr-only">{t("list")}</h1>;
   if (!profile.onboardedAt && lists.items.length + lists.others.length + purchases.length + history.length + joined.length === 0) return <Start signIn={accountsEnabled && !account} />;
 
   return (
     <div className="grid gap-6">
       <Invites />
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="min-w-0 break-words">{profile.nickname ? t("helloName", { name: profile.nickname }) : t("hello")}</h1>
-        <ProfileLink />
-      </div>
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-x-8">
-        <div className="grid gap-4">
-          <ListHero />
-          <JoinedLists />
-          <Link href="/pridat" className="flex h-14 items-center justify-between rounded-full bg-card pr-1.5 pl-5 text-muted-foreground hover:bg-accent">
-            {t("add")}
-            <span className="grid size-11 place-items-center rounded-full bg-secondary text-primary"><ScanBarcode className="size-6" aria-hidden /></span>
-          </Link>
-        </div>
-        <div className="grid gap-6">
-          <ListDeals />
-          <ExpiringDeals />
-          <Shortcuts />
-          {!profile.onboardedAt && (
-            <Link href="/pruvodce" className="flex items-center gap-4 rounded-lg bg-card p-4 hover:bg-accent">
-              <Sparkles className="size-7 shrink-0 text-primary" aria-hidden />
-              <span className="min-w-0 flex-1"><strong className="block">{t("tastes")}</strong><span className="text-muted-foreground">{t("tastesHint")}</span></span>
-              <ChevronRight className="size-6 shrink-0 text-primary" aria-hidden />
+      {/* Nadpisy vedle sebe, pod nimi oba sloupce začínají i končí ve stejné výšce. */}
+      <div className="grid gap-6 lg:grid-cols-2 lg:gap-x-8">
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex min-h-11 items-center justify-between gap-4">
+            <h1 className="min-w-0 break-words lg:truncate lg:text-[1.375rem] lg:leading-normal lg:font-bold">{lists.active?.name ?? t("list")}</h1>
+            <ProfileLink />
+          </div>
+          <div className="flex flex-1 flex-col gap-2.5">
+            <ListHero />
+            <Link href="/pridat" className="flex h-14 shrink-0 items-center justify-between rounded-full bg-card pr-1.5 pl-5 text-muted-foreground hover:bg-accent">
+              {t("add")}
+              <span className="grid size-11 place-items-center rounded-full bg-secondary text-primary"><ScanBarcode className="size-6" aria-hidden /></span>
             </Link>
-          )}
-          {/* V nainstalované aplikaci odkaz nemá smysl, schová ho CSS. */}
-          <p className="standalone:hidden"><Link href="/instalace" className={link}>{t("install")}</Link></p>
+          </div>
         </div>
+        <Shortcuts />
+      </div>
+      <div className="grid gap-6 empty:hidden lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:*:only:col-span-2">
+        <JoinedLists />
+        <ListDeals />
+        <ExpiringDeals />
+        {!profile.onboardedAt && (
+          <Link href="/pruvodce" className="flex items-center gap-4 rounded-lg bg-card p-4 hover:bg-accent">
+            <Sparkles className="size-7 shrink-0 text-primary" aria-hidden />
+            <span className="min-w-0 flex-1"><strong className="block">{t("tastes")}</strong><span className="text-muted-foreground">{t("tastesHint")}</span></span>
+            <ChevronRight className="size-6 shrink-0 text-primary" aria-hidden />
+          </Link>
+        )}
       </div>
       <ProductShelf />
+      {/* V nainstalované aplikaci odkaz nemá smysl, schová ho CSS. */}
+      <p className="standalone:hidden"><Link href="/instalace" className={link}>{t("install")}</Link></p>
       <RestockDialog />
     </div>
   );
@@ -69,15 +72,14 @@ export function HomeView() {
 
 function ListHero() {
   const t = useTranslations("home");
-  const { data: { items }, lists: { active } } = useUserData();
+  const { data: { items } } = useUserData();
   const open = items.filter((i) => !i.done);
   const SHOWN = 3;
   return (
-    <section className="@container relative overflow-hidden rounded-xl bg-hero p-5.5 text-hero-foreground">
+    <section className="@container relative flex-1 overflow-hidden rounded-xl bg-hero p-5.5 text-hero-foreground">
       <Plate art="kosik" className="absolute -top-3 -right-12 size-36 @sm:size-44" />
-      <div className="relative grid justify-items-start gap-4">
-        <div className="grid max-w-[60%] gap-1">
-          <h2 className="font-sans text-base font-semibold tracking-normal break-words text-hero-soft">{active?.name ?? t("list")}</h2>
+      <div className="relative grid h-full content-between justify-items-start gap-4">
+        <div className="max-w-[60%]">
           <p className="font-display text-4xl leading-none @max-[20rem]:text-3xl font-extrabold tracking-tight">
             {open.length ? t("left", { count: open.length }) : t(items.length ? "allDone" : "nothing")}
           </p>

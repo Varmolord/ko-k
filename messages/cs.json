@@ -75,8 +75,6 @@
     "expiring": "Brzy vyprší:",
     "openDeals": "Otevřít slevy",
     "install": "Přidat Košík na plochu",
-    "hello": "Ahoj",
-    "helloName": "Ahoj, {name}",
     "list": "Nákupní seznam",
     "left": "{count, plural, one {Zbývá #} few {Zbývají #} other {Zbývá #}}",
     "allDone": "Všechno máš",
@@ -629,7 +627,6 @@
     "budget": "Měsíční rozpočet",
     "household": "Počet osob",
     "stores": "Oblíbené obchody",
-    "hello": "Ahoj, {name}",
     "diets": "Diety",
     "edit": "Upravit",
     "editRow": "Upravit: {name}",
@@ -740,7 +737,7 @@
     "consentError": "Bez souhlasu alergie ani diety neuložím. Zaškrtni souhlas, nebo krok přeskoč.",
     "about": {
       "title": "Něco o tobě",
-      "why": "Všechno je nepovinné. Přezdívkou tě aplikace osloví."
+      "why": "Všechno je nepovinné. Podle přezdívky tě poznají lidé, se kterými sdílíš seznam."
     },
     "goals": {
       "title": "O co ti jde?",

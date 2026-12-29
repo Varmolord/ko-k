@@ -75,8 +75,6 @@
     "expiring": "Expiring soon:",
     "openDeals": "Open discounts",
     "install": "Add Košík to your home screen",
-    "hello": "Hello",
-    "helloName": "Hello, {name}",
     "list": "Shopping list",
     "left": "{count} left",
     "allDone": "All done",
@@ -629,7 +627,6 @@
     "budget": "Monthly budget",
     "household": "Household size",
     "stores": "Favourite shops",
-    "hello": "Hi, {name}",
     "diets": "Diets",
     "edit": "Edit",
     "editRow": "Edit: {name}",
@@ -740,7 +737,7 @@
     "consentError": "Allergies and diets can't be saved without consent. Tick the consent, or skip this step.",
     "about": {
       "title": "About you",
-      "why": "Everything is optional. The app greets you by your nickname."
+      "why": "Everything is optional. People you share a list with will recognise you by your nickname."
     },
     "goals": {
       "title": "What are you after?",
