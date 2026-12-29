@@ -300,7 +300,8 @@
       "applied": "S tvou slevou {discount}: {price}",
       "check": "Se slevou {discount} by stál {price}. Ověř, že splňuješ podmínky:",
       "min": "Sleva {discount} platí až od nákupu za {min}."
-    }
+    },
+    "noneSafe": "Ani jeden z nich nesmíš."
   },
   "list": {
     "title": "Nákupní seznam",

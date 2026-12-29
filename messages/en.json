@@ -300,7 +300,8 @@
       "applied": "With your discount {discount}: {price}",
       "check": "With {discount} off it would cost {price}. Check that you meet the conditions:",
       "min": "The {discount} discount applies from {min}."
-    }
+    },
+    "noneSafe": "You must avoid all of them."
   },
   "list": {
     "title": "Shopping list",

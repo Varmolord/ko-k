@@ -65,7 +65,7 @@ export function Results({ items: original }: { items: CompareItem[] }) {
         ) : (
           <>
             <p className="font-display text-2xl font-extrabold">{t("noWinner")}</p>
-            <p className="mt-2">{t(eligible.length < 2 ? "needSafe" : wanted.length === 0 && chosen ? "noPriority" : "noData")}</p>
+            <p className="mt-2">{t(eligible.length === 0 ? "noneSafe" : eligible.length < 2 ? "needSafe" : wanted.length === 0 && chosen ? "noPriority" : "noData")}</p>
           </>
         )}
         {winners.filter((w) => w.inStock === false).map((w) => (
