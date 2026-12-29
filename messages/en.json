@@ -995,7 +995,7 @@
       },
       "receipts": {
         "title": "Receipts and shared prices",
-        "text": "We send the receipt photo through Vercel AI Gateway to the model provider (Google, with OpenAI as backup) to transcribe it, and we don't keep it. Only you can see the purchase. We share prices with others only if you agree: they see the product, price, discount, store, branch and date, not your name. In the database we keep who entered them so they can be deleted. Someone who knows where and when you shop could work out that they came from you. You can withdraw consent in your profile, which immediately deletes the shared prices. They also disappear when you delete the purchase or your account."
+        "text": "We send the receipt photo through Vercel AI Gateway to the model provider (Google, with OpenAI as backup) to transcribe it, and we don't keep it. Only you can see the purchase. We share prices with others only if you agree: they see the product, price, discount, store, branch and date, not your name. In the database we keep who entered them so they can be deleted. Someone who knows where and when you shop could work out that they came from you. You can withdraw consent in your profile, which deletes the shared prices. They disappear from search results within five minutes. They also disappear when you delete the purchase or your account."
       }
     }
   },

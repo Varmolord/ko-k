@@ -995,7 +995,7 @@
       },
       "receipts": {
         "title": "Účtenky a sdílení cen",
-        "text": "Fotku účtenky pošleme přes Vercel AI Gateway poskytovateli modelu (Google, záložně OpenAI), aby ji přepsal, a neukládáme ji. Nákup z ní vidíš jen ty. Ceny sdílíme s ostatními, jen když s tím souhlasíš: uvidí výrobek, cenu, slevu, obchod, pobočku a datum, ne tvoje jméno. V databázi u nich držíme, kdo je zapsal, aby šly smazat. Kdo ví, kde a kdy nakupuješ, by si z toho mohl odvodit, že jsou od tebe. Souhlas odvoláš v profilu a sdílené ceny tím hned smažeš. Zmizí i se smazaným nákupem nebo účtem."
+        "text": "Fotku účtenky pošleme přes Vercel AI Gateway poskytovateli modelu (Google, záložně OpenAI), aby ji přepsal, a neukládáme ji. Nákup z ní vidíš jen ty. Ceny sdílíme s ostatními, jen když s tím souhlasíš: uvidí výrobek, cenu, slevu, obchod, pobočku a datum, ne tvoje jméno. V databázi u nich držíme, kdo je zapsal, aby šly smazat. Kdo ví, kde a kdy nakupuješ, by si z toho mohl odvodit, že jsou od tebe. Souhlas odvoláš v profilu a sdílené ceny tím smažeš. Z výsledků hledání zmizí do pěti minut. Zmizí i se smazaným nákupem nebo účtem."
       }
     }
   },

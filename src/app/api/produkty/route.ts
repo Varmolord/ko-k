@@ -24,5 +24,5 @@ export async function GET(request: NextRequest) {
   if (!source) return NextResponse.json({}, { status: 503, headers: { "Cache-Control": "no-store" } });
   const found = q.length >= 2 ? source.search(q, PAGE + 1, od) : oddeleni ? source.browse(oddeleni, druh, PAGE + 1, od) : [];
   const reply: CatalogReply = { products: await withSharedPrices(found.slice(0, PAGE)), more: found.length > PAGE };
-  return NextResponse.json(reply, { headers: { "Cache-Control": "public, max-age=300, s-maxage=600" } });
+  return NextResponse.json(reply, { headers: { "Cache-Control": "public, max-age=60, s-maxage=240" } });
 }
