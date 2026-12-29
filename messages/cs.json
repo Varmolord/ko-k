@@ -1706,7 +1706,7 @@
     "share": {
       "title": "Sdílet ceny s ostatními",
       "text": "{count, plural, one {Cenu # výrobku} few {Ceny # výrobků} other {Ceny # výrobků}} z téhle účtenky můžou vidět i ostatní uživatelé Košíku.",
-      "what": "Uvidí výrobek, cenu, obchod {store} s pobočkou a datum {date}. Tvoje jméno ani zbytek nákupu ne. U dalších účtenek se to udělá samo, vypneš to v profilu a sdílené ceny tím smažeš.",
+      "what": "Uvidí výrobek, cenu, datum {date} a obchod {store} s pobočkou. Tvoje jméno ani zbytek nákupu ne. U dalších účtenek se to udělá samo, vypneš to v profilu a sdílené ceny tím smažeš.",
       "yes": "Sdílet ceny",
       "no": "Nesdílet",
       "sending": "Ukládám ceny",

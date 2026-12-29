@@ -4,6 +4,7 @@
 | --- | --- | --- | --- |
 | Open Food Facts | potraviny podle názvu i kódu, fotky, složení, alergeny, Nutri-Score | zapnuté | zdarma |
 | Katalog `data/katalog.json` | výběr skoro 16 tisíc českých výrobků z hromadného exportu Open Food Facts pro našeptávání, viz [data/README.md](../data/README.md) | zapnuté, obnovuje se jednou týdně, i s posledními cenami z Open Prices (v prosinci 2026 je jich v Kč jen kolem 500) | zdarma |
+| Účtenky uživatelů | cena, obchod, pobočka a datum, jen se souhlasem | zapnuté, tabulka `shared_prices`; cenu, která se liší víc než dvakrát, ukáže až po potvrzení dalším člověkem | zdarma, čtení stojí AI kredit |
 | Open Beauty Facts, Open Pet Food Facts, Open Products Facts | drogerie, krmivo a ostatní zboží, jen podle čárového kódu | zapnuté | zdarma |
 | Open Prices | ceny v Kč, které lidé opsali z cenovek a účtenek | zapnuté | zdarma |
 | Stránka obchodu z vloženého odkazu | údaje, které obchod sám zveřejňuje pro vyhledávače | zapnuté | zdarma |
