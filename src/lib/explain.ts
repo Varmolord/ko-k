@@ -16,3 +16,10 @@ export function unsupportedNumbers(text: string, facts: unknown): number[] {
   });
   return numbersInText(text).filter((n) => !known.has(n));
 }
+
+/** Odkazy, domény a e-maily, které AI napsala, ale v podkladech nejsou: mohla jí je podstrčit cizí stránka. */
+export function unsupportedLinks(text: string, facts: unknown): string[] {
+  const known = (JSON.stringify(facts) ?? "").toLowerCase();
+  const found = text.toLowerCase().match(/https?:\/\/\S+|\S+@\S+|\b[\p{L}\d-]+(?:\.[\p{L}\d-]+)*\.[a-z]{2,10}\b/gu) ?? [];
+  return found.filter((link) => !known.includes(link.replace(/[).,;!?]+$/, "")));
+}

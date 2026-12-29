@@ -1,7 +1,7 @@
 import "server-only";
 import type { getSession } from "./supabase/server";
 import { createWalletCrypto } from "./wallet-crypto";
-import { emptyProfile, healthSchema, listItemSchema, profileSchema, type Health, type ListItem, type Profile, type UserData, type WalletItem } from "./schemas";
+import { emptyProfile, healthSchema, profileSchema, readItems, type Health, type ListItem, type Profile, type UserData, type WalletItem } from "./schemas";
 
 export type Session = NonNullable<Awaited<ReturnType<typeof getSession>>>;
 
@@ -58,7 +58,7 @@ export async function loadAccount({ supabase, userId, email }: Session): Promise
   ]);
   const error = profile.error ?? health.error ?? consents.error ?? items.error;
   if (error) {
-    console.error("Načtení účtu selhalo:", error.code, error.message);
+    console.error("Načtení účtu selhalo:", error.code);
     return { status: "unavailable", email };
   }
   try {
@@ -72,7 +72,7 @@ export async function loadAccount({ supabase, userId, email }: Session): Promise
       data: {
         profile: profile.data ? profileSchema.parse(profile.data) : emptyProfile,
         health: health.data ? healthSchema.parse(health.data) : null,
-        items: listItemSchema.array().parse(items.data),
+        items: readItems(items.data),
       },
     };
   } catch {

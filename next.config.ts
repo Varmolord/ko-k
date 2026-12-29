@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     // Doporučení je od Fáze 3 součástí stránky Nakoupit.
     return [{ source: "/doporuceni", destination: "/nakoupit?podle=chuti", permanent: false }];
   },
+  // Content-Security-Policy se skládá pro každou stránku zvlášť v src/proxy.ts.
   async headers() {
     return [
       {
@@ -18,6 +19,8 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],

@@ -22,6 +22,8 @@ for (const [net, bits] of [
   ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12],
   ["192.0.0.0", 24], ["192.0.2.0", 24], ["192.88.99.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15],
   ["198.51.100.0", 24], ["203.0.113.0", 24], ["224.0.0.0", 4], ["240.0.0.0", 4],
+  // Veřejně vypadající adresa, na které má Azure vnitřní službu serveru.
+  ["168.63.129.16", 32],
 ] as const) v4.addSubnet(net, bits, "ipv4");
 const v6Public = new BlockList();
 v6Public.addSubnet("2000::", 3, "ipv6");
@@ -45,8 +47,8 @@ export function parsePublicUrl(input: string): URL {
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") throw new SafeFetchError("invalid");
   if (url.port || url.username || url.password) throw new SafeFetchError("blocked");
-  const host = url.hostname.replace(/^\[|\]$/g, "");
-  if (isIP(host) ? !isPublicAddress(host) : !host.includes(".") || /\.(local|internal|localhost|home|lan|arpa)\.?$/i.test(host)) {
+  const host = url.hostname.replace(/^\[|\]$/g, "").replace(/\.$/, "");
+  if (isIP(host) ? !isPublicAddress(host) : !host.includes(".") || /\.(local|internal|localhost|home|lan|arpa)$/i.test(host)) {
     throw new SafeFetchError("blocked");
   }
   url.hash = "";
@@ -104,7 +106,10 @@ export function createSafeFetch({ parse, allowed }: Guards) {
             }
             chunks.push(chunk);
           });
-          stream.on("error", reject);
+          stream.on("error", (error) => {
+            request.destroy();
+            reject(error);
+          });
           stream.on("end", () => {
             const charset = /charset=["']?([\w-]+)/i.exec(type)?.[1] ?? "utf-8";
             let text: TextDecoder;

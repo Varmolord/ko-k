@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ unstable_cache: (run: unknown) => run }));
+vi.mock("@/lib/rate-limit", () => ({ serverSlot: () => true }));
 const { parseDetail, parseHits, parsePhotos, productByCode } = await import("@/lib/open-food-facts");
 
 describe("Open Food Facts", () => {

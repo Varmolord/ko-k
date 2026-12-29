@@ -1,9 +1,9 @@
 import "server-only";
-import type { z } from "zod";
+import { z } from "zod";
 import { itemRow, type Session } from "./account";
-import { syncReplySchema, type syncRequestSchema } from "./list-api";
+import type { syncReplySchema, syncRequestSchema } from "./list-api";
 import { LIVE_EVENT, liveTopic } from "./list-live";
-import { listItemSchema, type ListItem } from "./schemas";
+import { readItems, type ListItem } from "./schemas";
 import { supabaseConfig } from "./supabase/config";
 import type { createClient } from "./supabase/server";
 
@@ -11,8 +11,9 @@ type Database = Session["supabase"];
 type Changes = Pick<z.infer<typeof syncRequestSchema>, "save" | "remove">;
 type Reply = z.infer<typeof syncReplySchema>;
 
-export function check({ error }: { error: { code?: string; message: string } | null }) {
-  if (error) throw new Error(`${error.code ?? "?"} ${error.message}`);
+/** Jen kód: zpráva databáze může citovat zadanou hodnotu a skončila by v záznamech serveru. */
+export function check({ error }: { error: { code?: string } | null }) {
+  if (error) throw new Error(`databáze ${error.code || "neodpověděla"}`);
 }
 
 export async function upsertItems(supabase: Database, userId: string, items: ListItem[], ignoreDuplicates = false) {
@@ -64,12 +65,14 @@ export async function syncOwn({ supabase, userId }: Pick<Session, "supabase" | "
     loadSharing(supabase, userId),
   ]);
   check(items);
-  return { items: listItemSchema.array().parse(items.data), channel: sharing?.channel ?? null };
+  return { items: readItems(items.data), channel: sharing?.channel ?? null };
 }
 
 /** null = odkaz neplatí. */
 export async function syncShared(supabase: NonNullable<Awaited<ReturnType<typeof createClient>>>, token: string, { save, remove }: Changes): Promise<Reply | null> {
   const result = await supabase.rpc("shared_list_sync", { token, save, remove });
   check(result);
-  return result.data === null ? null : syncReplySchema.parse(result.data);
+  if (result.data === null) return null;
+  const { items, channel } = z.object({ items: z.unknown(), channel: z.uuid().nullable() }).parse(result.data);
+  return { items: readItems(items), channel };
 }

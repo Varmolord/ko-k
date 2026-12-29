@@ -221,6 +221,16 @@ export const listItemSchema = z.object({
 });
 export type ListItem = z.infer<typeof listItemSchema>;
 
+/**
+ * Položky z databáze. Do sdíleného seznamu může zapsat i cizí člověk mimo aplikaci, vadný řádek proto
+ * nesmí shodit celý účet: opravíme ho, nebo vynecháme.
+ */
+export const readItems = (rows: unknown): ListItem[] =>
+  z.array(z.unknown()).parse(rows).flatMap((row) => {
+    const item = listItemSchema.safeParse(row).data ?? listItemSchema.safeParse({ ...(row as object), uses: [] }).data;
+    return item ? [item] : [];
+  });
+
 export const userDataSchema = z.object({
   profile: profileSchema,
   health: healthSchema.nullable(),

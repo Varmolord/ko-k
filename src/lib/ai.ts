@@ -4,8 +4,9 @@ import { GatewayError } from "@ai-sdk/gateway";
 import { generateText, Output } from "ai";
 import { headers } from "next/headers";
 import { z } from "zod";
+import { clientIp } from "./client-ip";
 import { aiCouponsSchema, type AiCoupon } from "./coupon-draft";
-import { unsupportedNumbers } from "./explain";
+import { unsupportedLinks, unsupportedNumbers } from "./explain";
 import { onPage } from "./recipe-page";
 import { allergenSchema, categorySchema, type Allergen, type Category, type Profile } from "./schemas";
 import { createClient } from "./supabase/server";
@@ -23,7 +24,7 @@ async function takeQuota(): Promise<AiProblem | null> {
   const supabase = await createClient();
   if (!supabase || !configured) return "off";
   // Adresa hosta se ukládá jen jako otisk, který se každý den mění.
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const ip = clientIp(await headers());
   const day = new Date().toISOString().slice(0, 10);
   const guestKey = createHash("sha256").update(`${day}:${ip}`).digest("hex");
   const { data, error } = await supabase.rpc("consume_ai_quota", { guest_key: guestKey });
@@ -87,7 +88,8 @@ const dishSchema = z.object({
 });
 export type AiDish = z.infer<typeof dishSchema>;
 
-const short = (value: string, max: number) => value.replace(/\s+/g, " ").trim().slice(0, max);
+/** Bez řídicích znaků a znaků, které obracejí směr textu. */
+const short = (value: string, max: number) => value.replace(/[\p{Cc}\p{Cf}]/gu, " ").replace(/\s+/g, " ").trim().slice(0, max);
 
 export async function askForDish(dish: string, locale: "cs" | "en"): Promise<AiResult<AiDish>> {
   const result = await ask(
@@ -239,7 +241,7 @@ Do "unsure" napiš pole, která jsou nečitelná nebo nejednoznačná. Když tam
 
 const explanationSchema = z.object({ text: z.string() });
 
-/** AI jen vysvětluje hotový výsledek. Když si přidá vlastní číslo, odpověď zahodíme. */
+/** AI jen vysvětluje hotový výsledek. Názvy jsou z cizích stránek, proto odpověď s vlastním číslem nebo odkazem zahodíme. */
 export async function askForExplanation(facts: unknown, locale: "cs" | "en"): Promise<AiResult<string>> {
   const result = await ask(
     explanationSchema,
@@ -249,7 +251,7 @@ Vycházej jen z dodaných údajů. Nepočítej rozdíly ani procenta, nic nedopl
   );
   if (!result.ok) return result;
   const text = short(result.output.text, 700);
-  if (!text || unsupportedNumbers(text, facts).length) {
+  if (!text || unsupportedNumbers(text, facts).length || unsupportedLinks(text, facts).length) {
     console.error("AI přidala údaj, který v podkladech není");
     return { ok: false, reason: "failed" };
   }

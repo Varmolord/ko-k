@@ -6,13 +6,15 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { healthRow, loadAccount, loadWallet, profileRow, walletCrypto } from "@/lib/account";
+import { withinRate } from "@/lib/rate-limit";
 import { cardProblem, isPaymentCard } from "@/lib/cards";
 import { HEALTH_CONSENT_VERSION, TERMS_VERSION } from "@/lib/consents";
+import { SIGNUP_COOKIE } from "@/lib/signup-cookie";
 import { announce, check, loadSharing, upsertItems } from "@/lib/list-server";
 import {
   allergenSchema, dietSchema, profileSchema, userDataSchema, walletItemSchema, type Health, type UserData, type WalletItem,
 } from "@/lib/schemas";
-import { providerSchema } from "@/lib/supabase/config";
+import { cookieOptions, providerSchema } from "@/lib/supabase/config";
 import { createClient, getSession } from "@/lib/supabase/server";
 
 /** Klíče chyb odpovídají překladům "account.errors". */
@@ -49,6 +51,14 @@ async function callbackUrl(next: string) {
   return `${origin}/auth/callback?next=${encodeURIComponent(next)}`;
 }
 
+/** Brzda hádání hesel a rozesílání e-mailů. Supabase vidí jen adresu serveru, jednotlivce nerozliší. */
+const busy = async () => !(await withinRate("auth", 12));
+
+/** Odkaz z e-mailu má přihlásit jen prohlížeč, ze kterého o něj někdo požádal. */
+async function rememberRequest() {
+  (await cookies()).set(SIGNUP_COOKIE, "1", { ...cookieOptions, path: "/auth", maxAge: 60 * 60 * 24 });
+}
+
 export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const supabase = await createClient();
   if (!supabase) return { error: "unavailable" };
@@ -58,6 +68,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const password = passwordSchema.safeParse(form.get("password"));
   if (!password.success) return { error: "password", email: typed };
   if (form.get("terms") !== "on") return { error: "terms", email: typed };
+  if (await busy()) return { error: "rate_limit", email: typed };
 
   const { error } = await supabase.auth.signUp({
     email: email.data,
@@ -69,14 +80,16 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   });
   // Existující e-mail neprozrazujeme, odpověď vypadá stejně jako u nového.
   if (error && error.code !== "user_already_exists") return { error: authError(error.code), email: typed };
+  await rememberRequest();
   return { done: true, email: email.data };
 }
 
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   const supabase = await createClient();
   if (!supabase) return { error: "unavailable" };
-  const email = String(form.get("email") ?? "");
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password: String(form.get("password") ?? "") });
+  const email = String(form.get("email") ?? "").slice(0, 254);
+  if (await busy()) return { error: "rate_limit", email };
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password: String(form.get("password") ?? "").slice(0, 200) });
   if (error) return { error: authError(error.code), email };
   const { data: profile } = await supabase
     .from("profiles").select("language, onboarded_at").eq("user_id", data.user.id).maybeSingle();
@@ -101,10 +114,13 @@ export async function resendConfirmation(email: string): Promise<FormState> {
   if (!supabase) return { error: "unavailable" };
   const parsed = emailSchema.safeParse(email);
   if (!parsed.success) return { error: "email" };
+  if (await busy()) return { error: "rate_limit" };
   const { error } = await supabase.auth.resend({
     type: "signup", email: parsed.data, options: { emailRedirectTo: await callbackUrl("/pruvodce") },
   });
-  return error ? { error: authError(error.code) } : { done: true };
+  if (error) return { error: authError(error.code) };
+  await rememberRequest();
+  return { done: true };
 }
 
 export async function requestReset(_: FormState, form: FormData): Promise<FormState> {
@@ -112,10 +128,13 @@ export async function requestReset(_: FormState, form: FormData): Promise<FormSt
   if (!supabase) return { error: "unavailable" };
   const email = emailSchema.safeParse(form.get("email"));
   if (!email.success) return { error: "email", email: String(form.get("email") ?? "") };
+  if (await busy()) return { error: "rate_limit", email: email.data };
   const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
     redirectTo: await callbackUrl("/ucet/nove-heslo"),
   });
-  return error ? { error: authError(error.code), email: email.data } : { done: true, email: email.data };
+  if (error) return { error: authError(error.code), email: email.data };
+  await rememberRequest();
+  return { done: true, email: email.data };
 }
 
 export async function updatePassword(_: FormState, form: FormData): Promise<FormState> {
@@ -125,7 +144,11 @@ export async function updatePassword(_: FormState, form: FormData): Promise<Form
   if (!password.success) return { error: "password" };
   if (form.get("password") !== form.get("again")) return { error: "mismatch" };
   const { error } = await session.supabase.auth.updateUser({ password: password.data });
-  return error ? { error: authError(error.code) } : { done: true };
+  if (error) return { error: authError(error.code) };
+  // Kdo se do účtu dostal se starým heslem, tímhle o přístup přijde.
+  const { error: others } = await session.supabase.auth.signOut({ scope: "others" });
+  if (others) console.error("Ostatní zařízení se neodhlásila:", others.code);
+  return { done: true };
 }
 
 /** Přesměruje až klient, nejdřív totiž maže data ze zařízení. */
@@ -142,7 +165,7 @@ async function write(run: (session: NonNullable<Awaited<ReturnType<typeof getSes
     await run(session);
     return { ok: true };
   } catch (error) {
-    console.error("Zápis selhal:", error instanceof Error ? error.message : "neznámá chyba");
+    console.error("Zápis selhal:", !(error instanceof Error) ? "neznámá chyba" : error.name === "ZodError" ? "neplatný vstup" : error.message);
     return { ok: false };
   }
 }

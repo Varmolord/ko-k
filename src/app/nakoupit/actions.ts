@@ -42,7 +42,8 @@ export async function suggestIdeas(input: unknown, profileInput: unknown): Promi
 
 export async function findProducts(input: unknown): Promise<OffProduct[] | null> {
   const text = query.safeParse(input);
-  return text.success ? searchProducts(text.data) : [];
+  if (!text.success) return [];
+  return (await withinRate("products", 20)) ? searchProducts(text.data) : null;
 }
 
 const link = z.string().trim().max(2000);

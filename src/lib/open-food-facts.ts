@@ -1,6 +1,8 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import { allowedImage, dbOfRedirect, productDbIds, productDbs, type ProductDb } from "./product-db";
+import { serverSlot } from "./rate-limit";
 import { allergenSchema, type Allergen } from "./schemas";
 
 /**
@@ -96,20 +98,29 @@ const BASE = process.env.OFF_BASE_URL || "https://search.openfoodfacts.org";
 
 const headers = { "User-Agent": `Kosik/0.4 (${process.env.OPERATOR_EMAIL || "https://github.com/Varmolord/ko-k"})` };
 
+/** Databáze povoluje 15 čtení a 10 hledání za minutu na adresu serveru. Jinak nás zablokuje všechny. */
+const slots = { read: 15, search: 10 } as const;
+class NotFound extends Error {}
+
+/** Odpověď se drží den a do limitu se počítá jen skutečný dotaz. Chyba se do mezipaměti neuloží. */
+const ask = unstable_cache(async (url: string, kind: keyof typeof slots): Promise<{ location: string | null; json: unknown }> => {
+  if (!serverSlot(`off-${kind}`, slots[kind])) throw new Error("vyčerpaný limit dotazů");
+  const response = await fetch(url, { headers, signal: AbortSignal.timeout(8000), redirect: "manual", cache: "no-store" });
+  if (response.status === 404) throw new NotFound();
+  if (response.status >= 300 && response.status < 400) return { location: response.headers.get("location") ?? "", json: null };
+  if (!response.ok) throw new Error(String(response.status));
+  return { location: null, json: await response.json() };
+}, ["open-food-facts"], { revalidate: 86_400 });
+
 async function query(search: string, extra: Record<string, string> = {}): Promise<OffProduct[] | null> {
   const params = new URLSearchParams({
     q: `${search} countries:"en:czech-republic"`, langs: "cs,en", page_size: "12",
     fields: Object.keys(hitSchema.shape).join(","), ...extra,
   });
   try {
-    const response = await fetch(`${BASE}/search?${params}`, {
-      headers,
-      signal: AbortSignal.timeout(8000),
-      redirect: "error",
-      next: { revalidate: 86_400 },
-    });
-    if (!response.ok) throw new Error(String(response.status));
-    return parseHits(await response.json());
+    const { location, json } = await ask(`${BASE}/search?${params}`, "search");
+    if (location !== null) throw new Error("nečekané přesměrování");
+    return parseHits(json);
   } catch (error) {
     console.error("Open Food Facts neodpovídá:", error instanceof Error ? error.message : "chyba");
     return null;
@@ -163,20 +174,15 @@ export async function productByCode(code: string, first: ProductDb = "food"): Pr
   let db = first;
   try {
     for (let hop = 0; hop < 2; hop++) {
-      const response = await fetch(`${process.env.OFF_BASE_URL || `https://world.${productDbs[db].site}`}/api/v3/product/${code}?product_type=all&fields=${detailFields}`, {
-        headers, signal: AbortSignal.timeout(8000), redirect: "manual", next: { revalidate: 86_400 },
-      });
-      if (response.status === 404) return undefined;
-      const target = response.status >= 300 && response.status < 400 ? dbOfRedirect(response.headers.get("location")) : null;
-      if (target && target !== db) {
-        db = target;
-        continue;
-      }
-      if (!response.ok) throw new Error(String(response.status));
-      return parseDetail(await response.json(), code, db);
+      const { location, json } = await ask(`${process.env.OFF_BASE_URL || `https://world.${productDbs[db].site}`}/api/v3/product/${code}?product_type=all&fields=${detailFields}`, "read");
+      if (location === null) return parseDetail(json, code, db);
+      const target = dbOfRedirect(location);
+      if (!target || target === db) throw new Error("nečekané přesměrování");
+      db = target;
     }
     throw new Error("opakované přesměrování");
   } catch (error) {
+    if (error instanceof NotFound) return undefined;
     console.error(`${productDbs[db].name} neodpovídá:`, error instanceof Error ? error.message : "chyba");
     return null;
   }

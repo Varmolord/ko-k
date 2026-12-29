@@ -42,7 +42,7 @@ export const aiCouponsSchema = z.object({
 });
 export type AiCoupon = z.infer<typeof aiCouponsSchema>["coupons"][number];
 
-const text = (value: string | null, max: number) => value?.replace(/\s+/g, " ").trim().slice(0, max) || null;
+const text = (value: string | null, max: number) => value?.replace(/[\p{Cc}\p{Cf}]/gu, " ").replace(/\s+/g, " ").trim().slice(0, max) || null;
 const isDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
 const safeDate = (value: string | null) => {
   try {

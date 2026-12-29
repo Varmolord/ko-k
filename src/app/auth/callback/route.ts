@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { safePath } from "@/lib/safe-path";
+import { SIGNUP_COOKIE } from "@/lib/signup-cookie";
 import { createClient } from "@/lib/supabase/server";
 
 const otpType = z.enum(["email", "signup", "recovery"]);
@@ -24,6 +25,15 @@ export async function GET(request: NextRequest) {
   if (tokenHash && type) {
     const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
     if (error) return go("/ucet/prihlaseni?stav=odkaz");
+    // Cizí odkaz by jinak přihlásil do cizího účtu a data hosta by se do něj sama převedla. Účet s profilem
+    // se na převod ptá, nový necháme jen ověřit a přihlášení je na člověku. Odkazy s "code" hlídá Supabase.
+    if (!request.cookies.has(SIGNUP_COOKIE)) {
+      const { data, error: unread } = await supabase.from("profiles").select("user_id").maybeSingle();
+      if (unread || !data) {
+        await supabase.auth.signOut({ scope: "local" });
+        return go("/ucet/prihlaseni?stav=odkaz");
+      }
+    }
     next = type === "recovery" ? "/ucet/nove-heslo" : "/pruvodce";
   } else if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);

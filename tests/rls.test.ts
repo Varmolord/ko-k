@@ -5,29 +5,33 @@ import { beforeAll, describe, expect, it } from "vitest";
 const ANNA = "00000000-0000-4000-8000-000000000001";
 const BOB = "00000000-0000-4000-8000-000000000002";
 const db = new PGlite();
+const migrations = readdirSync("supabase/migrations").sort();
+const HARDENING = migrations.find((f) => f.endsWith("_hardening.sql"))!;
+const sql = (file: string) => readFileSync(`supabase/migrations/${file}`, "utf8");
+/** Minimální náhrada prostředí Supabase, včetně starých štědrých výchozích práv. */
+const SUPABASE = `
+  create role anon; create role authenticated;
+  create schema auth;
+  create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}');
+  create function auth.uid() returns uuid language sql stable as
+    $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  grant usage on schema auth, public to anon, authenticated;
+  alter default privileges in schema public grant all on tables to anon, authenticated;
+  alter default privileges in schema public grant execute on functions to anon, authenticated;
+`;
 
 /** Spustí dotaz stejně jako Supabase Data API: v roli a s identitou uživatele. */
-async function as<T>(user: string | null, sql: string, params: unknown[] = []): Promise<T[]> {
+async function as<T>(user: string | null, query: string, params: unknown[] = []): Promise<T[]> {
   return db.transaction(async (tx) => {
     await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [user ?? ""]);
     await tx.exec(`set local role ${user ? "authenticated" : "anon"}`);
-    return (await tx.query<T>(sql, params)).rows;
+    return (await tx.query<T>(query, params)).rows;
   });
 }
 
 beforeAll(async () => {
-  // Minimální náhrada prostředí Supabase, včetně starých štědrých výchozích práv.
-  await db.exec(`
-    create role anon; create role authenticated;
-    create schema auth;
-    create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}');
-    create function auth.uid() returns uuid language sql stable as
-      $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-    grant usage on schema auth, public to anon, authenticated;
-    alter default privileges in schema public grant all on tables to anon, authenticated;
-    alter default privileges in schema public grant execute on functions to anon, authenticated;
-  `);
-  for (const file of readdirSync("supabase/migrations").sort()) await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
+  await db.exec(SUPABASE);
+  for (const file of migrations) await db.exec(sql(file));
   await db.query("insert into auth.users (id, raw_user_meta_data) values ($1, $2), ($3, '{}')", [
     ANNA, { terms_version: "v1", marketing: "true" }, BOB,
   ]);
@@ -53,6 +57,31 @@ describe("RLS", () => {
     expect((await as(ANNA, `select * from ${table}`)).length).toBeGreaterThan(0);
     expect(await as(BOB, `select * from ${table}`)).toEqual([]);
     await expect(as(null, `select * from ${table}`)).rejects.toThrow(/permission denied/);
+  });
+
+  it("tabulky mají jen práva, která aplikace potřebuje, a nikdo nesmí obejít RLS přes TRUNCATE", async () => {
+    const { rows } = await db.query<{ t: string; g: string; p: string }>(
+      `select table_name as t, grantee as g, string_agg(privilege_type, ',' order by privilege_type) as p
+       from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated', 'PUBLIC') group by 1, 2 order by 1`,
+    );
+    const all = "DELETE,INSERT,SELECT,UPDATE";
+    expect(rows).toEqual([
+      ...["coupon_votes", "health_profiles", "list_items"].map((t) => ({ t, g: "authenticated", p: all })),
+      { t: "list_sync", g: "authenticated", p: "INSERT,SELECT,UPDATE" },
+      ...["profiles", "wallet_items"].map((t) => ({ t, g: "authenticated", p: all })),
+      { t: "consents", g: "authenticated", p: "SELECT" },
+    ].sort((x, y) => x.t.localeCompare(y.t)));
+  });
+  it("každá funkce má pevný search_path a host smí volat jen to, co má", async () => {
+    const { rows } = await db.query<{ name: string; definer: boolean; config: string[] | null; anon: boolean; user: boolean }>(
+      `select proname as name, prosecdef as definer, proconfig as config, has_function_privilege('anon', oid, 'execute') as anon,
+              has_function_privilege('authenticated', oid, 'execute') as user
+       from pg_proc where pronamespace = 'public'::regnamespace order by proname`,
+    );
+    for (const f of rows) expect(f.config, f.name).toEqual(['search_path=""']);
+    const callable = (who: "anon" | "user") => rows.filter((f) => f[who] && f.definer).map((f) => f.name);
+    expect(callable("anon")).toEqual(["consume_ai_quota", "coupon_vote_counts", "shared_list_sync"]);
+    expect(callable("user")).toEqual(["consume_ai_quota", "coupon_vote_counts", "delete_own_account", "shared_list_sync"]);
   });
 
   it("cizí data nejde změnit, smazat ani vložit cizím jménem", async () => {
@@ -113,6 +142,20 @@ describe("sdílení seznamu", () => {
     expect(await as(BOB, "select name from list_items")).toEqual([{ name: "Bobovo" }]);
     await as(BOB, "delete from list_items");
   });
+  it("tvar množství hlídá i při zápisu mimo aplikaci, jinak by majiteli rozbil účet", async () => {
+    const use = { dish: "Bábovka", amount: 250, unit: "g" };
+    expect((await sync(token, [{ ...row, uses: [use] }]))!.items).toHaveLength(2);
+    for (const uses of [[{ dish: 5 }], [{ ...use, amount: "250" }], [{ ...use, amount: 0 }], [{ ...use, unit: "kg" }], [{ ...use, dish: " " }], ["x"], [null], {}, [use, {}]]) {
+      await expect(sync(token, [{ ...row, uses }]), JSON.stringify(uses)).rejects.toThrow(/check constraint/);
+    }
+    await sync(token, [], [row.id]);
+  });
+  it("přes odkaz nejde seznam přeplnit", async () => {
+    const many = (n: number) => Array.from({ length: n }, () => ({ ...row, id: crypto.randomUUID() }));
+    await expect(sync(token, many(500))).rejects.toThrow(/list is full/);
+    await expect(sync(token, many(501))).rejects.toThrow(/too many items/);
+    expect((await sync(token))!.items).toHaveLength(1);
+  });
   it("neplatná data odmítne a po zrušení odkaz hned přestane platit", async () => {
     await expect(sync(token, [{ ...row, quantity: 0 }])).rejects.toThrow(/check constraint/);
     await as(ANNA, "update list_sync set share_token = null");
@@ -146,6 +189,15 @@ describe("omezení a smazání účtu", () => {
     await expect(as(BOB, "insert into profiles (household_size) values (0)")).rejects.toThrow(/check constraint/);
     await expect(as(BOB, "insert into profiles (goals) values ('{hack}')")).rejects.toThrow(/check constraint/);
   });
+  it("počet řádků na účet má strop i při přímém volání databáze", async () => {
+    const fill = (n: number) => as(BOB, "insert into list_items (id, name, category) select gen_random_uuid(), 'x', 'other' from generate_series(1, $1::int)", [n]);
+    await fill(1000);
+    await expect(fill(1)).rejects.toThrow(/too many rows/);
+    await as(BOB, "update list_items set done = true");
+    await as(BOB, "delete from list_items");
+    await expect(as(BOB, "insert into wallet_items (id, kind, secret) select gen_random_uuid(), 'card', 'v1.a.b' from generate_series(1, 601)")).rejects.toThrow(/too many rows/);
+    await expect(as(BOB, "insert into consents (kind, granted, version) select 'marketing', true, 'v1' from generate_series(1, 1001)")).rejects.toThrow(/too many rows/);
+  });
   it("smaže jen vlastní účet a všechna jeho data", async () => {
     await expect(as(null, "select delete_own_account()")).rejects.toThrow(/permission denied/);
     await as(ANNA, "select delete_own_account()");
@@ -174,10 +226,35 @@ describe("limity AI", () => {
     await db.query("delete from ai_usage where subject = $1", [BOB]);
     expect(await take(BOB)).toBe(true);
   });
+  it("náhodné klíče po vyčerpání nezakládají řádky a odmítnutý host neubírá ostatním", async () => {
+    await db.exec("delete from ai_usage");
+    for (let i = 0; i < 20; i++) await take(null, "stejný");
+    expect((await db.query("select used from ai_usage where subject = 'all:guests'")).rows).toEqual([{ used: 3 }]);
+    for (let i = 0; i < 100; i++) await take(null, `n${i}`);
+    expect((await db.query("select used from ai_usage where subject = 'all:guests'")).rows).toEqual([{ used: 60 }]);
+    expect((await db.query<{ n: number }>("select count(*)::int as n from ai_usage")).rows[0]!.n).toBe(59);
+  });
+  it("souběžné dotazy limit nepřekročí", async () => {
+    await db.exec("delete from ai_usage");
+    expect((await Promise.all(Array.from({ length: 30 }, () => take(BOB)))).filter(Boolean)).toHaveLength(20);
+  });
   it("počítadlo nejde číst ani přepsat", async () => {
     for (const user of [null, BOB]) {
       await expect(as(user, "select * from ai_usage")).rejects.toThrow(/permission denied/);
       await expect(as(user, "delete from ai_usage")).rejects.toThrow(/permission denied/);
     }
+  });
+});
+
+describe("zpevňující migrace", () => {
+  const optional = migrations.filter((f) => /uses|wallet|sharing/.test(f));
+  it("projde i bez nepovinných migrací, po nich znovu a opakovaně", async () => {
+    const fresh = new PGlite();
+    await fresh.exec(SUPABASE);
+    for (const file of migrations.filter((f) => !optional.includes(f) && f <= HARDENING)) await fresh.exec(sql(file));
+    for (const file of [...optional, HARDENING, HARDENING]) await fresh.exec(sql(file));
+    const { rows } = await fresh.query("select tgname from pg_trigger where tgname = 'row_limit'");
+    expect(rows).toHaveLength(4);
+    await fresh.close();
   });
 });

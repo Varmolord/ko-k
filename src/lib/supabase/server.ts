@@ -1,13 +1,14 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { supabaseConfig } from "./config";
+import { cookieOptions, supabaseConfig } from "./config";
 
 /** Klient jménem přihlášeného uživatele. Vždy platí RLS, servisní klíč aplikace nepoužívá. */
 export async function createClient() {
   if (!supabaseConfig) return null;
   const store = await cookies();
   return createServerClient(supabaseConfig.url, supabaseConfig.key, {
+    cookieOptions,
     cookies: {
       getAll: () => store.getAll(),
       setAll: (items) => {
