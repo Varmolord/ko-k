@@ -387,7 +387,10 @@
     "elsewhere": "{count, plural, one {# item is planned for another store.} other {# items are planned for another store.}}",
     "memberHint": "This list belongs to {owner}. You'll both see what you tick or add right away.",
     "leaveMember": "Leave this list",
-    "leaveFailed": "Leaving didn't work. Try again once you're online."
+    "leaveFailed": "Leaving didn't work. Try again once you're online.",
+    "tickAll": "Tick everything",
+    "untickAll": "Untick everything",
+    "inCart": "in the basket"
   },
   "wallet": {
     "title": "Wallet",
@@ -1287,7 +1290,9 @@
       "text": "Only this device remembers what you often add to your list. We then offer it in one tap.",
       "clear": "Clear history",
       "cleared": "History cleared."
-    }
+    },
+    "tickedAll": "Everything is ticked",
+    "untickedAll": "Everything is back to buy"
   },
   "recipe": {
     "label": "Type a dish or paste a recipe link",
@@ -1440,7 +1445,7 @@
   "finish": {
     "open": "Finish shopping ({count})",
     "title": "Finish shopping",
-    "text": "{count, plural, one {# bought item will move to your history.} other {# bought items will move to your history.}}",
+    "text": "{count, plural, =0 {Nothing is ticked yet.} one {# bought item will move to your history.} other {# bought items will move to your history.}}",
     "left": "{count, plural, one {The remaining # item stays on the list.} other {The remaining # items stay on the list.}}",
     "paid": "How much did it cost?",
     "optional": "Optional. It helps you keep track of spending.",
@@ -1448,7 +1453,10 @@
     "sumPart": "{count, plural, one {{price} by known prices, # item has no price.} other {{price} by known prices, # items have no price.}}",
     "noStore": "Leave out",
     "save": "Save purchase",
-    "saved": "The purchase is in your history."
+    "saved": "The purchase is in your history.",
+    "forgot": "These aren't ticked. Do you have any of them?",
+    "all": "I have everything",
+    "none": "Clear selection"
   },
   "history": {
     "title": "Purchase history",
@@ -1476,7 +1484,15 @@
     "addPaid": "Add",
     "changePaid": "Edit",
     "savePaid": "Save amount",
-    "remove": "Delete this purchase"
+    "remove": "Delete this purchase",
+    "leftCount": "{count, plural, one {# not bought} other {# not bought}}",
+    "left": "Not ticked",
+    "leftHint": "These were on the list, but nobody ticked them while shopping.",
+    "mark": "Bought",
+    "markOne": "Bought: {name}",
+    "markAll": "Everything was bought",
+    "marked": "{count, plural, one {# item is} other {# items are}} now marked as bought.",
+    "pickAgain": "Choose what to put back on the list."
   },
   "restock": {
     "title": "Running out of something?",

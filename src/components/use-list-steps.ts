@@ -6,7 +6,7 @@ import type { ListItem } from "@/lib/schemas";
 import type { NewItem } from "@/lib/shopping-list";
 
 /** Přidání a odebrání, která řeknou, co se stalo, a jdou vrátit. */
-export function useListSteps({ addItems, removeItems, removeUses }: Pick<ItemActions, "addItems" | "removeItems" | "removeUses">) {
+export function useListSteps({ addItems, removeItems, removeUses, setDone }: Pick<ItemActions, "addItems" | "removeItems" | "removeUses" | "setDone">) {
   const t = useTranslations("comfort");
   const { total } = useAmounts();
   const undoable = (text: string, undo: Undo) => notice.show(text, { label: t("undo"), run: undo });
@@ -28,6 +28,7 @@ export function useListSteps({ addItems, removeItems, removeUses }: Pick<ItemAct
   };
   return {
     add,
+    tickAll: (items: ListItem[], done: boolean) => undoable(t(done ? "tickedAll" : "untickedAll"), setDone(items.map((i) => i.id), done)),
     remove: (items: { id: string; name: string }[]) => {
       const undo = removeItems(items.map((i) => i.id));
       undoable(items.length === 1 ? t("removed", { name: items[0]!.name }) : t("removedMany", { count: items.length }), undo);

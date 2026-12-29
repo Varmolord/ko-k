@@ -16,6 +16,8 @@ export type ItemActions = {
   addAgain: (items: PurchasedItem[]) => Undo;
   updateItem: (id: string, patch: ItemPatch) => void;
   removeItems: (ids: string[]) => Undo;
+  /** Odškrtne nebo vrátí víc věcí naráz. */
+  setDone: (ids: string[], done: boolean) => Undo;
   /** Odebere surovinu jen pro vybraná jídla. Když žádné nezbude, zmizí celá. */
   removeUses: (id: string, dishes: string[]) => Undo;
 };
@@ -107,6 +109,15 @@ export function itemActions(all: () => ListItem[], change: Change, listId: strin
       };
     },
     removeItems,
+    setDone: (ids, done) => {
+      const set = (wanted: string[], value: boolean) => {
+        const save = get().filter((i) => wanted.includes(i.id) && i.done !== value).map((i) => ({ ...i, done: value }));
+        if (save.length) change({ save });
+        return save.map((i) => i.id);
+      };
+      const changed = set(ids, done);
+      return () => void set(changed, !done);
+    },
   };
 }
 export const storeActions = (store: ListStore, listId: string | null = null) => itemActions(() => store.get().items, store.change, listId);

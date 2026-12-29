@@ -387,7 +387,10 @@
     "elsewhere": "{count, plural, one {# věc máš zapsanou pro jiný obchod.} few {# věci máš zapsané pro jiný obchod.} other {# věcí máš zapsaných pro jiný obchod.}}",
     "memberHint": "Seznam patří uživateli {owner}. Co odškrtneš nebo přidáš, uvidíte oba hned.",
     "leaveMember": "Odejít ze seznamu",
-    "leaveFailed": "Odejít se nepovedlo. Zkus to znovu po připojení."
+    "leaveFailed": "Odejít se nepovedlo. Zkus to znovu po připojení.",
+    "tickAll": "Zaškrtnout všechno",
+    "untickAll": "Odškrtnout všechno",
+    "inCart": "v košíku"
   },
   "wallet": {
     "title": "Peněženka",
@@ -1287,7 +1290,9 @@
       "text": "Co na seznam často přidáváš, si pamatuje jen tohle zařízení. Nabídneme ti to pak na jedno ťuknutí.",
       "clear": "Vymazat historii",
       "cleared": "Historie je vymazaná."
-    }
+    },
+    "tickedAll": "Všechno je zaškrtnuté",
+    "untickedAll": "Všechno je zase k nákupu"
   },
   "recipe": {
     "label": "Napiš jídlo, nebo vlož odkaz na recept",
@@ -1440,7 +1445,7 @@
   "finish": {
     "open": "Dokončit nákup ({count})",
     "title": "Dokončit nákup",
-    "text": "{count, plural, one {# koupená věc se přesune do historie.} few {# koupené věci se přesunou do historie.} other {# koupených věcí se přesune do historie.}}",
+    "text": "{count, plural, =0 {Zatím nic není zaškrtnuté.} one {# koupená věc se přesune do historie.} few {# koupené věci se přesunou do historie.} other {# koupených věcí se přesune do historie.}}",
     "left": "{count, plural, one {Zbylá # věc zůstane na seznamu.} few {Zbylé # věci zůstanou na seznamu.} other {Zbylých # věcí zůstane na seznamu.}}",
     "paid": "Kolik to stálo?",
     "optional": "Nemusíš vyplňovat. Hodí se to pro přehled útraty.",
@@ -1448,7 +1453,10 @@
     "sumPart": "{count, plural, one {Podle známých cen {price}, u # věci cena chybí.} few {Podle známých cen {price}, u # věcí cena chybí.} other {Podle známých cen {price}, u # věcí cena chybí.}}",
     "noStore": "Neuvádět",
     "save": "Uložit nákup",
-    "saved": "Nákup je v historii."
+    "saved": "Nákup je v historii.",
+    "forgot": "Tohle není zaškrtnuté. Máš z toho něco?",
+    "all": "Mám všechno",
+    "none": "Zrušit výběr"
   },
   "history": {
     "title": "Historie nákupů",
@@ -1476,7 +1484,15 @@
     "addPaid": "Doplnit",
     "changePaid": "Upravit",
     "savePaid": "Uložit částku",
-    "remove": "Smazat tenhle nákup"
+    "remove": "Smazat tenhle nákup",
+    "leftCount": "{count, plural, one {# nekoupená} few {# nekoupené} other {# nekoupených}}",
+    "left": "Nezaškrtnuté",
+    "leftHint": "Bylo to na seznamu, ale při nákupu to nikdo nezaškrtl.",
+    "mark": "Koupeno",
+    "markOne": "Koupeno: {name}",
+    "markAll": "Všechno je koupené",
+    "marked": "{count, plural, one {# věc je} few {# věci jsou} other {# věcí je}} mezi koupenými.",
+    "pickAgain": "Vyber, co chceš dát znovu na seznam."
   },
   "restock": {
     "title": "Nedochází ti něco?",

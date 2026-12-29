@@ -4,14 +4,14 @@ import { addDays } from "@/lib/dates";
 import { remember, runningOut, type HistoryEntry } from "@/lib/frequent";
 import { itemActions } from "@/lib/item-actions";
 import { emptyOutbox, overlay } from "@/lib/list-sync";
-import { readItems, type ListItem, type Purchase, type PurchasedItem } from "@/lib/schemas";
+import { purchaseSchema, readItems, type ListItem, type Purchase, type PurchasedItem } from "@/lib/schemas";
 
 const CHATA = "11111111-1111-4111-8111-111111111111";
 let n = 0;
 const item = (name: string, over: Partial<ListItem> = {}): ListItem => ({
   id: `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`, name, category: "other", quantity: 1, store: null, done: false, uses: [], listId: null, price: null, ...over,
 });
-const bought = (name: string, over: Partial<PurchasedItem> = {}): PurchasedItem => ({ name, category: "other", quantity: 1, uses: [], price: null, ...over });
+const bought = (name: string, over: Partial<PurchasedItem> = {}): PurchasedItem => ({ name, category: "other", quantity: 1, uses: [], price: null, bought: true, ...over });
 const purchase = (date: string, items: PurchasedItem[], over: Partial<Purchase> = {}): Purchase => ({ id: crypto.randomUUID(), date, list: null, store: null, total: null, items, ...over });
 const use = (dish: string, amount: number) => ({ dish, amount, unit: "g" as const });
 const lists = (items: ListItem[], listId: string | null = null) => {
@@ -45,6 +45,29 @@ describe("na kolik nákup vyjde", () => {
   it("přečte české i anglické zápisy částky a nesmysl odmítne", () => {
     expect(["34,90", "1 234,5 Kč", "12.5", "20,-", "0", ""].map((x) => parsePrice(x))).toEqual([34.9, 1234.5, 12.5, 20, 0, null]);
     expect(["abc", "-5", "1,234", "1e5", "100001", "1.2.3"].map((x) => parsePrice(x))).toEqual(Array(6).fill(undefined));
+  });
+});
+
+describe("zapomenuté odškrtnutí", () => {
+  it("neodškrtnutá věc je v historii zvlášť a ceny neovlivní", () => {
+    const open = item("Eidam", { price: 60 });
+    const [left] = purchasedItems([open], new Map(), false);
+    expect(left).toEqual(bought("Eidam", { price: 60, bought: false, id: open.id }));
+    expect(lastPrices([purchase("2026-12-29", [left!])]).size).toBe(0);
+    expect(lastPrices([purchase("2026-12-29", [{ ...left!, bought: true }])]).get("eidam")).toBe(60);
+  });
+  it("starší nákupy bez příznaku jsou celé koupené", () => {
+    const { bought: _, ...old } = bought("Mléko");
+    expect(_).toBe(true);
+    expect(purchaseSchema.parse({ ...purchase("2026-12-01", []), items: [old] }).items[0]!.bought).toBe(true);
+  });
+  it("zaškrtnout všechno jde vrátit a co už bylo v košíku, tam zůstane", () => {
+    const [a, b] = [item("a", { done: true }), item("b")];
+    const list = lists([a, b]);
+    const undo = list.setDone([a.id, b.id], true);
+    expect(list.all().every((i) => i.done)).toBe(true);
+    undo();
+    expect(list.all()).toEqual([a, b]);
   });
 });
 

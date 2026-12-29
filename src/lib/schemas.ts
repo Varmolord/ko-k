@@ -257,7 +257,12 @@ export const purchaseSchema = z.object({
   store: z.string().max(60).nullable(),
   /** Kolik člověk opravdu zaplatil. null = neuvedeno. */
   total: z.number().min(0).max(1_000_000).nullable(),
-  items: z.array(listItemSchema.pick({ name: true, category: true, quantity: true, uses: true, price: true })).min(1).max(500),
+  items: z.array(listItemSchema.pick({ name: true, category: true, quantity: true, uses: true, price: true }).extend({
+    /** false = na seznamu byla, ale nikdo ji neodškrtl. Ukazuje se zvlášť a ceny ani počty neovlivní. */
+    bought: z.boolean().default(true),
+    /** Která položka seznamu to byla, aby šla dodatečně označit za koupenou. */
+    id: z.uuid().optional(),
+  })).min(1).max(500),
 });
 export type Purchase = z.infer<typeof purchaseSchema>;
 export type PurchasedItem = Purchase["items"][number];

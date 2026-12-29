@@ -127,6 +127,11 @@
   .tick:checked { @apply border-primary bg-primary; }
   .tick:checked::before { opacity: 1; }
   .tick-square { border-radius: 9px; }
+  /* Odškrtnuto na seznamu: zelená znamená "mám", barva akce zůstává tlačítkům. */
+  .tick-done:checked { @apply border-positive bg-positive; animation: tick-pop 260ms ease-out; }
+  .tick-done::before { background: var(--card); }
+  .in-cart { background: color-mix(in oklab, var(--positive) 15%, var(--card)); }
+  @keyframes tick-pop { 40% { transform: scale(1.18); } }
   @media (forced-colors: active) { .tick { appearance: auto; } .tick::before { content: none; } }
 }
 

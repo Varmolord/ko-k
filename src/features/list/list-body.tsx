@@ -25,6 +25,7 @@ import { RemoveUses } from "./remove-uses";
 import { Stepper } from "./stepper";
 import { StoreMode } from "./store-mode";
 import { StorePicker } from "./store-picker";
+import { TickAll } from "./tick-all";
 import { useAmounts } from "./use-amounts";
 import { shopStore, wasOpen } from "./use-back-to-close";
 
@@ -32,7 +33,7 @@ import { shopStore, wasOpen } from "./use-back-to-close";
 export function ListBody({ title, level = 1, items, actions, state, note, lead, below, adder, empty, action, heading, listName = null, lists, coupons = [], shopping = false, onShoppingEnd, load }: {
   title: string; level?: 1 | 2; items: ListItem[]; actions: ItemActions; state?: ListState; note?: ReactNode; lead?: ReactNode; /** Odkaz pod nadpisem. */ below?: ReactNode;
   /** Vlastní způsob přidávání místo pole. Dostane vybraný obchod. */
-  adder?: (store: string | null) => ReactNode; empty: ReactNode;
+  adder?: { button: (store: string | null) => ReactNode; dialog: NonNullable<Parameters<typeof StoreMode>[0]["addDialog"]> }; empty: ReactNode;
   /** Tlačítka vedle nadpisu. */
   action?: ReactNode;
   /** Vlastní nadpis místo obyčejného `title`. */
@@ -73,7 +74,7 @@ export function ListBody({ title, level = 1, items, actions, state, note, lead, 
     setPicking(false);
     setInStore(true);
   };
-  const finished = finishing === false ? [] : inside(finishing).filter((i) => i.done);
+  const finished = finishing === false ? [] : inside(finishing);
   const bought = shown.filter((i) => i.done);
   const done = bought.length;
   const total = basketTotal(shown, prices);
@@ -93,12 +94,15 @@ export function ListBody({ title, level = 1, items, actions, state, note, lead, 
             )}
           </p>
         )}
-        {below}
+        <div className="flex flex-wrap items-center gap-x-5">
+          {below}
+          {shown.length > 0 && <TickAll items={shown} steps={steps} />}
+        </div>
       </div>
       <p role="status" className="rounded-md bg-secondary px-4 py-3 font-semibold empty:hidden">{state?.status === "offline" && t(isEmpty(state.outbox) ? "list.offline" : "list.pending")}</p>
 
       <div className={cn("items-start gap-5", adder ? "flex flex-wrap gap-3 *:[button]:flex-auto sm:*:[button]:flex-none" : "grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-4")}>
-        {adder ? adder(current) : <QuickAdd label={t("list.newItem")} placeholder={t("list.placeholder")} store={current} askCategory onAdd={steps.add} className={shown.length > done ? undefined : "lg:col-span-2"} />}
+        {adder ? adder.button(current) : <QuickAdd label={t("list.newItem")} placeholder={t("list.placeholder")} store={current} askCategory onAdd={steps.add} className={shown.length > done ? undefined : "lg:col-span-2"} />}
         {stores.length > 0 && (
           <fieldset className={cn("-mx-4 min-w-0 overflow-x-auto px-4 py-1 lg:col-span-2 [scrollbar-width:none]", adder && "order-last basis-full")}>
             <legend className="sr-only">{t("list.store")}</legend>
@@ -122,7 +126,7 @@ export function ListBody({ title, level = 1, items, actions, state, note, lead, 
             return (
               <section key={c} className="grid gap-2">
                 <h2 className="text-lg">{t(`categories.${c}`)}</h2>
-                <ul className="rounded-lg bg-card py-1">
+                <ul className="overflow-hidden rounded-lg bg-card py-1">
                   {group.map((i) => <Row key={i.id} item={i} steps={steps} updateItem={actions.updateItem} stores={stores} lists={lists} price={linePrice(i, prices)} showStore={!current} coupon={i.done ? undefined : coupons.find((k) => couponFits(k, i))} />)}
                 </ul>
               </section>
@@ -134,10 +138,10 @@ export function ListBody({ title, level = 1, items, actions, state, note, lead, 
       {note}
 
       {inStore && (
-        <StoreMode name={title} items={inside(shop)} elsewhere={items.length - inside(shop).length} store={shop} updateItem={actions.updateItem} steps={steps} load={load} onClose={() => { setInStore(false); onShoppingEnd?.(); }} onFinish={() => setFinishing(shop)} />
+        <StoreMode name={title} items={inside(shop)} elsewhere={items.length - inside(shop).length} store={shop} updateItem={actions.updateItem} steps={steps} load={load} onClose={() => { setInStore(false); onShoppingEnd?.(); }} onFinish={() => setFinishing(shop)} addDialog={adder?.dialog} />
       )}
       {picking && <StorePicker stores={stores} onPick={go} onClose={() => { setPicking(false); onShoppingEnd?.(); }} />}
-      {finishing !== false && finished.length > 0 && <FinishDialog items={finished} left={items.length - finished.length} listName={listName} store={finishing} stores={stores} removeItems={actions.removeItems} onClose={() => setFinishing(false)} />}
+      {finishing !== false && finished.length > 0 && <FinishDialog items={finished} listName={listName} store={finishing} stores={stores} removeItems={actions.removeItems} onClose={() => setFinishing(false)} />}
     </div>
   );
 }
@@ -155,15 +159,15 @@ function Row({ item, coupon, stores, lists, price, showStore, updateItem, steps 
   const dishes = [...new Set(uses.map((u) => u.dish))];
   const [open, setOpen] = useState<"edit" | "remove" | null>(null);
   return (
-    <li className="flex items-center gap-1 py-1.5 pr-1 pl-3 max-[24rem]:pl-2">
-      <label className={cn("flex min-h-12 shrink-0 cursor-pointer items-center gap-3 max-[24rem]:gap-2", item.done && "opacity-70")}>
-        <input type="checkbox" aria-label={name} checked={item.done} onChange={(e) => updateItem(item.id, { done: e.target.checked })} className="tick" />
-        <Tile name={name} category={item.category} className="max-[24rem]:size-10" />
+    <li className={cn("flex items-center gap-1 py-1.5 pr-1 pl-3 transition-colors max-[24rem]:pl-2", item.done && "in-cart")}>
+      <label className="flex min-h-12 shrink-0 cursor-pointer items-center gap-3 max-[24rem]:gap-2">
+        <input type="checkbox" aria-label={name} checked={item.done} onChange={(e) => updateItem(item.id, { done: e.target.checked })} className="tick tick-done" />
+        <Tile name={name} category={item.category} className={cn("max-[24rem]:size-10", item.done && "opacity-70")} />
       </label>
       <div className="grid min-w-0 flex-1 pl-2">
-        <button type="button" onClick={() => setOpen("edit")} className={cn("flex min-h-11 items-center gap-2 text-left leading-snug font-semibold", item.done && "text-muted-foreground")}>
+        <button type="button" onClick={() => setOpen("edit")} className="flex min-h-11 items-center gap-2 text-left leading-snug font-semibold">
           <span className="min-w-0 break-words">
-            <span className={item.done ? "line-through" : undefined}>{name}</span>{uses.length > 0 && <>, <span className="font-medium text-muted-foreground tabular-nums">{total(uses)}</span></>}
+            <span className={item.done ? "line-through decoration-positive decoration-2" : undefined}>{name}</span>{uses.length > 0 && <>, <span className="font-medium text-muted-foreground tabular-nums">{total(uses)}</span></>}
           </span>
           <Pencil className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="sr-only">, {comfort("edit.open")}</span>
         </button>

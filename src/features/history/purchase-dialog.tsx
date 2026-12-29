@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Tile } from "@/components/art";
@@ -25,17 +26,25 @@ export function PurchaseDialog({ purchase, title, onClose }: { purchase: Purchas
   const format = useFormatter();
   const money = useMoney();
   const { itemTotal } = useAmounts();
-  const { addAgain, lists, data: { health } } = useUserData();
-  const rows = purchase.items.map((item) => {
+  const { addAgain, actionsFor, lists, data: { health } } = useUserData();
+  const left = purchase.items.filter((i) => !i.bought);
+  const rows = purchase.items.filter((i) => i.bought).map((item) => {
     const { allergens, diets } = healthConflicts(item.name, health);
     return { item, conflicts: [...allergens.map((a) => all(`allergens.${a}`)), ...diets.map((d) => all(`diets.${d}`))] };
   });
   // Co mezitím přibylo mezi alergie, předem nevybíráme.
   const [off, setOff] = useState(() => rows.flatMap((r, i) => (r.conflicts.length ? [i] : [])));
   const [paid, setPaid] = useState<string | null>(null);
-  const chosen = purchase.items.filter((_, i) => !off.includes(i));
+  const chosen = rows.map((row) => row.item).filter((_, i) => !off.includes(i));
   const total = paid === null ? purchase.total : parsePrice(paid, 1_000_000);
 
+  /** Zapomenuté odškrtnutí: věc přejde mezi koupené a zmizí i ze seznamu, pokud na něm ještě čeká. */
+  const markBought = (wanted: Purchase["items"][number][]) => {
+    void purchaseLog.save({ ...purchase, items: purchase.items.map((i) => (wanted.includes(i) ? { ...i, bought: true } : i)) });
+    const waiting = lists.items.filter((i) => !i.done && wanted.some((w) => w.id === i.id));
+    const undos = [...new Set(waiting.map((i) => i.listId))].map((listId) => actionsFor(listId).removeItems(waiting.filter((i) => i.listId === listId).map((i) => i.id)));
+    notice.show(t("marked", { count: wanted.length }), { label: all("comfort.undo"), run: () => { void purchaseLog.save(purchase); for (const undo of undos) undo(); } });
+  };
   const again = () => {
     const undo = addAgain(chosen);
     onClose();
@@ -53,6 +62,7 @@ export function PurchaseDialog({ purchase, title, onClose }: { purchase: Purchas
           <DialogTitle className="text-2xl font-bold break-words">{title}</DialogTitle>
           <DialogDescription className="text-base">{format.dateTime(asDate(purchase.date), { dateStyle: "full" })}{purchase.list && purchase.store ? `, ${purchase.list}` : ""}</DialogDescription>
         </DialogHeader>
+        <p className="-mb-2 text-muted-foreground">{t("pickAgain")}</p>
         <ul className="-mx-2">
           {rows.map(({ item, conflicts }, i) => {
             const price = linePrice(item, none);
@@ -73,6 +83,22 @@ export function PurchaseDialog({ purchase, title, onClose }: { purchase: Purchas
           })}
         </ul>
         <Button className="h-14 text-lg font-bold" disabled={chosen.length === 0} onClick={again}>{t("again", { count: chosen.length })}</Button>
+        {left.length > 0 && (
+          <section className="grid gap-1 rounded-lg bg-secondary/60 p-3">
+            <h3 className="px-1 text-lg">{t("left")}</h3>
+            <p className="px-1 text-[0.9375rem] text-muted-foreground">{t("leftHint")}</p>
+            <ul>
+              {left.map((item, i) => (
+                <li key={i} className="flex min-h-13 items-center gap-3 px-1 py-1">
+                  <Tile name={item.name} category={item.category} className="size-10 rounded-sm" />
+                  <span className="min-w-0 flex-1 leading-snug"><strong className="break-words">{item.name}</strong> <span className="text-[0.9375rem] text-muted-foreground">{itemTotal(item)}</span></span>
+                  <Button variant="outline" size="sm" className="min-h-11 shrink-0" aria-label={t("markOne", { name: item.name })} onClick={() => markBought([item])}><Check aria-hidden />{t("mark")}</Button>
+                </li>
+              ))}
+            </ul>
+            {left.length > 1 && <Button variant="ghost" className="justify-self-start" onClick={() => markBought(left)}>{t("markAll")}</Button>}
+          </section>
+        )}
         {paid === null ? (
           <div className="flex min-h-11 items-center justify-between gap-4">
             <p><span className="text-muted-foreground">{t("paid")}</span> <strong>{purchase.total === null ? t("unknown") : money(purchase.total)}</strong></p>

@@ -15,7 +15,7 @@ export function lastPrices(purchases: Purchase[], store: string | null = null, o
   const here = (p: Purchase) => Boolean(store && p.store && sameStore(p.store, store));
   const sorted = newestFirst(purchases);
   for (const { items } of [...(store ? sorted.filter(here) : []), ...(store && only ? [] : sorted)]) {
-    for (const { name, price, uses } of items) if (price !== null && uses.length === 0 && !prices.has(itemKey(name))) prices.set(itemKey(name), price);
+    for (const { name, price, uses, bought } of items) if (bought && price !== null && uses.length === 0 && !prices.has(itemKey(name))) prices.set(itemKey(name), price);
   }
   return prices;
 }
@@ -41,8 +41,9 @@ export function monthSpending(purchases: Purchase[], month: string) {
 }
 
 /** Do historie jdou zadané ceny a ceny známé ze stejného obchodu. Cena z Lidlu se nesmí zapsat jako cena v Bille. */
-export const purchasedItems = (items: ListItem[], known: KnownPrices): PurchasedItem[] =>
-  items.map(({ name, category, quantity, uses, price }) => ({ name, category, quantity, uses, price: price ?? (uses.length ? null : known.get(itemKey(name)) ?? null) }));
+export const purchasedItems = (items: ListItem[], known: KnownPrices, bought = true): PurchasedItem[] =>
+  items.map(({ id, name, category, quantity, uses, price }) => ({
+    bought, ...(!bought && { id }), name, category, quantity, uses, price: price ?? (uses.length ? null : known.get(itemKey(name)) ?? null) }));
 
 /** "1 234,50" nebo "1234.5 Kč" na číslo. null = prázdné, undefined = nejde přečíst. */
 export function parsePrice(text: string, max = 100_000): number | null | undefined {
@@ -62,8 +63,8 @@ export function pricesByStore(purchases: Purchase[], today: string): ReadonlyMap
   const all = new Map<string, StorePrice[]>();
   for (const { store, date, items } of newestFirst(purchases)) {
     if (!store || daysBetween(date, today) > COMPARE_DAYS) continue;
-    for (const { name, price, uses } of items) {
-      if (price === null || uses.length) continue;
+    for (const { name, price, uses, bought } of items) {
+      if (!bought || price === null || uses.length) continue;
       const known = all.get(itemKey(name)) ?? [];
       if (!known.some((k) => sameStore(k.store, store))) all.set(itemKey(name), [...known, { store, price, date }]);
     }

@@ -10,7 +10,7 @@ const names = (cards: string[], store: string) => cardsForStore(cards.map(card),
 const today = "2026-12-29";
 const bought = (store: string | null, date: string, prices: Record<string, number>): Purchase => ({
   id: crypto.randomUUID(), date, list: null, store, total: null,
-  items: Object.entries(prices).map(([name, price]): PurchasedItem => ({ name, category: "other", quantity: 1, uses: [], price })),
+  items: Object.entries(prices).map(([name, price]): PurchasedItem => ({ name, category: "other", quantity: 1, uses: [], price, bought: true })),
 });
 const want = (name: string, quantity = 1, over = {}) => ({ name, quantity, uses: [], done: false, ...over });
 

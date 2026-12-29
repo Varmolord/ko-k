@@ -73,10 +73,10 @@ export function HistoryView() {
                     {sorted.filter((p) => p.date.startsWith(month)).map((p) => (
                       <li key={p.id}>
                         <button type="button" onClick={() => setOpen(p.id)} className="flex min-h-18 w-full items-center gap-3 rounded-lg py-2 pr-3 pl-4 text-left hover:bg-accent">
-                          <span aria-hidden className="flex shrink-0">{p.items.slice(0, 2).map((i, n) => <Tile key={n} name={i.name} category={i.category} className={n ? "-ml-6 rounded-full ring-3 ring-card" : "rounded-full"} />)}</span>
+                          <span aria-hidden className="flex shrink-0">{p.items.filter((i) => i.bought).slice(0, 2).map((i, n) => <Tile key={n} name={i.name} category={i.category} className={n ? "-ml-6 rounded-full ring-3 ring-card" : "rounded-full"} />)}</span>
                           <span className="min-w-0 flex-1">
                             <strong className="block leading-snug break-words">{name(p)}</strong>
-                            <span className="text-[0.9375rem] text-muted-foreground">{t("row", { date: format.dateTime(asDate(p.date), { weekday: "short", day: "numeric", month: "numeric" }), count: p.items.length })}</span>
+                            <span className="text-[0.9375rem] text-muted-foreground">{t("row", { date: format.dateTime(asDate(p.date), { weekday: "short", day: "numeric", month: "numeric" }), count: p.items.filter((i) => i.bought).length })}{p.items.some((i) => !i.bought) && <>, {t("leftCount", { count: p.items.filter((i) => !i.bought).length })}</>}</span>
                           </span>
                           {p.total !== null && <span className="shrink-0 font-semibold tabular-nums">{money(p.total)}</span>}
                           <ChevronRight className="size-5.5 shrink-0 text-primary" strokeWidth={2.5} aria-hidden />
