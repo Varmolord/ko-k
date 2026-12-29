@@ -1,16 +1,16 @@
 import { z } from "zod";
 import type { Transport } from "./list-sync";
-import { listItemSchema } from "./schemas";
+import { listItemSchema, MAX_ITEMS_TOTAL, userListSchema } from "./schemas";
 
 /** 32 náhodných bajtů v base64url. */
 export const shareTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 export const syncRequestSchema = z.object({
   /** Čí změny to jsou: vlastní seznam přihlášeného, nebo sdílený odkaz. */
   list: z.union([z.object({ user: z.uuid() }), z.object({ token: shareTokenSchema })]),
-  save: z.array(listItemSchema).max(500),
-  remove: z.array(z.uuid()).max(500),
+  save: z.array(listItemSchema).max(MAX_ITEMS_TOTAL),
+  remove: z.array(z.uuid()).max(MAX_ITEMS_TOTAL),
 });
-export const syncReplySchema = z.object({ items: z.array(listItemSchema), channel: z.uuid().nullable() });
+export const syncReplySchema = z.object({ items: z.array(listItemSchema), channel: z.uuid().nullable(), lists: z.array(userListSchema).nullable().default(null) });
 
 export function listTransport(list: z.infer<typeof syncRequestSchema>["list"]): Transport {
   return async (outbox) => {

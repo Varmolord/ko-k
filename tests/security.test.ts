@@ -216,7 +216,7 @@ describe("api/seznam", () => {
 });
 
 it("vadné řádky od cizího člověka neshodí seznam majitele", () => {
-  const row = { id: "44444444-4444-4444-8444-444444444444", name: "Mléko", category: "dairy", quantity: 1, store: null, done: false, uses: [] };
+  const row = { id: "44444444-4444-4444-8444-444444444444", name: "Mléko", category: "dairy", quantity: 1, store: null, done: false, uses: [], listId: null, price: null };
   expect(readItems([row, { ...row, uses: [{ dish: 5 }] }, { ...row, id: "11111111-1111-1111-1111-111111111111" }, { ...row, name: "   " }, null])).toEqual([row, row]);
   expect(() => readItems(null)).toThrow();
 });

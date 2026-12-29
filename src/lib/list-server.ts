@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { itemRow, type Session } from "./account";
+import { itemRow, loadLists, type Session } from "./account";
 import type { syncReplySchema, syncRequestSchema } from "./list-api";
 import { LIVE_EVENT, liveTopic } from "./list-live";
 import { readItems, type ListItem } from "./schemas";
@@ -21,14 +21,14 @@ export async function upsertItems(supabase: Database, userId: string, items: Lis
   const options = { onConflict: "id", ignoreDuplicates };
   const saved = await supabase.from("list_items").upsert(rows, options);
   if (saved.error?.code !== "PGRST204") return check(saved);
-  // Sloupec "uses" ještě neexistuje. Položky uložíme aspoň bez jídel, seznam se nesmí ztratit.
-  console.error("Chybí migrace 20261228220000_list_item_uses.sql");
-  const withoutUses = rows.map((r) => {
-    const row: Partial<typeof r> = { ...r };
-    delete row.uses;
-    return row;
-  });
-  check(await supabase.from("list_items").upsert(withoutUses, options));
+  // Novější sloupce ještě neexistují. Položky uložíme aspoň bez nich, seznam se nesmí ztratit.
+  console.error("Databázi chybí migrace, spusť supabase/vse-najednou.sql");
+  const without = <T extends object, K extends keyof T>(all: T[], ...keys: K[]) =>
+    all.map((row) => Object.fromEntries(Object.entries(row).filter(([key]) => !keys.includes(key as K))) as Omit<T, K>);
+  const withUses = without(rows, "list_id", "price");
+  const second = await supabase.from("list_items").upsert(withUses, options);
+  if (second.error?.code !== "PGRST204") return check(second);
+  check(await supabase.from("list_items").upsert(without(withUses, "uses"), options));
 }
 
 /**
@@ -45,7 +45,7 @@ export async function announce(channel: string | null) {
   }, () => {});
 }
 
-/** Kanál a odkaz ke sdílení. null = migrace sdílení ještě neproběhla. */
+/** Kanál a odkaz ke sdílení hlavního seznamu. null = migrace sdílení ještě neproběhla. */
 export async function loadSharing(supabase: Database, userId: string): Promise<{ channel: string; token: string | null } | null> {
   const read = () => supabase.from("list_sync").select("channel, share_token").eq("owner_id", userId).maybeSingle();
   let row = await read();
@@ -59,13 +59,18 @@ export async function loadSharing(supabase: Database, userId: string): Promise<{
 
 export async function syncOwn({ supabase, userId }: Pick<Session, "supabase" | "userId">, { save, remove }: Changes): Promise<Reply> {
   if (remove.length) check(await supabase.from("list_items").delete().eq("user_id", userId).in("id", remove));
-  if (save.length) await upsertItems(supabase, userId, save);
-  const [items, sharing] = await Promise.all([
+  if (save.length) {
+    // Seznam mohl mezitím smazat jiný telefon. Věci z něj neztratíme, přejdou na hlavní.
+    const known = save.some((i) => i.listId) ? new Set((await loadLists({ supabase, userId }))?.map((l) => l.id)) : null;
+    await upsertItems(supabase, userId, known ? save.map((i) => (i.listId && !known.has(i.listId) ? { ...i, listId: null } : i)) : save);
+  }
+  const [items, sharing, lists] = await Promise.all([
     supabase.from("list_items").select("*").eq("user_id", userId).order("created_at").order("id"),
     loadSharing(supabase, userId),
+    loadLists({ supabase, userId }),
   ]);
   check(items);
-  return { items: readItems(items.data), channel: sharing?.channel ?? null };
+  return { items: readItems(items.data), channel: sharing?.channel ?? null, lists };
 }
 
 /** null = odkaz neplatí. */
@@ -74,5 +79,5 @@ export async function syncShared(supabase: NonNullable<Awaited<ReturnType<typeof
   check(result);
   if (result.data === null) return null;
   const { items, channel } = z.object({ items: z.unknown(), channel: z.uuid().nullable() }).parse(result.data);
-  return { items: readItems(items), channel };
+  return { items: readItems(items), channel, lists: null };
 }

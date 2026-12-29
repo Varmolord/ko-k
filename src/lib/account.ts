@@ -1,13 +1,14 @@
 import "server-only";
+import { z } from "zod";
 import type { getSession } from "./supabase/server";
 import { createWalletCrypto } from "./wallet-crypto";
-import { emptyProfile, healthSchema, profileSchema, readItems, type Health, type ListItem, type Profile, type UserData, type WalletItem } from "./schemas";
+import { emptyProfile, healthSchema, profileSchema, readItems, userListSchema, type Health, type ListItem, type Profile, type UserData, type UserList, type WalletItem } from "./schemas";
 
 export type Session = NonNullable<Awaited<ReturnType<typeof getSession>>>;
 
 export type Account =
   | { status: "unavailable"; email: string | null }
-  | { status: "ok"; userId: string; email: string | null; needsTerms: boolean; hasProfile: boolean; marketing: boolean; data: UserData; /** null = peněženka v účtu není zapnutá nebo ji nejde přečíst. */ wallet: WalletItem[] | null };
+  | { status: "ok"; userId: string; email: string | null; needsTerms: boolean; hasProfile: boolean; marketing: boolean; data: UserData; /** null = peněženka v účtu není zapnutá nebo ji nejde přečíst. */ wallet: WalletItem[] | null; /** false = v databázi chybí migrace s dalšími seznamy. */ listsAvailable: boolean };
 
 const profileColumns =
   "nickname, language, city, goals, tastes, likes, dislikes, monthlyBudget:monthly_budget, householdSize:household_size, stores, loyaltyCards:loyalty_cards, dealAlerts:deal_alerts, onboardedAt:onboarded_at";
@@ -22,7 +23,7 @@ export const healthRow = (h: Health) => ({
   allergies: h.allergies, diets: h.diets, consent_version: h.consentVersion, consented_at: h.consentedAt,
 });
 export const itemRow = (i: ListItem) => ({
-  id: i.id, name: i.name, category: i.category, quantity: i.quantity, store: i.store, done: i.done, uses: i.uses,
+  id: i.id, name: i.name, category: i.category, quantity: i.quantity, store: i.store, done: i.done, uses: i.uses, list_id: i.listId, price: i.price,
 });
 
 export const walletCrypto = createWalletCrypto(process.env.WALLET_SECRET);
@@ -43,18 +44,25 @@ export async function loadWallet({ supabase, userId }: Pick<Session, "supabase" 
   }
 }
 
+/** null = tabulka ještě není, aplikace pak umí jen hlavní seznam. */
+export async function loadLists({ supabase, userId }: Pick<Session, "supabase" | "userId">): Promise<UserList[] | null> {
+  const { data, error } = await supabase.from("lists").select("id, name").eq("user_id", userId).order("created_at").order("id");
+  return error ? null : z.array(userListSchema).parse(data);
+}
+
 /**
  * Načte data účtu. Při chybě vrací "unavailable", nikdy prázdný profil:
  * ten by vypadal, jako by uživatel neměl žádné alergie.
  */
 export async function loadAccount({ supabase, userId, email }: Session): Promise<Account> {
-  const [profile, health, consents, items, wallet] = await Promise.all([
+  const [profile, health, consents, items, wallet, lists] = await Promise.all([
     supabase.from("profiles").select(profileColumns).eq("user_id", userId).maybeSingle(),
     supabase.from("health_profiles").select(healthColumns).eq("user_id", userId).maybeSingle(),
     supabase.from("consents").select("kind, granted").eq("user_id", userId).order("id", { ascending: true }),
     // Hvězdička schválně: nová verze aplikace tak načte seznam i před spuštěním migrace.
     supabase.from("list_items").select("*").eq("user_id", userId).order("created_at").order("id"),
     loadWallet({ supabase, userId }),
+    loadLists({ supabase, userId }),
   ]);
   const error = profile.error ?? health.error ?? consents.error ?? items.error;
   if (error) {
@@ -68,11 +76,11 @@ export async function loadAccount({ supabase, userId, email }: Session): Promise
       needsTerms: !consent("terms"),
       hasProfile: profile.data !== null,
       marketing: consent("marketing"),
-      wallet,
+      wallet, listsAvailable: lists !== null,
       data: {
         profile: profile.data ? profileSchema.parse(profile.data) : emptyProfile,
         health: health.data ? healthSchema.parse(health.data) : null,
-        items: readItems(items.data),
+        items: readItems(items.data), lists: lists ?? [],
       },
     };
   } catch {

@@ -3,43 +3,50 @@
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { Choice } from "@/components/ui/choice";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { useUserData } from "@/components/user-data";
-import { sameStore } from "@/lib/deals";
+import { NativeSelect } from "@/components/ui/native-select";
+import { PriceInput } from "@/components/price-input";
+import { useMoney } from "@/components/use-money";
+import { usePrices } from "@/components/use-prices";
+import { parsePrice } from "@/lib/basket";
 import type { ItemPatch } from "@/lib/item-actions";
+import { itemKey } from "@/lib/shopping-list";
 import { guessCategory } from "@/lib/parse-items";
 import type { ListItem } from "@/lib/schemas";
 import { CategorySelect } from "./quick-add";
 import { Stepper } from "./stepper";
+import { cleanStore, StoreField, useKnownStores } from "./store-field";
 import { useAmounts } from "./use-amounts";
 
-const MAX_STORES = 8;
-
 /** Úprava jedné položky. Ukládá jen to, co se změnilo, aby nepřepsala změnu z jiného telefonu. */
-export function EditItem({ item, stores, onSave, onClose }: {
+export function EditItem({ item, stores, lists = [], onSave, onClose }: {
   item: ListItem;
   /** Obchody, které už na seznamu jsou. */
   stores: string[];
+  /** Kam jde věc přesunout, včetně seznamu, na kterém je. */
+  lists?: { id: string | null; name: string }[];
   onSave: (patch: ItemPatch) => void; onClose: () => void;
 }) {
   const t = useTranslations();
   const { total } = useAmounts();
-  const { wallet, data: { profile } } = useUserData();
+  const money = useMoney();
+  const prices = usePrices();
   const [before] = useState(item);
   const [name, setName] = useState(item.name);
   const [quantity, setQuantity] = useState(item.quantity);
   const [category, setCategory] = useState(item.category);
   const [store, setStore] = useState(item.store ?? "");
-  const known = [...stores, ...profile.stores, ...wallet.map((w) => (w.kind === "card" ? w.name : w.store))]
-    .reduce<string[]>((all, s) => (all.some((x) => sameStore(x, s)) ? all : [...all, s]), []).slice(0, MAX_STORES);
+  const [price, setPrice] = useState(item.price === null ? "" : String(item.price).replace(".", ","));
+  const [listId, setListId] = useState(item.listId);
+  const known = useKnownStores(stores);
+  const last = item.uses.length ? undefined : prices.get(itemKey(name));
 
   const save = (event: FormEvent) => {
     event.preventDefault();
-    const typed = store.trim().slice(0, 60);
-    const next = { name: name.trim(), quantity, category, store: (known.find((s) => sameStore(s, typed)) ?? typed) || null };
-    if (!next.name) return;
+    const amount = parsePrice(price);
+    const next = { name: name.trim(), quantity, category, store: cleanStore(store, known), price: amount ?? null, listId };
+    if (!next.name || amount === undefined) return;
     onSave(Object.fromEntries(Object.entries(next).filter(([key, value]) => value !== before[key as keyof typeof next])));
     onClose();
   };
@@ -63,16 +70,17 @@ export function EditItem({ item, stores, onSave, onClose }: {
             {t("comfort.edit.amount")}
             {item.uses.length ? <span className="text-right font-normal">{t("comfort.edit.fromDishes", { total: total(item.uses) })}</span> : <Stepper name={name} value={quantity} onChange={setQuantity} />}
           </div>
+          <PriceInput label={t(item.uses.length ? "price.all" : "price.each")} value={price} onChange={setPrice} hint={last === undefined ? undefined : t("price.lastHint", { price: money(last) })} />
           <label className="grid gap-1 font-semibold">{t("list.category")}<CategorySelect value={category} onChange={setCategory} /></label>
-          <fieldset className="grid min-w-0 gap-2">
-            <legend className="mb-1 font-semibold">{t("list.store")}</legend>
-            <div className="flex flex-wrap gap-2">
-              {["", ...known].map((s) => (
-                <Choice key={s} type="radio" name="obchod" checked={s ? sameStore(s, store) : !store.trim()} onChange={() => setStore(s)}>{s || t("comfort.edit.anywhere")}</Choice>
-              ))}
-            </div>
-            <Input value={store} onChange={(e) => setStore(e.target.value)} maxLength={60} aria-label={t("comfort.edit.otherStore")} placeholder={t("comfort.edit.otherStore")} autoComplete="off" />
-          </fieldset>
+          <StoreField known={known} value={store} none={t("comfort.edit.anywhere")} onChange={setStore} />
+          {lists.length > 1 && (
+            <label className="grid gap-1 font-semibold">
+              {t("lists.label")}
+              <NativeSelect value={listId ?? ""} onChange={(e) => setListId(e.target.value || null)} className="font-normal">
+                {lists.map((l) => <option key={l.id} value={l.id ?? ""}>{l.name}</option>)}
+              </NativeSelect>
+            </label>
+          )}
           <Button type="submit" className="h-14 text-lg font-bold">{t("comfort.edit.save")}</Button>
         </form>
       </DialogContent>

@@ -101,7 +101,8 @@
       "scan": "Scan",
       "craving": "By craving",
       "coupons": "Coupons",
-      "profile": "Profile"
+      "profile": "Profile",
+      "history": "History"
     },
     "start": {
       "title": "All your shopping in one place",
@@ -313,7 +314,6 @@
     "less": "Fewer: {name}",
     "more": "More: {name}",
     "remove": "Remove: {name}",
-    "clear": "Remove bought items",
     "empty": "The list is empty",
     "emptyText": "Type what you need above, or add things with a tap.",
     "suggest": "Add things",
@@ -370,8 +370,10 @@
     "allDone": "Everything is in your basket",
     "endShopping": "Back to list",
     "payCard": "Card for the till",
-    "finish": "Done, clear",
-    "itemDeal": "{store}: {discount} off"
+    "finish": "Done",
+    "itemDeal": "{store}: {discount} off",
+    "cart": "{price} in the basket",
+    "cartPart": "at least {price} in the basket"
   },
   "wallet": {
     "title": "Wallet",
@@ -923,7 +925,7 @@
       "generic": "That didn't work. Try again shortly."
     },
     "signOutAnyway": "Sign out and discard changes",
-    "signOutUnsaved": "Some list changes aren't saved yet. Signing out loses them, so better try once you're online.",
+    "signOutUnsaved": "Some changes to your list or history aren't saved to your account yet. Signing out will lose them, so try again in a moment.",
     "signOutFailed": "Signing out failed. Try again."
   },
   "privacy": {
@@ -938,18 +940,19 @@
     "healthText": "Your allergies and diets will be deleted. Recommendations may then include things you must not eat.",
     "export": "All your data in one JSON file.",
     "exportButton": "Download my data",
-    "delete": "Deleting the account removes your profile, allergies, list, wallet and consent records. It can't be undone.",
+    "delete": "Deleting your account removes your profile, allergies, lists, purchase history, wallet and consent record. This can't be undone.",
     "deleteButton": "Delete account",
     "deleteTitle": "Really delete your account?",
     "deleteText": "All account data will be deleted. This can't be undone, so download it first if you need it.",
     "deleteWord": "delete",
     "typeWord": "To confirm, type: {word}",
-    "clear": "Your profile, list and wallet are only in this browser.",
+    "clear": "Your profile, lists, purchase history and wallet are stored in this browser only.",
     "clearButton": "Delete data from device",
     "clearTitle": "Delete data from this device?",
-    "clearText": "Your profile, allergies, shopping list, cards and discounts will be gone. It can't be undone.",
+    "clearText": "This removes your profile, allergies, shopping lists, history, cards and deals. It can't be undone.",
     "cancel": "Cancel",
-    "failed": "That didn't work. Try again."
+    "failed": "That didn't work. Try again.",
+    "purchases": "Purchase history"
   },
   "legal": {
     "version": "Version {version}",
@@ -990,11 +993,11 @@
       },
       "guest": {
         "title": "Without an account",
-        "text": "Your profile, list and wallet stay in your browser, the wallet encrypted. We don't send them to the server until you create an account or sign in."
+        "text": "Your profile, lists, purchase history and wallet stay in your browser, the history and wallet encrypted. We don't send them to the server until you create an account or sign in."
       },
       "data": {
         "title": "What we store with an account",
-        "text": "E-mail, a hashed password, taste profile, shopping list, encrypted wallet, coupon votes and a record of consents. When you sign in with Google or Apple, also the basic details they pass on, such as your name."
+        "text": "E-mail, a hashed password, taste profile, shopping lists, purchase history with the prices you enter, encrypted wallet, coupon votes and a record of consents. When you sign in with Google or Apple, also the basic details they pass on, such as your name."
       },
       "health": {
         "title": "Allergies and diets",
@@ -1034,7 +1037,7 @@
       },
       "sharing": {
         "title": "Sharing and offline use",
-        "text": "When you create a link to your list, anyone who has it can see and change the list. It doesn't contain your name or other details, and you can stop sharing at any time. To work without internet, the app keeps an encrypted copy of your list and wallet on your device. Signing out deletes it. Your device also keeps an encrypted history of what you often add. You can clear it in your profile."
+        "text": "When you create a link to your list, anyone who has it can see and change the list. It doesn't contain your name or other details, and you can stop sharing at any time. To work without internet, the app keeps an encrypted copy of your list and wallet on your device. Signing out deletes it. Your device also keeps an encrypted history of your purchases and what you often add. You can delete purchases in your purchase history and frequent items in your profile."
       }
     }
   },
@@ -1383,5 +1386,86 @@
       "failed": "The product database is not responding. Try again in a while.",
       "none": "Nothing found. By name we can mostly search food, for toiletries try the barcode."
     }
+  },
+  "lists": {
+    "title": "My lists",
+    "open": "switch or create a list",
+    "waiting": "{count, plural, =0 {nothing left} one {# item left} other {# items left}}",
+    "rename": "Rename: {name}",
+    "delete": "Delete list: {name}",
+    "name": "List name",
+    "save": "Save",
+    "deleteText": "{count, plural, =0 {The list will be deleted. This can't be undone.} one {The list and its # item will be deleted. This can't be undone.} other {The list and its # items will be deleted. This can't be undone.}}",
+    "deleteSure": "Delete list",
+    "keep": "Keep",
+    "new": "New list",
+    "example": "For example Cottage or Party",
+    "create": "Create",
+    "full": "You can't have more than 20 lists.",
+    "failed": "That didn't work. Check your connection and try again.",
+    "label": "On which list"
+  },
+  "price": {
+    "each": "Price per item",
+    "all": "Total price",
+    "wrong": "Enter the amount as a number, for example 34.90.",
+    "lastHint": "Last time {price}. If you leave this empty, we count with that.",
+    "last": "last time {price}",
+    "hint": "Tap an item and enter its price. We'll work out what the shop will cost.",
+    "total": "This shop will cost {price}",
+    "part": "{price} so far",
+    "missing": "{count, plural, one {# item has no price} other {# items have no price}}",
+    "remembered": "This includes prices from last time.",
+    "moved": "{name}: moved to {list}"
+  },
+  "finish": {
+    "open": "Finish shopping ({count})",
+    "title": "Finish shopping",
+    "text": "{count, plural, one {# bought item will move to your history.} other {# bought items will move to your history.}}",
+    "left": "{count, plural, one {The remaining # item stays on the list.} other {The remaining # items stay on the list.}}",
+    "paid": "How much did it cost?",
+    "optional": "Optional. It helps you keep track of spending.",
+    "sum": "{price} by the prices on your list.",
+    "sumPart": "{count, plural, one {{price} by known prices, # item has no price.} other {{price} by known prices, # items have no price.}}",
+    "noStore": "Leave out",
+    "save": "Save purchase",
+    "saved": "The purchase is in your history."
+  },
+  "history": {
+    "title": "Purchase history",
+    "empty": "Nothing here yet",
+    "emptyText": "Once you finish your first shop, you'll see what you bought and what it cost. One tap puts it back on the list.",
+    "toList": "Open list",
+    "purchase": "Purchase",
+    "thisMonth": "Paid this month",
+    "remaining": "{price} left of your {budget} budget.",
+    "over": "{price} over your {budget} budget.",
+    "missing": "{count, plural, one {# purchase has no amount and isn't included.} other {# purchases have no amount and aren't included.}}",
+    "row": "{date}, {count, plural, one {# item} other {# items}}",
+    "reminder": "Remind me what's probably running out",
+    "reminderNote": "Based on how often you add an item. Once a day at most.",
+    "whereAccount": "Your history is saved in your account. You'll see the last 200 purchases.",
+    "whereGuest": "Your history is encrypted and stays on this device only.",
+    "clear": "Delete all purchase history",
+    "clearSure": "Yes, delete",
+    "keep": "Keep",
+    "added": "{count, plural, one {# item is} other {# items are}} back on {list}.",
+    "removed": "The purchase is gone from your history.",
+    "again": "{count, plural, one {Put # item back on the list} other {Put # items back on the list}}",
+    "paid": "Paid:",
+    "unknown": "not stated",
+    "addPaid": "Add",
+    "changePaid": "Edit",
+    "savePaid": "Save amount",
+    "remove": "Delete this purchase"
+  },
+  "restock": {
+    "title": "Running out of something?",
+    "text": "You buy these regularly, and it's about that time again.",
+    "every": "{count, plural, one {usually every day} other {usually every # days}}",
+    "add": "{count, plural, one {Add # item} other {Add # items}}",
+    "later": "Not now",
+    "never": "Don't remind me",
+    "off": "Reminders are off. You can turn them on in purchase history."
   }
 }

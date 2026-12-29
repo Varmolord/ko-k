@@ -5,7 +5,7 @@ import { createListStore, emptyOutbox, enqueue, isEmpty, overlay, type Outbox, t
 import type { ListItem } from "@/lib/schemas";
 
 const item = (n: number, over: Partial<ListItem> = {}): ListItem => ({
-  id: `00000000-0000-4000-8000-00000000000${n}`, name: `v${n}`, category: "other", quantity: 1, store: null, done: false, uses: [], ...over,
+  id: `00000000-0000-4000-8000-00000000000${n}`, name: `v${n}`, category: "other", quantity: 1, store: null, done: false, uses: [], listId: null, price: null, ...over,
 });
 const [a, b] = [item(1), item(2)];
 
@@ -17,7 +17,7 @@ function server(items: ListItem[]) {
     await Promise.resolve();
     if (!state.online) throw new Error("offline");
     state.items = overlay(state.items, { save, remove });
-    return { ok: true, items: state.items, channel: null };
+    return { ok: true, items: state.items, channel: null, lists: null };
   };
   return { state, transport };
 }

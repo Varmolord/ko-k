@@ -6,7 +6,7 @@ import { guessCategory, parseItems } from "@/lib/parse-items";
 import type { ListItem } from "@/lib/schemas";
 
 const item = (n: number, over: Partial<ListItem> = {}): ListItem => ({
-  id: `00000000-0000-4000-8000-00000000000${n}`, name: `v${n}`, category: "other", quantity: 1, store: null, done: false, uses: [], ...over,
+  id: `00000000-0000-4000-8000-00000000000${n}`, name: `v${n}`, category: "other", quantity: 1, store: null, done: false, uses: [], listId: null, price: null, ...over,
 });
 const add = (name: string, over = {}) => ({ name, category: "other" as const, quantity: 1, store: null, ...over });
 const parsed = (text: string) => parseItems(text).map((i) => (i.quantity === 1 ? i.name : `${i.quantity}× ${i.name}`));
@@ -105,7 +105,7 @@ function server(items: ListItem[]) {
       await state.gate;
       if (state.offline.has(id)) throw new Error("offline");
       state.items = overlay(state.items.filter((i) => !remove.includes(i.id)), { save, remove: [] });
-      return { ok: true, items: state.items, channel: null };
+      return { ok: true, items: state.items, channel: null, lists: null };
     });
     return { ...storeActions(store), store };
   };
@@ -189,7 +189,7 @@ describe("co člověk přidává často", () => {
     let all = remember([], [add("Dárek"), add("Mléko")], "2026-12-20");
     all = remember(all, [add("mléko")], "2026-12-20");
     all = remember(all, [add("mléko")], today);
-    expect(frequent(all, today)).toEqual([{ name: "mléko", category: "other", days: 2, last: today }]);
+    expect(frequent(all, today)).toEqual([{ name: "mléko", category: "other", days: 2, last: today, gap: 9 }]);
   });
   it("novější zvyk předběhne starý", () => {
     expect(frequent([entry("Plenky", 6, "2026-05-01"), entry("Káva", 3, "2026-12-27")], today).map((e) => e.name)).toEqual(["Káva", "Plenky"]);

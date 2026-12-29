@@ -69,7 +69,7 @@ function SharedList({ token, store }: { token: string; store: ListStore }) {
   return (
     <div className="grid gap-10">
       <ListBody
-        title={t("shared")} items={state.items} state={state} actions={storeActions(store)}
+        title={t("shared")} listName={t("shared")} items={state.items} state={state} actions={storeActions(store)}
         note={<p className="max-w-prose">{t("sharedHint")}</p>}
         empty={<p className="text-lg">{t("empty")}</p>}
       />

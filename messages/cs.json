@@ -101,7 +101,8 @@
       "scan": "Skenovat",
       "craving": "Podle chuti",
       "coupons": "Kupóny",
-      "profile": "Profil"
+      "profile": "Profil",
+      "history": "Historie"
     },
     "start": {
       "title": "Nákupy pohromadě",
@@ -313,7 +314,6 @@
     "less": "Ubrat: {name}",
     "more": "Přidat kus: {name}",
     "remove": "Odebrat: {name}",
-    "clear": "Odebrat koupené",
     "empty": "Seznam je prázdný",
     "emptyText": "Napiš nahoře, co chybí, nebo přidej věci ťuknutím.",
     "suggest": "Přidat věci",
@@ -370,8 +370,10 @@
     "allDone": "Všechno máš v košíku",
     "endShopping": "Zpět na seznam",
     "payCard": "Karta k pokladně",
-    "finish": "Hotovo, uklidit",
-    "itemDeal": "{store}: sleva {discount}"
+    "finish": "Hotovo",
+    "itemDeal": "{store}: sleva {discount}",
+    "cart": "v košíku za {price}",
+    "cartPart": "v košíku aspoň za {price}"
   },
   "wallet": {
     "title": "Peněženka",
@@ -923,7 +925,7 @@
       "generic": "Nepovedlo se to. Zkus to za chvíli znovu."
     },
     "signOutAnyway": "Odhlásit a změny zahodit",
-    "signOutUnsaved": "Některé změny v seznamu ještě nejsou uložené. Odhlášením se ztratí, zkus to raději po připojení.",
+    "signOutUnsaved": "Některé změny v seznamu nebo historii ještě nejsou uložené v účtu. Odhlášením se ztratí, zkus to raději znovu za chvíli.",
     "signOutFailed": "Odhlášení se nepovedlo. Zkus to znovu."
   },
   "privacy": {
@@ -938,18 +940,19 @@
     "healthText": "Alergie a diety se smažou. Doporučení pak můžou obsahovat i to, co jíst nesmíš.",
     "export": "Všechna tvoje data v jednom souboru JSON.",
     "exportButton": "Stáhnout moje data",
-    "delete": "Smazáním účtu zmizí profil, alergie, seznam, peněženka i záznam souhlasů. Nejde to vrátit.",
+    "delete": "Smazáním účtu zmizí profil, alergie, seznamy, historie nákupů, peněženka i záznam souhlasů. Nejde to vrátit.",
     "deleteButton": "Smazat účet",
     "deleteTitle": "Opravdu smazat účet?",
     "deleteText": "Smažou se všechna data účtu. Vrátit to nepůjde, případně si je nejdřív stáhni.",
     "deleteWord": "smazat",
     "typeWord": "Pro potvrzení napiš: {word}",
-    "clear": "Profil, seznam a peněženka jsou jen v tomhle prohlížeči.",
+    "clear": "Profil, seznamy, historie nákupů a peněženka jsou jen v tomhle prohlížeči.",
     "clearButton": "Smazat data ze zařízení",
     "clearTitle": "Smazat data ze zařízení?",
-    "clearText": "Zmizí profil, alergie, nákupní seznam i karty a slevy. Nejde to vrátit.",
+    "clearText": "Zmizí profil, alergie, nákupní seznamy, historie i karty a slevy. Nejde to vrátit.",
     "cancel": "Zrušit",
-    "failed": "Nepovedlo se to. Zkus to znovu."
+    "failed": "Nepovedlo se to. Zkus to znovu.",
+    "purchases": "Historie nákupů"
   },
   "legal": {
     "version": "Verze {version}",
@@ -990,11 +993,11 @@
       },
       "guest": {
         "title": "Bez účtu",
-        "text": "Profil, seznam i peněženka zůstávají jen v tvém prohlížeči, peněženka zašifrovaná. Na server je neposíláme, dokud si nezaložíš účet nebo se nepřihlásíš."
+        "text": "Profil, seznamy, historie nákupů i peněženka zůstávají jen v tvém prohlížeči, historie a peněženka zašifrované. Na server je neposíláme, dokud si nezaložíš účet nebo se nepřihlásíš."
       },
       "data": {
         "title": "Co ukládáme s účtem",
-        "text": "E-mail, zašifrovaný otisk hesla, chuťový profil, nákupní seznam, zašifrovanou peněženku, hlasy u kupónů a záznam souhlasů. Při přihlášení přes Google nebo Apple také základní údaje, které nám předají, například jméno."
+        "text": "E-mail, zašifrovaný otisk hesla, chuťový profil, nákupní seznamy, historii nákupů s cenami, které zadáš, zašifrovanou peněženku, hlasy u kupónů a záznam souhlasů. Při přihlášení přes Google nebo Apple také základní údaje, které nám předají, například jméno."
       },
       "health": {
         "title": "Alergie a diety",
@@ -1034,7 +1037,7 @@
       },
       "sharing": {
         "title": "Sdílení a offline režim",
-        "text": "Když vytvoříš odkaz na seznam, uvidí a změní ho každý, kdo odkaz má. Tvoje jméno ani jiné údaje v něm nejsou a sdílení můžeš kdykoliv zrušit. Aby aplikace fungovala bez internetu, drží v zařízení zašifrovanou kopii seznamu a peněženky. Odhlášením se smaže. V zařízení je i zašifrovaná historie toho, co často přidáváš. Vymažeš ji v profilu."
+        "text": "Když vytvoříš odkaz na seznam, uvidí a změní ho každý, kdo odkaz má. Tvoje jméno ani jiné údaje v něm nejsou a sdílení můžeš kdykoliv zrušit. Aby aplikace fungovala bez internetu, drží v zařízení zašifrovanou kopii seznamu a peněženky. Odhlášením se smaže. V zařízení je i zašifrovaná historie nákupů a toho, co často přidáváš. Nákupy smažeš v historii nákupů, časté věci v profilu."
       }
     }
   },
@@ -1383,5 +1386,86 @@
       "failed": "Databáze produktů teď neodpovídá. Zkus to za chvíli znovu.",
       "none": "Nic jsme nenašli. Podle názvu umíme hledat hlavně potraviny, drogerii zkus najít podle čárového kódu."
     }
+  },
+  "lists": {
+    "title": "Moje seznamy",
+    "open": "přepnout nebo založit seznam",
+    "waiting": "{count, plural, =0 {nic nechybí} one {zbývá # věc} few {zbývají # věci} other {zbývá # věcí}}",
+    "rename": "Přejmenovat: {name}",
+    "delete": "Smazat seznam: {name}",
+    "name": "Název seznamu",
+    "save": "Uložit",
+    "deleteText": "{count, plural, =0 {Seznam zmizí. Nejde to vrátit.} one {Seznam zmizí i s # věcí. Nejde to vrátit.} other {Seznam zmizí i s # věcmi. Nejde to vrátit.}}",
+    "deleteSure": "Smazat seznam",
+    "keep": "Nechat",
+    "new": "Nový seznam",
+    "example": "Třeba Chata nebo Oslava",
+    "create": "Založit",
+    "full": "Víc než 20 seznamů založit nejde.",
+    "failed": "Nepovedlo se to. Zkontroluj připojení a zkus to znovu.",
+    "label": "Na kterém seznamu"
+  },
+  "price": {
+    "each": "Cena za kus",
+    "all": "Cena celkem",
+    "wrong": "Napiš částku číslem, třeba 34,90.",
+    "lastHint": "Naposledy {price}. Když pole necháš prázdné, počítáme s ní.",
+    "last": "naposledy {price}",
+    "hint": "Ťukni na věc a zadej cenu. Spočítáme, na kolik nákup vyjde.",
+    "total": "Nákup vyjde na {price}",
+    "part": "Zatím {price}",
+    "missing": "{count, plural, one {u # věci cena chybí} few {u # věcí cena chybí} other {u # věcí cena chybí}}",
+    "remembered": "Počítáme i s cenami z minula.",
+    "moved": "{name}: přesunuto na {list}"
+  },
+  "finish": {
+    "open": "Dokončit nákup ({count})",
+    "title": "Dokončit nákup",
+    "text": "{count, plural, one {# koupená věc se přesune do historie.} few {# koupené věci se přesunou do historie.} other {# koupených věcí se přesune do historie.}}",
+    "left": "{count, plural, one {Zbylá # věc zůstane na seznamu.} few {Zbylé # věci zůstanou na seznamu.} other {Zbylých # věcí zůstane na seznamu.}}",
+    "paid": "Kolik to stálo?",
+    "optional": "Nemusíš vyplňovat. Hodí se to pro přehled útraty.",
+    "sum": "Podle cen na seznamu {price}.",
+    "sumPart": "{count, plural, one {Podle známých cen {price}, u # věci cena chybí.} few {Podle známých cen {price}, u # věcí cena chybí.} other {Podle známých cen {price}, u # věcí cena chybí.}}",
+    "noStore": "Neuvádět",
+    "save": "Uložit nákup",
+    "saved": "Nákup je v historii."
+  },
+  "history": {
+    "title": "Historie nákupů",
+    "empty": "Zatím tu nic není",
+    "emptyText": "Až dokončíš první nákup, uvidíš tu, co a za kolik se koupilo. Jedním ťuknutím to pak dáš znovu na seznam.",
+    "toList": "Otevřít seznam",
+    "purchase": "Nákup",
+    "thisMonth": "Tento měsíc zaplaceno",
+    "remaining": "Z rozpočtu {budget} zbývá {price}.",
+    "over": "O {price} víc než rozpočet {budget}.",
+    "missing": "{count, plural, one {U # nákupu částka chybí, v součtu není.} few {U # nákupů částka chybí, v součtu nejsou.} other {U # nákupů částka chybí, v součtu nejsou.}}",
+    "row": "{date}, {count, plural, one {# věc} few {# věci} other {# věcí}}",
+    "reminder": "Připomínat, co nejspíš dochází",
+    "reminderNote": "Podle toho, jak často věc přidáváš. Nejvýš jednou denně.",
+    "whereAccount": "Historie je uložená v účtu, uvidíš posledních 200 nákupů.",
+    "whereGuest": "Historie je zašifrovaná jen v tomhle zařízení.",
+    "clear": "Smazat celou historii nákupů",
+    "clearSure": "Opravdu smazat",
+    "keep": "Nechat",
+    "added": "{count, plural, one {# věc je} few {# věci jsou} other {# věcí je}} zpátky na seznamu {list}.",
+    "removed": "Nákup je z historie pryč.",
+    "again": "{count, plural, one {Dát # věc znovu na seznam} few {Dát # věci znovu na seznam} other {Dát # věcí znovu na seznam}}",
+    "paid": "Zaplaceno:",
+    "unknown": "neuvedeno",
+    "addPaid": "Doplnit",
+    "changePaid": "Upravit",
+    "savePaid": "Uložit částku",
+    "remove": "Smazat tenhle nákup"
+  },
+  "restock": {
+    "title": "Nedochází ti něco?",
+    "text": "Tohle kupuješ pravidelně a podle zvyku je zase čas.",
+    "every": "{count, plural, one {obvykle každý den} few {obvykle po # dnech} other {obvykle po # dnech}}",
+    "add": "{count, plural, one {Přidat # věc} few {Přidat # věci} other {Přidat # věcí}}",
+    "later": "Teď ne",
+    "never": "Už nepřipomínat",
+    "off": "Připomínání je vypnuté. Zapneš ho v historii nákupů."
   }
 }

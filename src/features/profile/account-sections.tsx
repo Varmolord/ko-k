@@ -15,6 +15,7 @@ import { useUserData } from "@/components/user-data";
 import { guestStore } from "@/lib/guest-store";
 import { guestWallet } from "@/lib/guest-wallet";
 import { clearDevice } from "@/lib/offline-store";
+import { usePurchases } from "@/components/use-prices";
 import { purchaseHistory } from "@/lib/purchase-history";
 import { hasUserData } from "@/lib/schemas";
 
@@ -60,11 +61,12 @@ function download(json: string) {
 
 export function PrivacySection() {
   const t = useTranslations("privacy");
-  const { account, data, saveHealth, wallet } = useUserData();
+  const { account, data, guest, saveHealth, wallet } = useUserData();
   const history = useSyncExternalStore(purchaseHistory.subscribe, purchaseHistory.get, purchaseHistory.getServer);
+  const purchases = usePurchases();
   const [cleared, setCleared] = useState(false);
   const comfort = useTranslations("comfort.history");
-  const hasData = hasUserData(data) || wallet.length > 0 || history.length > 0;
+  const hasData = hasUserData(account ? data : guest) || wallet.length > 0 || history.length > 0 || purchases.length > 0;
   const [marketing, setMarketingState] = useState(account?.marketing ?? false);
   const [failed, setFailed] = useState(false);
 
@@ -77,7 +79,7 @@ export function PrivacySection() {
   const exportData = () =>
     run(async () => {
       if (!account) {
-        download(JSON.stringify({ exportedAt: new Date().toISOString(), ...data, wallet, frequentItems: history }, null, 2));
+        download(JSON.stringify({ exportedAt: new Date().toISOString(), ...guest, wallet, purchases, frequentItems: history }, null, 2));
         return true;
       }
       const result = await exportAccount();
@@ -118,6 +120,7 @@ export function PrivacySection() {
           {history.length > 0 && <Button variant="outline" onClick={() => { void purchaseHistory.clear(); setCleared(true); }}>{comfort("clear")}</Button>}
         </div>
       )}
+      <p><Link href="/historie" className={link}>{t("purchases")}</Link></p>
       {(account || hasData) && (
         <div className="grid justify-items-start gap-2">
           <p className="max-w-prose">{t("export")}</p>

@@ -210,6 +210,9 @@ export const itemUseSchema = z.object({
 });
 export type ItemUse = z.infer<typeof itemUseSchema>;
 
+/** Cena v Kč. Víc než dvě desetinná místa nedává u peněz smysl. */
+export const priceSchema = z.number().min(0).max(100_000).transform((p) => Math.round(p * 100) / 100);
+
 export const listItemSchema = z.object({
   id: z.uuid(),
   name: z.string().trim().min(1).max(80),
@@ -218,6 +221,10 @@ export const listItemSchema = z.object({
   store: z.string().max(60).nullable(),
   done: z.boolean(),
   uses: z.array(itemUseSchema).max(20).default([]),
+  /** Který další seznam to je. null = hlavní. */
+  listId: z.uuid().nullable().default(null),
+  /** Cena za kus, u surovin k jídlům za všechno. null = neuvedeno. */
+  price: priceSchema.nullable().default(null),
 });
 export type ListItem = z.infer<typeof listItemSchema>;
 
@@ -226,20 +233,45 @@ export type ListItem = z.infer<typeof listItemSchema>;
  * nesmí shodit celý účet: opravíme ho, nebo vynecháme.
  */
 export const readItems = (rows: unknown): ListItem[] =>
-  z.array(z.unknown()).parse(rows).flatMap((row) => {
-    const item = listItemSchema.safeParse(row).data ?? listItemSchema.safeParse({ ...(row as object), uses: [] }).data;
+  z.array(z.unknown()).parse(rows).flatMap((raw) => {
+    const source = z.looseObject({ list_id: z.unknown().optional(), price: z.unknown().optional() }).safeParse(raw).data;
+    if (!source) return [];
+    const row = { ...source, listId: source.list_id ?? null, price: source.price ?? null };
+    const item = listItemSchema.safeParse(row).data ?? listItemSchema.safeParse({ ...row, uses: [], price: null }).data;
     return item ? [item] : [];
   });
+
+/** Další seznam vedle hlavního, třeba na chatu nebo na oslavu. */
+export const userListSchema = z.object({ id: z.uuid(), name: z.string().trim().min(1).max(40) });
+export type UserList = z.infer<typeof userListSchema>;
+export const MAX_LISTS = 20;
+/** Kolik položek smí mít účet dohromady. */
+export const MAX_ITEMS_TOTAL = 1000;
+
+/** Dokončený nákup v historii. */
+export const purchaseSchema = z.object({
+  id: z.uuid(),
+  date: isoDate,
+  /** Jméno dalšího seznamu. null = hlavní. */
+  list: z.string().max(40).nullable(),
+  store: z.string().max(60).nullable(),
+  /** Kolik člověk opravdu zaplatil. null = neuvedeno. */
+  total: z.number().min(0).max(1_000_000).nullable(),
+  items: z.array(listItemSchema.pick({ name: true, category: true, quantity: true, uses: true, price: true })).min(1).max(500),
+});
+export type Purchase = z.infer<typeof purchaseSchema>;
+export type PurchasedItem = Purchase["items"][number];
 
 export const userDataSchema = z.object({
   profile: profileSchema,
   health: healthSchema.nullable(),
-  items: z.array(listItemSchema).max(500),
+  items: z.array(listItemSchema).max(MAX_ITEMS_TOTAL),
+  lists: z.array(userListSchema).max(MAX_LISTS).default([]),
 });
 export type UserData = z.infer<typeof userDataSchema>;
 
-export const emptyUserData: UserData = { profile: emptyProfile, health: null, items: [] };
+export const emptyUserData: UserData = { profile: emptyProfile, health: null, items: [], lists: [] };
 
-export function hasUserData({ profile, health, items }: UserData): boolean {
-  return health !== null || items.length > 0 || JSON.stringify(profile) !== JSON.stringify(emptyProfile);
+export function hasUserData({ profile, health, items, lists }: UserData): boolean {
+  return health !== null || items.length > 0 || lists.length > 0 || JSON.stringify(profile) !== JSON.stringify(emptyProfile);
 }

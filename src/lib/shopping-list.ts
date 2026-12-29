@@ -18,7 +18,7 @@ export function itemKey(name: string): string {
   return sameThing[text] ?? text;
 }
 
-export type NewItem = Omit<ListItem, "id" | "done" | "uses">;
+export type NewItem = Omit<ListItem, "id" | "done" | "uses" | "listId" | "price"> & { price?: number | null };
 export type Added = {
   item: ListItem;
   /** "more": zvýšil se počet. "have": věc už tu je kvůli jídlu a její množství plyne z receptu. "full": seznam je plný. */
@@ -33,7 +33,7 @@ export type Added = {
  * Přidá věci na seznam. Co už na něm čeká, nezdvojí, jen zvýší počet. Hotové položky nechá být:
  * jsou v košíku, ve sdíleném seznamu možná v cizím, a nový zápis znamená, že je potřeba další.
  */
-export function mergeItems(items: ListItem[], inputs: NewItem[], newId: () => string, separate = false): { results: Added[]; changed: ListItem[] } {
+export function mergeItems(items: ListItem[], inputs: NewItem[], newId: () => string, separate = false, max = MAX_ITEMS): { results: Added[]; changed: ListItem[] } {
   const all = [...items];
   const changed = new Map<string, ListItem>();
   const results = inputs.map((input): Added => {
@@ -41,15 +41,15 @@ export function mergeItems(items: ListItem[], inputs: NewItem[], newId: () => st
     const matches = separate ? [] : all.filter((i) => !i.done && itemKey(i.name) === itemKey(name) && (!i.store || !input.store || sameStore(i.store, input.store)));
     const own = matches.find((i) => i.uses.length === 0);
     if (own) {
-      const item = { ...own, quantity: Math.min(99, own.quantity + input.quantity), store: own.store ?? input.store };
+      const item = { ...own, quantity: Math.min(99, own.quantity + input.quantity), store: own.store ?? input.store, price: input.price ?? own.price };
       all[all.indexOf(own)] = item;
       changed.set(item.id, item);
       return { item, kind: "more", count: item.quantity - own.quantity, storeSet: own.store !== item.store };
     }
     // Jeden kus bez dalšího upřesnění je tatáž potřeba. Víc kusů je nákup navíc k jídlu.
     if (matches[0] && input.quantity === 1) return { item: matches[0], kind: "have", count: 0, storeSet: false };
-    const item: ListItem = { ...input, name, id: newId(), done: false, uses: [] };
-    if (all.length >= MAX_ITEMS) return { item, kind: "full", count: 0, storeSet: false };
+    const item: ListItem = { ...input, name, id: newId(), done: false, uses: [], listId: null, price: input.price ?? null };
+    if (all.length >= max) return { item, kind: "full", count: 0, storeSet: false };
     all.push(item);
     changed.set(item.id, item);
     return { item, kind: "new", count: item.quantity, storeSet: false };
@@ -72,7 +72,7 @@ export function undoAdd(items: ListItem[], results: Added[]): { save: ListItem[]
  * Přidá suroviny jídla do seznamu. Když tam surovina už je a není koupená, jen k ní
  * připíše další jídlo. Stejné jídlo znovu přepíše svoje množství, nezdvojí ho.
  */
-export function addDish(items: ListItem[], dish: string, needs: Need[], newId: () => string): { items: ListItem[]; changed: ListItem[] } {
+export function addDish(items: ListItem[], dish: string, needs: Need[], newId: () => string, max = MAX_ITEMS): { items: ListItem[]; changed: ListItem[] } {
   const label = dish.trim().slice(0, 60);
   const byName = new Map<string, { need: Need; uses: ItemUse[] }>();
   for (const need of needs) {
@@ -91,10 +91,10 @@ export function addDish(items: ListItem[], dish: string, needs: Need[], newId: (
     const index = result.findIndex((i) => !i.done && i.quantity === 1 && i.uses.length < MAX_USES && itemKey(i.name) === key);
     const current = result[index];
     const item: ListItem = current
-      ? { ...current, uses: [...current.uses.filter((u) => normalizeText(u.dish) !== normalizeText(label)), ...uses].slice(0, MAX_USES) }
-      : { id: newId(), name: need.name.slice(0, 80), category: need.category, quantity: 1, store: null, done: false, uses };
+      ? { ...current, uses: [...current.uses.filter((u) => normalizeText(u.dish) !== normalizeText(label)), ...uses].slice(0, MAX_USES), price: null }
+      : { id: newId(), name: need.name.slice(0, 80), category: need.category, quantity: 1, store: null, done: false, uses, listId: null, price: null };
     if (current) result[index] = item;
-    else if (result.length < MAX_ITEMS) result.push(item);
+    else if (result.length < max) result.push(item);
     else continue;
     changed.push(item);
   }

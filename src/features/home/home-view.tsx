@@ -7,8 +7,10 @@ import { Plate, Tile } from "@/components/art";
 import { Logo, ProfileLink } from "@/components/layout/app-shell";
 import { ExpiringDeals, ListDeals } from "@/components/store-deals";
 import { Button } from "@/components/ui/button";
+import { usePurchases } from "@/components/use-prices";
 import { useUserData } from "@/components/user-data";
 import type { ArtName } from "@/lib/art";
+import { RestockDialog } from "./restock-dialog";
 import { Shortcuts } from "./shortcuts";
 
 const link = "inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4";
@@ -16,9 +18,10 @@ const link = "inline-flex min-h-11 items-center font-semibold text-primary under
 /** Úvod je nákupní seznam. Kdo je tu poprvé, vidí, co aplikace umí a kde začít. */
 export function HomeView() {
   const t = useTranslations("home");
-  const { ready, account, accountsEnabled, data: { profile, items } } = useUserData();
+  const { ready, account, accountsEnabled, lists, data: { profile } } = useUserData();
+  const purchases = usePurchases();
   if (!ready) return <h1>{t("hello")}</h1>;
-  if (!profile.onboardedAt && items.length === 0) return <Start signIn={accountsEnabled && !account} />;
+  if (!profile.onboardedAt && lists.items.length + lists.others.length + purchases.length === 0) return <Start signIn={accountsEnabled && !account} />;
 
   return (
     <div className="grid gap-6">
@@ -49,13 +52,14 @@ export function HomeView() {
           <p className="standalone:hidden"><Link href="/instalace" className={link}>{t("install")}</Link></p>
         </div>
       </div>
+      <RestockDialog />
     </div>
   );
 }
 
 function ListHero() {
   const t = useTranslations("home");
-  const { data: { items } } = useUserData();
+  const { data: { items }, lists: { active } } = useUserData();
   const open = items.filter((i) => !i.done);
   const SHOWN = 3;
   return (
@@ -63,7 +67,7 @@ function ListHero() {
       <Plate art="kosik" className="absolute -top-3 -right-12 size-36 @sm:size-44" />
       <div className="relative grid justify-items-start gap-4">
         <div className="grid max-w-[60%] gap-1">
-          <h2 className="font-sans text-base font-semibold tracking-normal text-hero-soft">{t("list")}</h2>
+          <h2 className="font-sans text-base font-semibold tracking-normal break-words text-hero-soft">{active?.name ?? t("list")}</h2>
           <p className="font-display text-4xl leading-none @max-[20rem]:text-3xl font-extrabold tracking-tight">
             {open.length ? t("left", { count: open.length }) : t(items.length ? "allDone" : "nothing")}
           </p>

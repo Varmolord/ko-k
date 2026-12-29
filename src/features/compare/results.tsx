@@ -125,7 +125,7 @@ export function AddToList({ item }: { item: CompareItem }) {
   const name = item.name.slice(0, 80);
   const on = data.items.some((i) => i.name === name);
   return (
-    <Button disabled={on} onClick={() => addItems([{ name, category: "other", quantity: 1, store: item.store }])}>
+    <Button disabled={on} onClick={() => addItems([{ name, category: "other", quantity: 1, store: item.store, price: item.price }])}>
       {on ? <Check aria-hidden /> : <Plus aria-hidden />}
       {t(on ? "added" : "add")}
     </Button>

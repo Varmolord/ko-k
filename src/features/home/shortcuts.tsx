@@ -1,6 +1,6 @@
 "use client";
 
-import { CookingPot, Minus, Plus, ScanBarcode, Scale, Sparkles, Tag, TicketPercent, UserRound, Wallet, type LucideIcon } from "lucide-react";
+import { CookingPot, History, Minus, Plus, ScanBarcode, Scale, Sparkles, Tag, TicketPercent, UserRound, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
@@ -15,6 +15,7 @@ const targets: Record<Shortcut, { href: string; icon: LucideIcon }> = {
   scan: { href: "/pridat?sken=1", icon: ScanBarcode },
   craving: { href: "/nakoupit?podle=chuti", icon: Sparkles },
   coupons: { href: "/penezenka?cast=kupony", icon: TicketPercent },
+  history: { href: "/historie", icon: History },
   profile: { href: "/profil", icon: UserRound },
 };
 const box = "relative flex min-h-22 w-full flex-col items-center justify-center gap-2 rounded-[20px] px-1 py-3 text-center text-sm leading-tight font-semibold";

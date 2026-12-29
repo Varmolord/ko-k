@@ -14,7 +14,9 @@ import { storeActions } from "@/lib/item-actions";
 import { listTransport } from "@/lib/list-api";
 import { createListStore, type ListStore } from "@/lib/list-sync";
 import { offlineAccount, sharedLists, type AccountCopy } from "@/lib/offline-store";
-import type { WalletItem } from "@/lib/schemas";
+import { purchaseHistory } from "@/lib/purchase-history";
+import { purchaseLog } from "@/lib/purchase-log";
+import type { UserList, WalletItem } from "@/lib/schemas";
 
 /** Knihovna je importovaná napevno, aby byla součástí offline kopie. */
 const bundled = () => Promise.resolve(drawing);
@@ -34,6 +36,11 @@ export function OfflineView() {
     let active = true;
     void Promise.all([offlineAccount.read(), sharedLists.read()]).then(([account, shared]) => {
       if (!active) return;
+      // Bez spojení stránka neví, kdo je přihlášený. Nákup dokončený tady ale patří do účtu, jehož je seznam.
+      if (account) {
+        purchaseHistory.setViewer(account.userId);
+        purchaseLog.setViewer(account.userId);
+      }
       setSaved({
         account,
         own: account && createListStore({ items: account.items, outbox: account.outbox, status: "offline" }, listTransport({ user: account.userId })),
@@ -80,8 +87,10 @@ export function OfflineView() {
       <Codes wallet={wallet} />
 
       {saved.own
-        ? <OfflineList title={list("title")} store={saved.own} onChange={(s) => offlineAccount.write({ ...saved.account!, items: s.items, outbox: s.outbox })} />
-        : <ListBody load={bundled} level={2} title={list("title")} items={user.data.items} actions={user} empty={empty} />}
+        ? <OfflineList title={list("title")} lists={saved.account?.lists ?? []} store={saved.own} onChange={(s) => offlineAccount.write({ ...saved.account!, items: s.items, outbox: s.outbox })} />
+        : [{ id: null, name: list("title") }, ...user.lists.others].map((l) => (
+          <ListBody key={l.id} load={bundled} level={2} title={l.name} listName={l.id && l.name} items={user.lists.items.filter((i) => i.listId === l.id)} actions={user.actionsFor(l.id)} empty={empty} />
+        ))}
       {saved.shared.map(({ token, store }, i) => (
         <OfflineList key={token} title={saved.shared.length > 1 ? list("sharedN", { n: i + 1 }) : list("shared")} store={store} onChange={(s) => sharedLists.save(token, s)} />
       ))}
@@ -89,12 +98,17 @@ export function OfflineView() {
   );
 }
 
-function OfflineList({ title, store, onChange }: { title: string; store: ListStore; onChange: (state: ReturnType<ListStore["get"]>) => unknown }) {
+function OfflineList({ title, lists = [], store, onChange }: { title: string; lists?: UserList[]; store: ListStore; onChange: (state: ReturnType<ListStore["get"]>) => unknown }) {
   const t = useTranslations("list");
   const state = useSyncExternalStore(store.subscribe, store.get, store.get);
   useEffect(() => store.subscribe(() => void onChange(store.get())));
   if (state.status === "gone") return <p>{t("gone")}</p>;
-  return <ListBody load={bundled} level={2} title={title} items={state.items} state={state} actions={storeActions(store)} empty={<p className="text-lg">{t("empty")}</p>} />;
+  return [{ id: null, name: title }, ...lists].map((l) => (
+    <ListBody
+      key={l.id} load={bundled} level={2} title={l.name} listName={l.id && l.name} items={state.items.filter((i) => i.listId === l.id)}
+      state={state} actions={storeActions(store, l.id)} empty={<p className="text-lg">{t("empty")}</p>}
+    />
+  ));
 }
 
 /** Karty a platné slevy s kódem, jen k ukázání. */

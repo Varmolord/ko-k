@@ -13,7 +13,8 @@ import { useUserData } from "@/components/user-data";
 /** Sdílení vlastního seznamu odkazem. Příjemce účet nepotřebuje. */
 export function ShareList() {
   const t = useTranslations("list.share");
-  const { account, accountsEnabled, list } = useUserData();
+  const { account, accountsEnabled, list, lists } = useUserData();
+  const listId = lists.active?.id ?? null;
   const [sharing, setState] = useState<{ available: boolean; token: string | null } | null>(null);
   const [status, setStatus] = useState<"idle" | "pending" | "copied" | "copyFailed" | "failed" | "stopped">("idle");
   const [asking, setAsking] = useState(false);
@@ -21,8 +22,8 @@ export function ShareList() {
   const signedIn = account !== null;
 
   useEffect(() => {
-    if (signedIn) getSharing().then(setState, () => {});
-  }, [signedIn]);
+    if (signedIn) getSharing(listId).then(setState, () => {});
+  }, [signedIn, listId]);
 
   if (!accountsEnabled || (signedIn && !sharing?.available)) return null;
   const link = sharing?.token ? `${window.location.origin}/sdileny#${sharing.token}` : null;
@@ -30,7 +31,7 @@ export function ShareList() {
   const change = async (on: boolean) => {
     setStatus("pending");
     setAsking(false);
-    const result = await setSharing(on).catch(() => ({ ok: false, token: null }));
+    const result = await setSharing(on, listId).catch(() => ({ ok: false, token: null }));
     if (!result.ok) return setStatus("failed");
     setState({ available: true, token: result.token });
     setStatus(on ? "idle" : "stopped");

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { acceptTerms, importGuest } from "@/app/ucet/actions";
 import { SignOut } from "@/components/sign-out";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { CheckRow } from "@/components/ui/check-row";
 import { useUserData } from "@/components/user-data";
 import { guestStore } from "@/lib/guest-store";
 import { guestWallet } from "@/lib/guest-wallet";
+import { purchaseLog } from "@/lib/purchase-log";
 import { hasUserData } from "@/lib/schemas";
 
 /** Hlídá stavy, ve kterých by obsah aplikace mátl: chybějící souhlas a nedokončený převod. */
@@ -18,7 +19,8 @@ export function AccountGate({ children }: { children: ReactNode }) {
   const t = useTranslations("account");
   const { account, guest, guestWalletItems, walletStatus, saveFailed } = useUserData();
   const pathname = usePathname();
-  const waiting = account !== null && !account.needsTerms && (hasUserData(guest) || (walletStatus === "ok" && guestWalletItems.length > 0));
+  const guestPurchases = useSyncExternalStore(purchaseLog.subscribe, purchaseLog.hasGuestData, () => false);
+  const waiting = account !== null && !account.needsTerms && (hasUserData(guest) || guestPurchases || (walletStatus === "ok" && guestWalletItems.length > 0));
 
   // Podmínky si musí jít přečíst i ten, kdo je ještě nepřijal.
   if (pathname === "/podminky" || pathname === "/soukromi") return children;
@@ -63,7 +65,7 @@ function useTransfer() {
     if (!result.ok) return setState("failed");
     // Kdo má nastavení hotové z doby bez účtu, průvodce podruhé nepotřebuje.
     if (result.data.profile.onboardedAt && window.location.pathname === "/pruvodce") router.replace("/");
-    replaceData(result.data, result.wallet);
+    replaceData(result.data, result.wallet, result.listsAvailable);
     guestStore.set(null);
     if (result.wallet) void guestWallet.set(() => []);
   }, [guest, replaceData, router]);

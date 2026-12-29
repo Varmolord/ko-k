@@ -8,10 +8,13 @@ import { Tile } from "@/components/art";
 import { NoticeBar } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import type { useListSteps } from "@/components/use-list-steps";
+import { useMoney } from "@/components/use-money";
+import { usePrices } from "@/components/use-prices";
 import { useWakeLock } from "@/components/use-wake-lock";
 import { useUserData } from "@/components/user-data";
 import { CardPicker } from "@/features/wallet/show-code";
 import type { CardCode } from "@/features/wallet/card-code";
+import { basketTotal } from "@/lib/basket";
 import type { WalletCard } from "@/lib/deals";
 import type { ItemActions } from "@/lib/item-actions";
 import { categorySchema, type ListItem } from "@/lib/schemas";
@@ -21,14 +24,17 @@ import { useAmounts } from "./use-amounts";
 import { useBackToClose } from "./use-back-to-close";
 
 /** Nákup v obchodě: velké řádky na jedno ťuknutí palcem a karta vždycky po ruce. */
-export function StoreMode({ name, items, store, updateItem, steps, load, onClose }: {
+export function StoreMode({ name, items, store, updateItem, steps, load, onClose, onFinish }: {
   /** Který seznam to je. Offline jich na stránce může být víc. */
   name: string;
   items: ListItem[]; store: string | null; updateItem: ItemActions["updateItem"]; steps: ReturnType<typeof useListSteps>; load?: Parameters<typeof CardCode>[0]["load"]; onClose: () => void;
+  /** Konec nákupu, po zavření se zeptá na útratu. */
+  onFinish: () => void;
 }) {
   const t = useTranslations("list");
   const comfort = useTranslations("comfort");
   const { itemTotal } = useAmounts();
+  const money = useMoney();
   const { wallet } = useUserData();
   const [paying, setPaying] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -52,6 +58,7 @@ export function StoreMode({ name, items, store, updateItem, steps, load, onClose
   }, [items]);
   const cards = wallet.filter((i): i is WalletCard => i.kind === "card");
   const done = items.filter((i) => i.done).length;
+  const cart = basketTotal(items.filter((i) => i.done), usePrices());
   // Pořadí se při odškrtnutí nemění, aby řádky neuskakovaly pod prstem.
   const sorted = categorySchema.options.flatMap((c) => items.filter((i) => i.category === c));
   const all = items.length > 0 && done === items.length;
@@ -65,7 +72,7 @@ export function StoreMode({ name, items, store, updateItem, steps, load, onClose
               <div className="flex items-center gap-4">
                 <div className="min-w-0 flex-1 short:flex short:items-baseline short:gap-4">
                   <Primitive.Title className="text-3xl font-extrabold break-words short:text-2xl">{store ?? t("inStore")}</Primitive.Title>
-                  <p role="status" className="mt-0.5 text-lg text-hero-soft">{all ? t("allDone") : t("left", { done, total: items.length })}</p>
+                  <p role="status" className="mt-0.5 text-lg text-hero-soft">{all ? t("allDone") : t("left", { done, total: items.length })}{cart.sum > 0 && <>, {t(cart.missing ? "cartPart" : "cart", { price: money(cart.sum) })}</>}</p>
                 </div>
                 <Primitive.Close className="grid size-12 shrink-0 place-items-center rounded-full bg-card text-primary outline-hero-foreground!">
                   <X className="size-6" aria-hidden /><span className="sr-only">{t("endShopping")}</span>
@@ -101,7 +108,7 @@ export function StoreMode({ name, items, store, updateItem, steps, load, onClose
             <div className="mx-auto flex max-w-2xl gap-2.5 short:max-w-5xl lg:max-w-5xl">
               <Button variant="secondary" aria-pressed={adding} aria-label={comfort("store.add")} className="size-15 shrink-0 p-0 short:size-12" onClick={() => setAdding(!adding)}><Plus className={cn("size-7! transition-transform", adding && "rotate-45")} strokeWidth={2.75} aria-hidden /></Button>
               <Button variant={all ? "outline" : "action"} className="h-15 min-w-0 flex-1 short:h-12 px-3 text-lg leading-tight font-bold whitespace-normal" onClick={() => setPaying(true)}><ScanBarcode className="size-6!" aria-hidden />{t("payCard")}</Button>
-              {all && <Button variant="action" className="h-15 min-w-0 flex-1 short:h-12 px-3 text-lg leading-tight font-bold whitespace-normal" onClick={() => leave(() => { steps.remove(items); onClose(); })}><Check aria-hidden />{t("finish")}</Button>}
+              {all && <Button variant="action" className="h-15 min-w-0 flex-1 short:h-12 px-3 text-lg leading-tight font-bold whitespace-normal" onClick={() => leave(() => { onClose(); onFinish(); })}><Check aria-hidden />{t("finish")}</Button>}
             </div>
           </footer>
           {paying && <CardPicker cards={cards} store={store} load={load} onClose={() => setPaying(false)} />}

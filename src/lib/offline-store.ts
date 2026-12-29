@@ -2,14 +2,17 @@ import { z } from "zod";
 import { deviceRecord } from "./device-store";
 import { listTransport, shareTokenSchema } from "./list-api";
 import { emptyOutbox, isEmpty, type ListState } from "./list-sync";
+import { activeList } from "./active-list";
 import { purchaseHistory } from "./purchase-history";
-import { listItemSchema, walletItemSchema } from "./schemas";
+import { purchaseLog } from "./purchase-log";
+import { listItemSchema, userListSchema, walletItemSchema } from "./schemas";
 
 const outboxSchema = z.object({ save: z.array(listItemSchema), remove: z.array(z.uuid()) });
 
 /** Kopie účtu pro použití bez internetu: seznam, peněženka a neodeslané změny. Alergie ani profil v ní nejsou. */
 const accountCopy = z.object({
   userId: z.uuid(), savedAt: z.iso.datetime(), items: z.array(listItemSchema), outbox: outboxSchema, wallet: z.array(walletItemSchema),
+  lists: z.array(userListSchema).nullable().default(null),
 });
 export type AccountCopy = z.infer<typeof accountCopy>;
 const accountRecord = deviceRecord("kosik.offline.v1", accountCopy);
@@ -52,5 +55,6 @@ export const sharedLists = {
 /** Při odhlášení nesmí v zařízení zůstat nic z účtu. */
 export async function clearDevice() {
   closed = true;
-  await Promise.all([accountRecord.write(null), sharedRecord.write(null), purchaseHistory.clear()]);
+  activeList.set(null);
+  await Promise.all([accountRecord.write(null), sharedRecord.write(null), purchaseHistory.clear(), purchaseLog.clear()]);
 }

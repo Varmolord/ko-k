@@ -13,6 +13,7 @@ import { SIGNUP_COOKIE } from "@/lib/signup-cookie";
 import { announce, check, loadSharing, upsertItems } from "@/lib/list-server";
 import {
   allergenSchema, dietSchema, profileSchema, userDataSchema, walletItemSchema, type Health, type UserData, type WalletItem,
+  userListSchema,
 } from "@/lib/schemas";
 import { cookieOptions, providerSchema } from "@/lib/supabase/config";
 import { createClient, getSession } from "@/lib/supabase/server";
@@ -209,26 +210,51 @@ export async function removeHealth(): Promise<Result> {
   });
 }
 
+/** null = hlavní seznam. */
+const listRef = z.uuid().nullable();
 const newToken = () => randomBytes(32).toString("base64url");
 
-/** Odkaz ke sdílení seznamu, null = nesdílí se. `available` je false, když chybí migrace. */
-export async function getSharing(): Promise<{ available: boolean; token: string | null }> {
+/** Odkaz ke sdílení jednoho seznamu, null = nesdílí se. `available` je false, když chybí migrace. */
+export async function getSharing(listId: unknown): Promise<{ available: boolean; token: string | null }> {
   const session = await getSession();
-  const sharing = session && (await loadSharing(session.supabase, session.userId));
-  return { available: Boolean(sharing), token: sharing?.token ?? null };
+  const list = listRef.safeParse(listId);
+  const sharing = session && list.success && (await loadSharing(session.supabase, session.userId));
+  if (!sharing) return { available: false, token: null };
+  if (!list.data) return { available: true, token: sharing.token };
+  const { data } = await session.supabase.from("lists").select("share_token").eq("user_id", session.userId).eq("id", list.data).maybeSingle();
+  return { available: data !== null, token: data?.share_token ?? null };
 }
 
 /** Zapne nebo zruší sdílení. Zrušený odkaz i kanál přestanou platit hned. */
-export async function setSharing(on: unknown): Promise<{ ok: boolean; token: string | null }> {
+export async function setSharing(on: unknown, listId: unknown): Promise<{ ok: boolean; token: string | null }> {
   let token: string | null = null;
   const result = await write(async ({ supabase, userId }) => {
     token = z.boolean().parse(on) ? newToken() : null;
     const before = await loadSharing(supabase, userId);
-    check(await supabase.from("list_sync").upsert({ owner_id: userId, share_token: token, channel: randomUUID() }));
+    const list = listRef.parse(listId);
+    if (list) check(await supabase.from("lists").update({ share_token: token }).eq("user_id", userId).eq("id", list));
+    check(await supabase.from("list_sync").upsert({ owner_id: userId, channel: randomUUID(), share_token: list ? before?.token ?? null : token }));
     // Komu odkaz přestal platit, ten to uvidí hned.
     await announce(before?.channel ?? null);
   });
   return { ...result, token: result.ok ? token : null };
+}
+
+/** Založí nebo přejmenuje další seznam. */
+export async function saveList(input: unknown): Promise<Result> {
+  return write(async ({ supabase, userId }) => {
+    const { id, name } = userListSchema.parse(input);
+    check(await supabase.from("lists").upsert({ id, user_id: userId, name }, { onConflict: "id" }));
+    await announce((await loadSharing(supabase, userId))?.channel ?? null);
+  });
+}
+
+/** Smaže další seznam i s položkami. Hlavní seznam smazat nejde. */
+export async function deleteList(id: unknown): Promise<Result> {
+  return write(async ({ supabase, userId }) => {
+    check(await supabase.from("lists").delete().eq("user_id", userId).eq("id", z.uuid().parse(id)));
+    await announce((await loadSharing(supabase, userId))?.channel ?? null);
+  });
 }
 
 const walletInput = walletItemSchema.refine((i) => i.kind === "card" ? !cardProblem(i) : !i.code || !isPaymentCard(i.code));
@@ -254,7 +280,7 @@ export async function deleteWalletItem(id: unknown): Promise<Result> {
  * Převede data hosta do účtu. Opakované spuštění nic nezdvojí. Profil, který už
  * v účtu je, se nepřepíše, alergie se sčítají, aby se žádná neztratila.
  */
-export async function importGuest(input: unknown, walletItems: unknown): Promise<{ ok: true; data: UserData; wallet: WalletItem[] | null } | { ok: false }> {
+export async function importGuest(input: unknown, walletItems: unknown): Promise<{ ok: true; data: UserData; wallet: WalletItem[] | null; listsAvailable: boolean } | { ok: false }> {
   const session = await getSession();
   if (!session) return { ok: false };
   const { supabase, userId } = session;
@@ -262,8 +288,12 @@ export async function importGuest(input: unknown, walletItems: unknown): Promise
     const guest = userDataSchema.parse(input);
     const current = await loadAccount(session);
     if (current.status !== "ok" || current.needsTerms) throw new Error("účet není připravený na převod");
+    // Bez tabulky s dalšími seznamy přejdou všechny věci na hlavní.
+    const lists = current.listsAvailable ? guest.lists : [];
+    if (lists.length) check(await supabase.from("lists").upsert(lists.map((l) => ({ ...l, user_id: userId })), { onConflict: "id", ignoreDuplicates: true }));
     if (guest.items.length) {
-      await upsertItems(supabase, userId, guest.items, true);
+      const known = new Set(lists.map((l) => l.id));
+      await upsertItems(supabase, userId, guest.items.map((i) => ({ ...i, listId: i.listId && known.has(i.listId) ? i.listId : null })), true);
     }
     // Bez zapnuté peněženky v účtu zůstanou karty v prohlížeči.
     const wallet = z.array(walletInput).max(300).parse(walletItems);
@@ -285,7 +315,7 @@ export async function importGuest(input: unknown, walletItems: unknown): Promise
   });
   if (!result.ok) return { ok: false };
   const account = await loadAccount(session);
-  return account.status === "ok" ? { ok: true, data: account.data, wallet: account.wallet } : { ok: false };
+  return account.status === "ok" ? { ok: true, data: account.data, wallet: account.wallet, listsAvailable: account.listsAvailable } : { ok: false };
 }
 
 export async function exportAccount(): Promise<{ ok: true; json: string } | { ok: false }> {
@@ -293,9 +323,9 @@ export async function exportAccount(): Promise<{ ok: true; json: string } | { ok
   if (!session) return { ok: false };
   const { supabase, userId, email } = session;
   const all = (table: string) => supabase.from(table).select("*").eq("user_id", userId);
-  const [[profile, health, consents, items], votes, wallet] = await Promise.all([
+  const [[profile, health, consents, items], votes, wallet, lists, purchases] = await Promise.all([
     Promise.all(["profiles", "health_profiles", "consents", "list_items"].map(all)),
-    all("coupon_votes"), loadWallet(session),
+    all("coupon_votes"), loadWallet(session), all("lists"), all("purchases"),
   ]);
   if (!profile || !health || !consents || !items || [profile, health, consents, items].some((r) => r.error)) return { ok: false };
   return {
@@ -303,7 +333,7 @@ export async function exportAccount(): Promise<{ ok: true; json: string } | { ok
     json: JSON.stringify(
       {
         exportedAt: new Date().toISOString(), email, userId,
-        profile: profile.data, allergiesAndDiets: health.data, consents: consents.data, shoppingList: items.data,
+        profile: profile.data, allergiesAndDiets: health.data, consents: consents.data, shoppingList: items.data, otherLists: lists.data, purchases: purchases.data,
         wallet, couponVotes: votes.data,
       },
       null, 2,

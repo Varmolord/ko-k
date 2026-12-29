@@ -4,6 +4,9 @@ import { Pencil, Store, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { Tile } from "@/components/art";
+import { useMoney } from "@/components/use-money";
+import { usePrices } from "@/components/use-prices";
+import { notice } from "@/components/notice";
 import { useDiscountText } from "@/components/discount-value";
 import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/ui/choice";
@@ -14,7 +17,9 @@ import type { ItemActions } from "@/lib/item-actions";
 import { isEmpty, type ListState } from "@/lib/list-sync";
 import { categorySchema, type ListItem } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
+import { basketTotal, linePrice } from "@/lib/basket";
 import { EditItem } from "./edit-item";
+import { FinishDialog } from "./finish-dialog";
 import { QuickAdd } from "./quick-add";
 import { RemoveUses } from "./remove-uses";
 import { Stepper } from "./stepper";
@@ -23,10 +28,16 @@ import { useAmounts } from "./use-amounts";
 import { wasOpen } from "./use-back-to-close";
 
 /** Seznam bez ohledu na to, odkud je: vlastní, sdílený i offline. */
-export function ListBody({ title, level = 1, items, actions, state, note, empty, action, coupons = [], shopping = false, onShoppingEnd, load }: {
+export function ListBody({ title, level = 1, items, actions, state, note, empty, action, heading, listName = null, lists, coupons = [], shopping = false, onShoppingEnd, load }: {
   title: string; level?: 1 | 2; items: ListItem[]; actions: ItemActions; state?: ListState; note?: ReactNode; empty: ReactNode;
-  /** Tlačítko vedle nadpisu. */
+  /** Tlačítka vedle nadpisu. */
   action?: ReactNode;
+  /** Vlastní nadpis místo obyčejného `title`. */
+  heading?: ReactNode;
+  /** Pod jakým jménem nákup zapsat do historie. null = hlavní seznam. */
+  listName?: string | null;
+  /** Seznamy, mezi kterými jde věci přesouvat. */
+  lists?: Parameters<typeof EditItem>[0]["lists"];
   /** Platné slevy z peněženky, ukážou se u položek, na které sedí. */
   coupons?: WalletCoupon[];
   /** Otevřít rovnou nákup v obchodě. */
@@ -37,6 +48,9 @@ export function ListBody({ title, level = 1, items, actions, state, note, empty,
   const steps = useListSteps(actions);
   const [store, setStore] = useState<string | null>(null);
   const [inStore, setInStore] = useState(() => (shopping && items.length > 0) || wasOpen(title));
+  const [finishing, setFinishing] = useState(false);
+  const prices = usePrices();
+  const money = useMoney();
   const Heading = level === 1 ? "h1" : "h2";
 
   const stores = items.reduce<string[]>((all, i) => (i.store && !all.some((s) => sameStore(s, i.store!)) ? [...all, i.store] : all), []);
@@ -46,15 +60,23 @@ export function ListBody({ title, level = 1, items, actions, state, note, empty,
   const shown = current ? items.filter((i) => !i.store || sameStore(i.store, current)) : items;
   const bought = shown.filter((i) => i.done);
   const done = bought.length;
+  const total = basketTotal(shown, prices);
 
   return (
     <div className="grid gap-5">
       <div>
         <div className="flex items-center justify-between gap-4">
-          <Heading className="min-w-0">{title}</Heading>
+          {heading ?? <Heading className="min-w-0">{title}</Heading>}
           {action}
         </div>
         {shown.length > 0 && <p role="status" className="mt-1 text-muted-foreground">{t("list.left", { done, total: shown.length })}</p>}
+        {shown.length > 0 && (
+          <p className="text-muted-foreground">
+            {total.missing === shown.length ? t("price.hint") : (
+              <><strong className="text-foreground">{t(total.missing ? "price.part" : "price.total", { price: money(total.sum) })}</strong>{total.missing > 0 && <>, {t("price.missing", { count: total.missing })}</>}{total.remembered && <>. {t("price.remembered")}</>}</>
+            )}
+          </p>
+        )}
       </div>
       <p role="status" className="rounded-md bg-secondary px-4 py-3 font-semibold empty:hidden">{state?.status === "offline" && t(isEmpty(state.outbox) ? "list.offline" : "list.pending")}</p>
 
@@ -83,30 +105,33 @@ export function ListBody({ title, level = 1, items, actions, state, note, empty,
               <section key={c} className="grid gap-2">
                 <h2 className="text-lg">{t(`categories.${c}`)}</h2>
                 <ul className="rounded-lg bg-card py-1">
-                  {group.map((i) => <Row key={i.id} item={i} steps={steps} updateItem={actions.updateItem} stores={stores} showStore={!current} coupon={i.done ? undefined : coupons.find((k) => couponFits(k, i))} />)}
+                  {group.map((i) => <Row key={i.id} item={i} steps={steps} updateItem={actions.updateItem} stores={stores} lists={lists} price={linePrice(i, prices)} showStore={!current} coupon={i.done ? undefined : coupons.find((k) => couponFits(k, i))} />)}
                 </ul>
               </section>
             );
           })}
         </div>
       )}
-      {done > 0 && <Button variant="outline" className="justify-self-start" onClick={() => steps.remove(bought)}>{t("list.clear")}</Button>}
+      {done > 0 && <Button variant="outline" className="justify-self-start" onClick={() => setFinishing(true)}>{t("finish.open", { count: done })}</Button>}
       {note}
 
       {inStore && (
-        <StoreMode name={title} items={shown} store={current} updateItem={actions.updateItem} steps={steps} load={load} onClose={() => { setInStore(false); onShoppingEnd?.(); }} />
+        <StoreMode name={title} items={shown} store={current} updateItem={actions.updateItem} steps={steps} load={load} onClose={() => { setInStore(false); onShoppingEnd?.(); }} onFinish={() => setFinishing(true)} />
       )}
+      {finishing && bought.length > 0 && <FinishDialog items={bought} left={shown.length - done} listName={listName} store={current} stores={stores} removeItems={actions.removeItems} onClose={() => setFinishing(false)} />}
     </div>
   );
 }
 
-function Row({ item, coupon, stores, showStore, updateItem, steps }: {
-  item: ListItem; coupon: WalletCoupon | undefined; stores: string[]; showStore: boolean; updateItem: ItemActions["updateItem"]; steps: ReturnType<typeof useListSteps>;
+function Row({ item, coupon, stores, lists, price, showStore, updateItem, steps }: {
+  item: ListItem; coupon: WalletCoupon | undefined; stores: string[]; lists: Parameters<typeof EditItem>[0]["lists"]; price: ReturnType<typeof linePrice>; showStore: boolean; updateItem: ItemActions["updateItem"]; steps: ReturnType<typeof useListSteps>;
 }) {
   const t = useTranslations("list");
   const { amount, total } = useAmounts();
   const discountText = useDiscountText();
   const comfort = useTranslations("comfort");
+  const priceText = useTranslations("price");
+  const money = useMoney();
   const { name, uses } = item;
   const dishes = [...new Set(uses.map((u) => u.dish))];
   const [open, setOpen] = useState<"edit" | "remove" | null>(null);
@@ -126,6 +151,7 @@ function Row({ item, coupon, stores, showStore, updateItem, steps }: {
         <div className="flex flex-wrap items-center gap-1.5 text-[0.9375rem] leading-tight not-empty:pb-1">
           {uses.length === 0 && !item.done && <Stepper name={name} value={item.quantity} onChange={(quantity) => updateItem(item.id, { quantity })} />}
           {uses.length === 0 && item.done && item.quantity > 1 && <span className="text-muted-foreground">{t("quantity", { count: item.quantity })}</span>}
+          {price && <span className="px-1 font-medium text-muted-foreground tabular-nums">{price.remembered ? priceText("last", { price: money(price.value) }) : money(price.value)}</span>}
           {showStore && item.store && !coupon && <span className="max-w-full rounded-[14px] border-2 border-secondary px-2.5 py-0.5 font-medium break-words">{item.store}</span>}
           {coupon && <span className="max-w-full rounded-[14px] bg-deal px-3 py-1 font-semibold break-words text-deal-foreground">{t("itemDeal", { store: coupon.store, discount: discountText(coupon.discount) })}</span>}
           {uses.length > 0 && <span className="sr-only">{t("usedFor")}</span>}
@@ -139,7 +165,12 @@ function Row({ item, coupon, stores, showStore, updateItem, steps }: {
       <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={t("remove", { name })} onClick={() => (dishes.length > 1 ? setOpen("remove") : steps.remove([item]))}>
         <X aria-hidden />
       </Button>
-      {open === "edit" && <EditItem item={item} stores={stores} onSave={(patch) => updateItem(item.id, patch)} onClose={() => setOpen(null)} />}
+      {open === "edit" && <EditItem
+        item={item} stores={stores} lists={lists}
+        onSave={(patch) => {
+          updateItem(item.id, patch);
+          if (patch.listId !== undefined) notice.show(priceText("moved", { name, list: lists?.find((l) => l.id === patch.listId)?.name ?? "" }), { label: comfort("undo"), run: () => updateItem(item.id, { listId: item.listId }) });
+        }} onClose={() => setOpen(null)} />}
       {open === "remove" && (
         <RemoveUses
           name={name} category={item.category} total={total(uses)}

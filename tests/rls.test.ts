@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 const ANNA = "00000000-0000-4000-8000-000000000001";
 const BOB = "00000000-0000-4000-8000-000000000002";
+const CHATA = "11111111-1111-4111-8111-111111111111";
 const db = new PGlite();
 const migrations = readdirSync("supabase/migrations").sort();
 const HARDENING = migrations.find((f) => f.endsWith("_hardening.sql"))!;
@@ -40,10 +41,12 @@ beforeAll(async () => {
   await as(ANNA, "insert into list_items (id, name, category) values (gen_random_uuid(), 'Chléb', 'bakery')");
   await as(ANNA, "insert into wallet_items (id, kind, secret) values (gen_random_uuid(), 'card', 'v1.a.b')");
   await as(ANNA, "insert into list_sync default values");
+  await as(ANNA, "insert into lists (id, name) values ($1, 'Chata')", [CHATA]);
+  await as(ANNA, `insert into purchases (id, bought_on, items) values (gen_random_uuid(), '2026-12-29', '[{"name":"Mléko"}]')`);
   await as(ANNA, "insert into coupon_votes (coupon_id, worked) values ('feed:1', true)");
 });
 
-const tables = ["profiles", "health_profiles", "consents", "list_items", "wallet_items", "coupon_votes", "list_sync"];
+const tables = ["profiles", "health_profiles", "consents", "list_items", "wallet_items", "coupon_votes", "list_sync", "lists", "purchases"];
 
 describe("RLS", () => {
   it("je zapnuté na každé tabulce", async () => {
@@ -68,7 +71,7 @@ describe("RLS", () => {
     expect(rows).toEqual([
       ...["coupon_votes", "health_profiles", "list_items"].map((t) => ({ t, g: "authenticated", p: all })),
       { t: "list_sync", g: "authenticated", p: "INSERT,SELECT,UPDATE" },
-      ...["profiles", "wallet_items"].map((t) => ({ t, g: "authenticated", p: all })),
+      ...["lists", "profiles", "purchases", "wallet_items"].map((t) => ({ t, g: "authenticated", p: all })),
       { t: "consents", g: "authenticated", p: "SELECT" },
     ].sort((x, y) => x.t.localeCompare(y.t)));
   });
@@ -163,6 +166,55 @@ describe("sdílení seznamu", () => {
   });
 });
 
+describe("víc seznamů a historie", () => {
+  const token = "B".repeat(43);
+  const sync = async (key: string, save: unknown[] = [], remove: string[] = []) =>
+    (await as<{ r: { items: { id: string; name: string; price: number | null }[] } | null }>(null, "select shared_list_sync($1, $2::text::jsonb, $3) as r", [key, JSON.stringify(save), remove]))[0]!.r;
+  const row = { id: "55555555-5555-4555-8555-555555555555", name: "Uhlí", category: "other", quantity: 1, store: null, done: false, uses: [], price: 129.9 };
+
+  it("položka nejde zařadit do cizího ani neznámého seznamu", async () => {
+    const insert = (user: string, list: string) => as(user, "insert into list_items (id, name, category, list_id) values (gen_random_uuid(), 'x', 'other', $1)", [list]);
+    await expect(insert(BOB, CHATA)).rejects.toThrow(/foreign key/);
+    await expect(insert(ANNA, crypto.randomUUID())).rejects.toThrow(/foreign key/);
+  });
+  it("cizí seznam ani nákup nejde přejmenovat, sdílet ani smazat", async () => {
+    await as(BOB, "update lists set name = 'x', share_token = $1", [token]);
+    await as(BOB, "delete from lists");
+    await as(BOB, "delete from purchases");
+    expect(await as(ANNA, "select name, share_token from lists")).toEqual([{ name: "Chata", share_token: null }]);
+    expect(await as(ANNA, "select 1 as x from purchases")).toHaveLength(1);
+    await expect(as(BOB, "insert into lists (id, user_id, name) values (gen_random_uuid(), $1, 'x')", [ANNA])).rejects.toThrow(/row-level security/);
+  });
+  it("odkaz na jeden seznam nevydá ani nezmění ostatní", async () => {
+    await as(ANNA, "update lists set share_token = $1", [token]);
+    const [bread] = await as<{ id: string }>(ANNA, "select id from list_items where list_id is null");
+    const list = await sync(token, [row, { ...row, id: bread!.id, name: "Přepsáno" }], [bread!.id]);
+    expect(list!.items.map((i) => [i.name, Number(i.price)])).toEqual([["Uhlí", 129.9]]);
+    expect(await as(ANNA, "select name, list_id from list_items order by name")).toEqual([{ name: "Chléb", list_id: null }, { name: "Uhlí", list_id: CHATA }]);
+    // A naopak: odkaz na hlavní seznam nevidí Chatu.
+    const main = "C".repeat(43);
+    await as(ANNA, "update list_sync set share_token = $1", [main]);
+    expect((await sync(main, [], [row.id]))!.items.map((i) => i.name)).toEqual(["Chléb"]);
+    expect((await sync(token))!.items).toHaveLength(1);
+    await as(ANNA, "update list_sync set share_token = null");
+    await expect(sync(token, [{ ...row, price: -1 }])).rejects.toThrow(/check constraint/);
+  });
+  it("se seznamem zmizí jeho položky a odkaz, hlavní seznam zůstane", async () => {
+    await as(ANNA, "delete from lists");
+    expect(await sync(token)).toBeNull();
+    expect(await as(ANNA, "select name from list_items")).toEqual([{ name: "Chléb" }]);
+    await as(ANNA, "insert into lists (id, name) values ($1, 'Chata')", [CHATA]);
+  });
+  it("hlídá tvar i počet", async () => {
+    const buy = (items: string, total = 1) => as(BOB, "insert into purchases (id, bought_on, items, total) values (gen_random_uuid(), '2026-12-29', $1::text::jsonb, $2)", [items, total]);
+    await expect(buy("[]")).rejects.toThrow(/check constraint/);
+    await expect(buy("{}")).rejects.toThrow(/check constraint|array/);
+    await expect(buy('[{"name":"x"}]', -1)).rejects.toThrow(/check constraint/);
+    await expect(as(BOB, "insert into lists (id, name) select gen_random_uuid(), 'x' from generate_series(1, 21)")).rejects.toThrow(/too many rows/);
+    await expect(as(BOB, "insert into lists (id, name) values (gen_random_uuid(), '  ')")).rejects.toThrow(/check constraint/);
+  });
+});
+
 describe("souhlasy", () => {
   it("registrace e-mailem zapíše podmínky a marketing zvlášť, bez nich nic", async () => {
     expect(await as(ANNA, "select kind, granted, version from consents order by id")).toEqual([
@@ -248,13 +300,34 @@ describe("limity AI", () => {
 
 describe("zpevňující migrace", () => {
   const optional = migrations.filter((f) => /uses|wallet|sharing/.test(f));
+  const TRIGGERS = "select tgname from pg_trigger where tgname = 'row_limit'";
   it("projde i bez nepovinných migrací, po nich znovu a opakovaně", async () => {
     const fresh = new PGlite();
     await fresh.exec(SUPABASE);
     for (const file of migrations.filter((f) => !optional.includes(f) && f <= HARDENING)) await fresh.exec(sql(file));
     for (const file of [...optional, HARDENING, HARDENING]) await fresh.exec(sql(file));
-    const { rows } = await fresh.query("select tgname from pg_trigger where tgname = 'row_limit'");
-    expect(rows).toHaveLength(4);
+    expect((await fresh.query(TRIGGERS)).rows).toHaveLength(4);
     await fresh.close();
   });
+  it("soubor vse-najednou odpovídá migracím", () => {
+    const all = readFileSync("supabase/vse-najednou.sql", "utf8");
+    for (const file of migrations) expect(all, `Spusť "npm run sql" kvůli ${file}`).toContain(sql(file).trim());
+  });
+  it("vse-najednou doplní databázi z každého stavu, ve kterém mohla zůstat, a zachová data", async () => {
+    const all = readFileSync("supabase/vse-najednou.sql", "utf8");
+    const schema = async (at: PGlite) => (await at.query(`select table_name, column_name, data_type from information_schema.columns where table_schema = 'public' order by 1, 2`)).rows;
+    const expected = await schema(db);
+    for (let done = 0; done <= migrations.length; done++) {
+      const fresh = new PGlite();
+      await fresh.exec(SUPABASE);
+      for (const file of migrations.slice(0, done)) await fresh.exec(sql(file));
+      if (done) await fresh.exec(`insert into auth.users (id) values ('${ANNA}'); insert into public.list_items (id, user_id, name, category) values (gen_random_uuid(), '${ANNA}', 'Chléb', 'bakery')`);
+      await fresh.exec(all);
+      await fresh.exec(all);
+      expect(await schema(fresh), `po ${done} migracích`).toEqual(expected);
+      expect((await fresh.query(TRIGGERS)).rows).toHaveLength(6);
+      expect((await fresh.query("select 1 from public.list_items")).rows).toHaveLength(done ? 1 : 0);
+      await fresh.close();
+    }
+  }, 60_000);
 });
