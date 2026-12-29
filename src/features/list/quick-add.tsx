@@ -23,7 +23,7 @@ export function QuickAdd({ label, placeholder, store = null, askCategory = false
   /** Zeptat se na oddělení, když ho z názvu nepoznáme. */
   askCategory?: boolean; autoFocus?: boolean; className?: string; onAdd: (items: NewItem[]) => void;
   /** Co nabídnout pod polem k právě napsané věci. */
-  children?: (text: string) => ReactNode;
+  children?: (text: string, clear: () => void) => ReactNode;
 }) {
   const t = useTranslations();
   const [text, setText] = useState("");
@@ -71,7 +71,7 @@ export function QuickAdd({ label, placeholder, store = null, askCategory = false
           </label>
         )}
       </form>
-      {children?.(single?.name ?? "")}
+      {children?.(single?.name ?? "", () => setText(""))}
       {review && <Review items={review} onAdd={add} onClose={() => setReview(null)} />}
     </>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Camera, Check, ChevronRight, CookingPot, Link2, ScanBarcode, Sparkles, type LucideIcon } from "lucide-react";
+import { BookOpen, Camera, Check, ChevronRight, CookingPot, LayoutGrid, Link2, ScanBarcode, Sparkles, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
@@ -107,6 +107,7 @@ export function AddPanel({ scan: startScan = false, compact = false, store = nul
     <section className="grid gap-3">
       <h2 className={compact ? "text-lg" : undefined}>{t("other")}</h2>
       <ul className={cn("grid rounded-lg py-1", compact ? "-mx-2" : "bg-card")}>
+        <li><Link href="/produkty" className={wayClass}><Way icon={LayoutGrid} title={t("ways.products")} hint={t("ways.productsHint")} /></Link></li>
         <li><button type="button" className={wayClass} onClick={() => setScan("camera")}><Way icon={ScanBarcode} title={t("ways.scan")} hint={t("ways.scanHint")} /></button></li>
         <li><Link href="/nakoupit?foto=1" className={wayClass}><Way icon={Camera} title={t("ways.photo")} hint={t("ways.photoHint")} /></Link></li>
         <li><Link href="/porovnavac" className={wayClass}><Way icon={Link2} title={t("ways.link")} hint={t("ways.linkHint")} /></Link></li>
@@ -123,7 +124,7 @@ export function AddPanel({ scan: startScan = false, compact = false, store = nul
         <div className="grid gap-6">
           <div className="grid gap-3">
             <QuickAdd label={t("label")} placeholder={t("placeholder")} store={store} askCategory={compact} onAdd={(added) => { steps.add(added); setScan("idle"); }}>
-              {(text) => <ProductSearch query={text} onAdd={(name, category) => add([{ name, category: category ?? "other" }])} />}
+              {(text, clear) => <ProductSearch query={text} onAdd={(name, category) => { add([{ name, category: category ?? "other" }]); clear(); }} />}
             </QuickAdd>
           </div>
 

@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Podle verze service worker pozná, že má stáhnout novou offline kopii.
   env: { NEXT_PUBLIC_BUILD: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ?? String(Date.now()) },
+  // Katalog čte server ze souboru, do nasazení se proto musí přibalit.
+  outputFileTracingIncludes: { "/api/produkty": ["./data/katalog.json"], "/**": ["./data/katalog.json"] },
   // Fotka kupónu, zmenšená v prohlížeči.
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
   async redirects() {

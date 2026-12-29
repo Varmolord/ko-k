@@ -1152,7 +1152,9 @@
       "photo": "Vyfotit",
       "photoHint": "Jídlo, produkt nebo psaný seznam",
       "recipes": "Moje recepty",
-      "recipesHint": "Ulož recept z odkazu, fotky nebo textu"
+      "recipesHint": "Ulož recept z odkazu, fotky nebo textu",
+      "products": "Procházet produkty",
+      "productsHint": "Suroviny a výrobky podle oddělení"
     },
     "scan": {
       "hint": "Namiř na čárový kód. Obraz z kamery zůstává v zařízení.",
@@ -1337,11 +1339,30 @@
     "source": "Zdroj: <db>{name}</db>, licence <odbl>ODbL</odbl>, fotky <cc>CC BY-SA</cc>. Údaje plní dobrovolníci, rozhoduje etiketa.",
     "sourcePrices": "Zdroj: <db>{name}</db>, ceny <prices>Open Prices</prices>, licence <odbl>ODbL</odbl>, fotky <cc>CC BY-SA</cc>. Údaje plní dobrovolníci, rozhoduje etiketa.",
     "search": {
-      "start": "Najít konkrétní produkt",
+      "start": "Hledat v celé databázi",
       "label": "Produkty k hledání {query}",
       "loading": "Hledám skutečné produkty",
       "failed": "Databáze produktů teď neodpovídá. Zkus to za chvíli znovu.",
       "none": "Nic jsme nenašli. Podle názvu umíme hledat hlavně potraviny, drogerii zkus najít podle čárového kódu."
+    },
+    "catalog": {
+      "title": "Produkty",
+      "label": "Hledat surovinu nebo výrobek",
+      "placeholder": "Mouka, Madeta, jogurt…",
+      "departments": "Oddělení",
+      "back": "Všechna oddělení",
+      "basics": "Suroviny a základní zboží",
+      "real": "Konkrétní výrobky",
+      "kind": "Druh",
+      "any": "Všechno",
+      "more": "Načíst další",
+      "showAll": "Zobrazit všech {count}",
+      "all": "Všechny výsledky",
+      "none": "Nic takového v katalogu není. Na seznam to ale můžeš napsat vlastními slovy.",
+      "failed": "Výrobky se teď nenačetly. Na seznam můžeš psát dál.",
+      "add": "Přidat: {name}",
+      "have": "Už je na seznamu: {name}",
+      "unverified": "Alergeny neznáme"
     }
   },
   "lists": {

@@ -4,7 +4,7 @@ import { Home, ListChecks, Plus, Scale, UserRound, Wallet } from "lucide-react";
 export const navItems = [
   { href: "/", key: "home", icon: Home, also: [] },
   { href: "/seznam", key: "list", icon: ListChecks, also: ["/sdileny", "/historie"] },
-  { href: "/pridat", key: "add", icon: Plus, also: ["/nakoupit", "/recepty"] },
+  { href: "/pridat", key: "add", icon: Plus, also: ["/nakoupit", "/recepty", "/produkty"] },
   { href: "/porovnavac", key: "compare", icon: Scale, also: [] },
   { href: "/penezenka", key: "wallet", icon: Wallet, also: [] },
   { href: "/profil", key: "profile", icon: UserRound, also: ["/pruvodce"] },

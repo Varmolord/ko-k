@@ -1152,7 +1152,9 @@
       "photo": "Take a photo",
       "photoHint": "A dish, a product or a written list",
       "recipes": "My recipes",
-      "recipesHint": "Save a recipe from a link, photo or text"
+      "recipesHint": "Save a recipe from a link, photo or text",
+      "products": "Browse products",
+      "productsHint": "Ingredients and products by department"
     },
     "scan": {
       "hint": "Point at the barcode. The camera image stays on your device.",
@@ -1337,11 +1339,30 @@
     "source": "Source: <db>{name}</db>, <odbl>ODbL</odbl> licence, photos <cc>CC BY-SA</cc>. Filled in by volunteers, the label decides.",
     "sourcePrices": "Source: <db>{name}</db>, prices <prices>Open Prices</prices>, <odbl>ODbL</odbl> licence, photos <cc>CC BY-SA</cc>. Filled in by volunteers, the label decides.",
     "search": {
-      "start": "Find a specific product",
+      "start": "Search the whole database",
       "label": "Products for {query}",
       "loading": "Looking for real products",
       "failed": "The product database is not responding. Try again in a while.",
       "none": "Nothing found. By name we can mostly search food, for toiletries try the barcode."
+    },
+    "catalog": {
+      "title": "Products",
+      "label": "Search ingredients or products",
+      "placeholder": "Flour, yogurt, a brand…",
+      "departments": "Departments",
+      "back": "All departments",
+      "basics": "Ingredients and basics",
+      "real": "Specific products",
+      "kind": "Type",
+      "any": "Everything",
+      "more": "Load more",
+      "showAll": "Show all {count}",
+      "all": "All results",
+      "none": "Nothing like that in the catalogue. You can still add it in your own words.",
+      "failed": "Products didn't load just now. You can keep adding to your list.",
+      "add": "Add: {name}",
+      "have": "Already on your list: {name}",
+      "unverified": "Allergens unknown"
     }
   },
   "lists": {
