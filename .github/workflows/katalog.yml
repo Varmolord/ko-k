@@ -18,10 +18,15 @@ jobs:
           node-version: 22
       - name: Stáhnout výběr z exportu
         run: |
-          curl -fsSL https://github.com/duckdb/duckdb/releases/latest/download/duckdb_cli-linux-amd64.zip -o duckdb.zip
-          unzip -q duckdb.zip && rm duckdb.zip
-          ./duckdb -c "install httpfs; load httpfs; select column_name, column_type from (describe select * from read_parquet('https://huggingface.co/datasets/openfoodfacts/product-database/resolve/main/beauty.parquet'))" -csv
-          ./duckdb < scripts/katalog.sql
+          pip install -q duckdb==2.0.1
+          python - <<'PY'
+          import duckdb
+          db = duckdb.connect()
+          db.sql("install httpfs; load httpfs;")
+          for name in ("food", "beauty"):
+              print(name, db.sql(f"describe select * from read_parquet('https://huggingface.co/datasets/openfoodfacts/product-database/resolve/main/{name}.parquet')").fetchall())
+          db.execute(open("scripts/katalog.sql").read())
+          PY
           ls -la katalog-*.json
           wc -l katalog-*.json
           shuf -n 25 --random-source=/dev/zero katalog-food.json | cut -c1-900
