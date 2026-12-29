@@ -139,6 +139,7 @@ function Start({ signIn }: { signIn: boolean }) {
         {signIn && <Link href="/ucet/prihlaseni" className={link}>{t("signIn")}</Link>}
         <Link href="/instalace" className={`${link} standalone:hidden`}>{t("install")}</Link>
       </div>
+      <ProductShelf />
     </div>
   );
 }
