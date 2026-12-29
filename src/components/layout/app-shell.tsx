@@ -72,7 +72,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main
         id="obsah"
         tabIndex={-1}
-        className="mx-auto w-full max-w-5xl min-w-0 px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(8rem+env(safe-area-inset-bottom))] outline-none sm:px-6 lg:px-10 lg:pt-10 lg:pb-16"
+        className="mx-auto w-full max-w-5xl min-w-0 px-4 2xl:max-w-[84rem] pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(8rem+env(safe-area-inset-bottom))] outline-none sm:px-6 lg:px-10 short:pb-20 lg:pt-10 lg:pb-16"
       >
         {children}
       </main>
@@ -88,9 +88,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={cn("flex h-20 flex-col items-center justify-end gap-1 rounded-2xl pb-3 text-[0.8125rem] font-bold -outline-offset-4", active ? "text-primary" : "text-muted-foreground")}
+                  className={cn("flex h-20 flex-col items-center justify-end gap-1 rounded-2xl pb-3 text-[0.8125rem] font-bold -outline-offset-4 short:h-14 short:flex-row short:justify-center short:gap-2 short:pb-0 max-[22rem]:text-xs", active ? "text-primary" : "text-muted-foreground")}
                 >
-                  <span className={cn("grid place-items-center rounded-full", add ? "-mt-10 size-14 bg-action text-action-foreground ring-6 ring-background" : "h-8 w-13", active && !add && "bg-secondary")}>
+                  <span className={cn("grid place-items-center rounded-full", add ? "-mt-10 size-14 bg-action text-action-foreground ring-6 ring-background short:mt-0 short:size-9 short:ring-0" : "h-8 w-13 short:w-10", active && !add && "bg-secondary")}>
                     <item.icon className={add ? "size-7" : "size-6"} strokeWidth={add ? 2.75 : 2} aria-hidden />
                   </span>
                   {t(`nav.${item.key}`)}
