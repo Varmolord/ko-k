@@ -2,7 +2,7 @@
 
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
-import { askForExplanation, type AiProblem } from "@/lib/ai";
+import { askForExplanation, askForProductShot, type AiProblem, type AiProductShot } from "@/lib/ai";
 import { loadFromUrl, searchByName, searchSimilar } from "@/lib/providers";
 import { sampleProvider } from "@/lib/providers/sample";
 import type { Candidate, LoadProblem } from "@/lib/providers/types";
@@ -27,6 +27,18 @@ export async function addProduct(input: unknown): Promise<AddResult> {
   }
   const items = await searchByName(text.data.slice(0, 120));
   return items ? { type: "choices", items } : { type: "problem", problem: "searchDown" };
+}
+
+/** JPEG zmenšený v prohlížeči. Nikam se neukládá, jen projde do AI. */
+const photo = z.base64().min(100).max(2_800_000).startsWith("/9j/");
+
+/** Údaje ze snímku stránky pro obchody, které načtení odkazu odmítnou. Uživatel je před přidáním zkontroluje. */
+export async function readProductShot(input: unknown): Promise<{ ok: true; shot: AiProductShot } | { ok: false; reason: AiProblem | "nothing" }> {
+  const image = photo.safeParse(input);
+  if (!image.success) return { ok: false, reason: "nothing" };
+  const result = await askForProductShot(image.data);
+  if (!result.ok) return result;
+  return result.output ? { ok: true, shot: result.output } : { ok: false, reason: "nothing" };
 }
 
 export async function findSimilar(category: unknown): Promise<Candidate[] | null> {

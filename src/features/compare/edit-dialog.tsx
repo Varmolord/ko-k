@@ -12,8 +12,8 @@ import { compareItemSchema, durabilityUnits, type CompareItem } from "@/lib/sche
 const text = (n: number | null | undefined) => (n == null ? "" : String(n).replace(".", ","));
 
 /** Doplnění a oprava údajů. Co uživatel změní, se v tabulce označí jako zadané ručně. */
-export function EditDialog({ item, isNew, onSave, onClose }: {
-  item: CompareItem; isNew?: boolean; onSave: (item: CompareItem) => void; onClose: () => void;
+export function EditDialog({ item, isNew, note, onSave, onClose }: {
+  item: CompareItem; isNew?: boolean; /** Upozornění místo běžné nápovědy. */ note?: string; onSave: (item: CompareItem) => void; onClose: () => void;
 }) {
   const t = useTranslations("compare");
   const common = useTranslations("common");
@@ -64,7 +64,7 @@ export function EditDialog({ item, isNew, onSave, onClose }: {
       <DialogContent closeLabel={common("close")}>
         <DialogHeader className="pr-14 text-left">
           <DialogTitle className="text-2xl font-bold">{t(isNew ? "edit.new" : "edit.title")}</DialogTitle>
-          <DialogDescription className="text-base text-foreground">{t("edit.hint")}</DialogDescription>
+          <DialogDescription className="text-base text-foreground">{note ?? t("edit.hint")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={save} noValidate className="grid gap-4">
           <label className={row}>{t("edit.name")}<Input {...field("name")} maxLength={120} className="font-normal" /></label>

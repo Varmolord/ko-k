@@ -179,12 +179,13 @@
       "labelOne": "Which product are you considering?",
       "labelMore": "Add more candidates",
       "placeholder": "Name or link",
-      "hint": "Copy the link from the shop's product page. Searching by name covers food.",
+      "hint": "Paste a link to a product. By name we can only find food for now.",
       "submit": "Add",
       "working": "Loading",
       "manual": "Enter by hand",
       "paste": "Paste from clipboard",
-      "pasteFailed": "The clipboard is empty or the browser blocked it. Press and hold in the field to paste."
+      "pasteFailed": "The clipboard is empty or the browser blocked it. Press and hold in the field to paste.",
+      "fill": "Fill in by hand"
     },
     "sample": {
       "oat": "Sample: oat drinks",
@@ -193,19 +194,20 @@
     "problem": {
       "invalid": "This link can't be loaded.",
       "robots": "The shop doesn't allow automatic loading of this page.",
-      "refused": "The shop refused to load.",
+      "refused": "The shop doesn't let apps load this page.",
       "noProduct": "We found no product data on this page.",
       "unreachable": "The page couldn't be loaded.",
       "busy": "Too many in a row. Try again in a minute.",
       "searchDown": "The product database isn't responding.",
       "next": "You can enter the details by hand; a name and price are enough.",
-      "recipe": "Is it a recipe? Load the ingredients"
+      "recipe": "Is it a recipe? Load the ingredients",
+      "nextShot": "Upload or paste a screenshot of that page and we'll read the details from it. We already have the name and shop from the link."
     },
     "choose": {
       "title": "Which one is it?",
       "hint": "Pick the right product from Open Food Facts.",
       "none": "Nothing found",
-      "noneHint": "By name we can only search food. For anything else paste a link or enter the details by hand.",
+      "noneHint": "By name we can only find food for now. Add electronics and other goods with a link or a screenshot of the page.",
       "noDetail": "no further details",
       "pick": "Pick",
       "taken": "Added",
@@ -280,7 +282,7 @@
       "loading": "Looking for similar products.",
       "wait": "Searching",
       "failed": "The database isn't responding. Add candidates by link.",
-      "onlyFood": "We can only find similar products for food. For anything else, add links to other candidates above.",
+      "onlyFood": "We can only find similar products for food for now. For anything else, add more candidates above with a link or a screenshot.",
       "hidden": "{count, plural, one {# product left out} other {# products left out}} because of your allergy or diet.",
       "cheaper": "Cheaper",
       "better": "Better",
@@ -302,7 +304,14 @@
       "check": "With {discount} off it would cost {price}. Check that you meet the conditions:",
       "min": "The {discount} discount applies from {min}."
     },
-    "noneSafe": "You must avoid all of them."
+    "noneSafe": "You must avoid all of them.",
+    "shot": {
+      "title": "Add from a screenshot",
+      "hint": "We'll read the name, price, rating and specs",
+      "reading": "Reading the screenshot",
+      "nothing": "We couldn't find a product in the picture. Capture the part of the page with the name and price.",
+      "check": "AI read these details from the picture. Check the price in particular."
+    }
   },
   "list": {
     "title": "Shopping list",
@@ -1018,7 +1027,7 @@
       },
       "ai": {
         "title": "Artificial intelligence",
-        "text": "When you ask for suggestions, we send your text through Vercel AI Gateway to the model provider (Google, OpenAI as backup), and for ideas also your goals, tastes, likes and dislikes. We never send your name, email, city, allergies or diets. To enforce a daily limit, we keep a hash of guests' network address for a day. The same applies to a photo of a dish, list or shopping when you ask us to read it, and to the text of a recipe page if the ingredients cannot be read another way. We do not store photos. Keep anything private out of them."
+        "text": "When you ask for suggestions, we send your text through Vercel AI Gateway to the model provider (Google, OpenAI as backup), and for ideas also your goals, tastes, likes and dislikes. We never send your name, email, city, allergies or diets. To enforce a daily limit, we keep a hash of guests' network address for a day. The same applies to a photo of a dish, list or shopping, or a screenshot of a product page, when you ask us to read it, and to the text of a recipe page if the ingredients cannot be read another way. We do not store photos. Keep anything private out of them."
       },
       "products": {
         "title": "Product data",

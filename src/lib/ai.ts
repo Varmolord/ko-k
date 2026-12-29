@@ -188,6 +188,50 @@ export async function askForPhoto(image: string, locale: "cs" | "en"): Promise<A
   };
 }
 
+const productShotSchema = z.object({
+  isProduct: z.boolean(),
+  name: z.string(),
+  brand: z.string().nullable(),
+  price: z.number().nullable(),
+  currency: z.string().nullable(),
+  stars: z.number().nullable(),
+  ratingCount: z.number().nullable(),
+  warrantyMonths: z.number().nullable(),
+  parameters: z.array(z.object({ name: z.string(), value: z.string() })),
+});
+export type AiProductShot = Omit<z.infer<typeof productShotSchema>, "isProduct">;
+
+/** Opíše údaje o jednom výrobku ze snímku stránky obchodu nebo z fotky cenovky. null = výrobek na něm není. */
+export async function askForProductShot(image: string): Promise<AiResult<AiProductShot | null>> {
+  const result = await ask(
+    productShotSchema,
+    `Na obrázku je stránka výrobku v obchodě nebo cenovka. Jen opiš, co je na něm opravdu čitelné. Nic neodhaduj ani nedoplňuj z vlastních znalostí, co není vidět, je null.
+Popiš jen hlavní výrobek, ne doporučené zboží ani příslušenství. Když tam žádný výrobek není, dej "isProduct" false.
+"name" je celý název výrobku. "price" je cena, za kterou jde výrobek teď koupit, s DPH a jako číslo. Přeškrtnutou cenu, měsíční splátku, cenu za jednotku ani cenu bez DPH neber.
+"currency" je CZK pro Kč. "stars" je hodnocení v hvězdičkách od 0 do 5, procenta na hvězdičky nepřeváděj a nech null. "ratingCount" je počet hodnocení.
+"warrantyMonths" je záruka v měsících. "parameters" jsou parametry výrobku tak, jak jsou napsané, nejvýš 25.`,
+    {},
+    image,
+  );
+  if (!result.ok) return result;
+  const { isProduct, ...shot } = result.output;
+  const name = short(shot.name, 120);
+  if (!isProduct || !name) return { ok: true, output: null };
+  const within = (n: number | null, min: number, max: number) => (n !== null && n >= min && n <= max ? n : null);
+  return {
+    ok: true,
+    output: {
+      name, brand: short(shot.brand ?? "", 60) || null,
+      price: within(shot.price, 0.01, 10_000_000), currency: short(shot.currency ?? "", 3).toUpperCase() || null,
+      stars: within(shot.stars, 0.1, 5), ratingCount: within(shot.ratingCount, 1, 10_000_000), warrantyMonths: within(shot.warrantyMonths, 1, 600),
+      parameters: shot.parameters.slice(0, 25).flatMap((p) => {
+        const [label, value] = [short(p.name, 40), short(p.value, 100)];
+        return label && value ? [{ name: label, value }] : [];
+      }),
+    },
+  };
+}
+
 const ideasSchema = z.object({
   isFood: z.boolean(),
   items: z.array(

@@ -1,14 +1,17 @@
 "use client";
 
-import { ClipboardPaste } from "lucide-react";
+import { ClipboardPaste, ImageUp } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { addProduct, loadSample, type AddResult } from "@/app/porovnavac/actions";
+import { addProduct, loadSample, readProductShot, type AddResult } from "@/app/porovnavac/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { findLink } from "@/lib/find-link";
+import { FileButton } from "@/features/wallet/file-button";
 import { emptyItem } from "@/lib/compare-item";
+import { fillFromShot, itemFromLink } from "@/lib/link-product";
+import { shrinkImage } from "@/lib/shrink-image";
 import { ProductDetail } from "@/features/products/product-detail";
 import { ProductPhoto } from "@/features/products/product-photo";
 import type { Candidate } from "@/lib/providers/types";
@@ -39,17 +42,21 @@ export function AddProduct({ label, taken, showSample, shared, onAdd, onSample }
   const [detail, setDetail] = useState<Candidate | null>(null);
   const cells = useItemFormat();
   const [manual, setManual] = useState<CompareItem | null>(null);
+  const shop = useTranslations("shop.problem");
+  const [shot, setShot] = useState<"idle" | "pending" | "nothing" | "off" | "limit" | "failed" | "read">("idle");
 
   const done = (item: CompareItem) => {
     onAdd([item]);
     setText("");
     setResult(null);
     setManual(null);
+    setShot("idle");
   };
   const load = async (text: string) => {
     if (text.trim().length < 2) return;
     setPending(true);
     setResult(null);
+    setShot("idle");
     const answer = await addProduct(text).catch((): AddResult => ({ type: "problem", problem: "unreachable" }));
     setPending(false);
     if (answer.type === "item") done(answer.item);
@@ -78,11 +85,42 @@ export function AddProduct({ label, taken, showSample, shared, onAdd, onSample }
   const found = result?.type === "choices" ? result.items : [];
   // Z obou zdrojů něco, ať dlouhý seznam potravin nevytlačí nabídky obchodů.
   const choices = [...found.filter((c) => !c.partner).slice(0, 6), ...found.filter((c) => c.partner).slice(0, 6)];
-  const startManual = () =>
-    setManual(emptyItem(`manual-${Date.now()}`, isUrl(text) ? "" : text.trim().slice(0, 120), new Date().toISOString()));
+  /** Z odkazu, který obchod nenechal načíst, máme aspoň název a obchod. */
+  const draft = () => {
+    const [key, now] = [`manual-${Date.now()}`, new Date().toISOString()];
+    return itemFromLink(text, key, now) ?? emptyItem(key, isUrl(text) ? "" : text.trim().slice(0, 120), now);
+  };
+  const startManual = () => {
+    setShot("idle");
+    setManual(draft());
+  };
+  const readShot = async (file: File) => {
+    setShot("pending");
+    try {
+      const answer = await readProductShot(await shrinkImage(file, 2000));
+      if (!answer.ok) return setShot(answer.reason);
+      setManual(fillFromShot(draft(), answer.shot));
+      setShot("read");
+    } catch {
+      setShot("failed");
+    }
+  };
+  const blocked = result?.type === "problem" && isUrl(text) && result.problem !== "invalid" && result.problem !== "busy";
+  const snapshot = (
+    <FileButton icon={<ImageUp />} title={t(shot === "pending" ? "shot.reading" : "shot.title")} hint={t("shot.hint")} disabled={shot === "pending"} onFile={readShot} />
+  );
 
   return (
-    <section className="grid gap-4">
+    <section
+      className="grid gap-4"
+      onPaste={(e) => {
+        // Snímek obrazovky jde vložit rovnou ze schránky.
+        const image = [...e.clipboardData.files].find((f) => f.type.startsWith("image/"));
+        if (!image) return;
+        e.preventDefault();
+        void readShot(image);
+      }}
+    >
       <form onSubmit={submit} className="grid max-w-2xl gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
         <label htmlFor={id} className="text-lg font-semibold sm:col-span-2">{label}</label>
         <Input
@@ -105,7 +143,8 @@ export function AddProduct({ label, taken, showSample, shared, onAdd, onSample }
         {result?.type === "problem" && (
           <div className="rounded-md border-2 border-input bg-card px-4 py-3">
             <p className="font-semibold">{t(`problem.${result.problem}`)}</p>
-            <p>{t("problem.next")}</p>
+            <p>{t(blocked ? "problem.nextShot" : "problem.next")}</p>
+            {blocked && <div className="mt-3 grid gap-2">{snapshot}<Button variant="outline" className="justify-self-start" onClick={startManual}>{t("add.fill")}</Button></div>}
             {result.problem === "noProduct" && isUrl(text) && (
               <Link href={`/nakoupit?recept=${encodeURIComponent(text.trim())}`} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("problem.recipe")}</Link>
             )}
@@ -139,12 +178,16 @@ export function AddProduct({ label, taken, showSample, shared, onAdd, onSample }
                 </li>
               ))}
             </ul>
+            {!result.items.length && snapshot}
             <Button variant="outline" className="justify-self-start" onClick={startManual}>{t("choose.other")}</Button>
           </div>
         )}
       </div>
+      <p role="status" className="font-semibold empty:hidden">
+        {shot === "pending" ? t("shot.reading") : shot === "nothing" ? t("shot.nothing") : shot === "off" || shot === "limit" || shot === "failed" ? shop(shot) : null}
+      </p>
       {detail && <ProductDetail start={startOf(detail)} onClose={() => setDetail(null)} />}
-      {manual && <EditDialog item={manual} isNew onClose={() => setManual(null)} onSave={done} />}
+      {manual && <EditDialog item={manual} isNew note={shot === "read" ? t("shot.check") : undefined} onClose={() => setManual(null)} onSave={done} />}
     </section>
   );
 }

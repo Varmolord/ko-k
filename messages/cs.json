@@ -179,12 +179,13 @@
       "labelOne": "Který produkt zvažuješ?",
       "labelMore": "Přidej další kandidáty",
       "placeholder": "Název nebo odkaz",
-      "hint": "Odkaz zkopíruj ze stránky produktu v obchodě. Podle názvu hledáme potraviny.",
+      "hint": "Vlož odkaz na produkt. Podle názvu zatím najdeme jen potraviny.",
       "submit": "Přidat",
       "working": "Načítám",
       "manual": "Zadat ručně",
       "paste": "Vložit ze schránky",
-      "pasteFailed": "Schránka je prázdná, nebo k ní prohlížeč nepustil. Vlož odkaz podržením prstu v poli."
+      "pasteFailed": "Schránka je prázdná, nebo k ní prohlížeč nepustil. Vlož odkaz podržením prstu v poli.",
+      "fill": "Doplnit ručně"
     },
     "sample": {
       "oat": "Ukázka: ovesné nápoje",
@@ -193,19 +194,20 @@
     "problem": {
       "invalid": "Tenhle odkaz načíst nejde.",
       "robots": "Obchod automatické načítání této stránky nepovoluje.",
-      "refused": "Obchod načtení odmítl.",
+      "refused": "Obchod aplikacím načtení stránky nedovolil.",
       "noProduct": "Na stránce jsme nenašli údaje o produktu.",
       "unreachable": "Stránku se nepodařilo načíst.",
       "busy": "Moc rychle po sobě. Za minutu to půjde znovu.",
       "searchDown": "Databáze produktů teď neodpovídá.",
       "next": "Údaje můžeš zadat ručně, stačí název a cena.",
-      "recipe": "Je to recept? Načíst suroviny"
+      "recipe": "Je to recept? Načíst suroviny",
+      "nextShot": "Nahraj nebo vlož snímek té stránky a údaje z něj přečteme. Název a obchod z odkazu už máme."
     },
     "choose": {
       "title": "Který to je?",
       "hint": "Vyber správný produkt z databáze Open Food Facts.",
       "none": "Nic jsme nenašli",
-      "noneHint": "Podle názvu umíme hledat jen potraviny. U ostatního vlož odkaz, nebo údaje zadej ručně.",
+      "noneHint": "Podle názvu zatím najdeme jen potraviny. Elektroniku a ostatní zboží přidáš odkazem nebo snímkem stránky.",
       "noDetail": "bez dalších údajů",
       "pick": "Vybrat",
       "taken": "Přidáno",
@@ -280,7 +282,7 @@
       "loading": "Hledám podobné výrobky.",
       "wait": "Hledám",
       "failed": "Databáze teď neodpovídá. Přidej kandidáty odkazem.",
-      "onlyFood": "Podobné výrobky umíme sami najít jen u potravin. U ostatního přidej nahoře odkazy na další kandidáty.",
+      "onlyFood": "Podobné výrobky zatím umíme sami najít jen u potravin. U ostatního přidej nahoře další kandidáty odkazem nebo snímkem.",
       "hidden": "{count, plural, one {Vynechaný # produkt} few {Vynechané # produkty} other {Vynecháno # produktů}} kvůli alergii nebo dietě.",
       "cheaper": "Levnější",
       "better": "Lepší",
@@ -302,7 +304,14 @@
       "check": "Se slevou {discount} by stál {price}. Ověř, že splňuješ podmínky:",
       "min": "Sleva {discount} platí až od nákupu za {min}."
     },
-    "noneSafe": "Ani jeden z nich nesmíš."
+    "noneSafe": "Ani jeden z nich nesmíš.",
+    "shot": {
+      "title": "Přidat ze snímku stránky",
+      "hint": "Přečteme název, cenu, hodnocení a parametry",
+      "reading": "Čtu snímek",
+      "nothing": "Na snímku jsme nenašli výrobek. Vyfoť část stránky s názvem a cenou.",
+      "check": "Údaje přečetla AI ze snímku. Zkontroluj hlavně cenu."
+    }
   },
   "list": {
     "title": "Nákupní seznam",
@@ -1018,7 +1027,7 @@
       },
       "ai": {
         "title": "Umělá inteligence",
-        "text": "Když si necháš poradit, pošleme přes Vercel AI Gateway poskytovateli modelu (Google, záložně OpenAI) tvůj text a u tipů také cíle, chutě a to, co máš a nemáš rád. Jméno, e-mail, město, alergie ani diety neposíláme. Kvůli dennímu limitu si u hostů na den pamatujeme otisk adresy zařízení. Stejnou cestou jde fotka jídla, seznamu nebo nákupu, když ji necháš přečíst, a text stránky s receptem, pokud z ní suroviny nejde přečíst jinak. Fotky neukládáme. Nefoť na ně nic soukromého."
+        "text": "Když si necháš poradit, pošleme přes Vercel AI Gateway poskytovateli modelu (Google, záložně OpenAI) tvůj text a u tipů také cíle, chutě a to, co máš a nemáš rád. Jméno, e-mail, město, alergie ani diety neposíláme. Kvůli dennímu limitu si u hostů na den pamatujeme otisk adresy zařízení. Stejnou cestou jde fotka jídla, seznamu, nákupu nebo snímek stránky s produktem, když je necháš přečíst, a text stránky s receptem, pokud z ní suroviny nejde přečíst jinak. Fotky neukládáme. Nefoť na ně nic soukromého."
       },
       "products": {
         "title": "Data o produktech",
