@@ -3,7 +3,7 @@ import { compareStores, lastPrices, pricesByStore } from "@/lib/basket";
 import type { WalletCard } from "@/lib/deals";
 import { isMembership, sharedKeySchema, sharedRef } from "@/lib/list-api";
 import type { Purchase, PurchasedItem } from "@/lib/schemas";
-import { cardsForStore, searchStores } from "@/lib/stores";
+import { cardsForStore, searchStores, storeOfCard } from "@/lib/stores";
 
 const card = (name: string): WalletCard => ({ kind: "card", id: crypto.randomUUID(), name, codeType: "ean13", codeValue: "1", color: "#8a1550" });
 const names = (cards: string[], store: string) => cardsForStore(cards.map(card), store).map((c) => c.name);
@@ -20,6 +20,9 @@ describe("karta k obchodu", () => {
     expect(names(["Albert"], "Albert Hypermarket")).toEqual(["Albert"]);
     expect(names(["dm active beauty"], "dm")).toEqual(["dm active beauty"]);
     expect(names(["Billa Bonus", "BILLA"], "billa")).toEqual(["BILLA"]);
+  });
+  it("obchod pozná z názvu karty", () => {
+    expect(["Billa Bonus", "Tesco Clubcard", "dm active beauty", "Knihy Dobrovský"].map(storeOfCard)).toEqual(["Billa", "Tesco", "dm", "Knihy Dobrovský"]);
   });
   it("cizí kartu nepodstrčí", () => {
     expect(names(["Lidl Plus", "Albert"], "Billa")).toEqual([]);

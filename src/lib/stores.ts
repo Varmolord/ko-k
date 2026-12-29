@@ -13,6 +13,9 @@ export function cardsForStore(cards: WalletCard[], store: string): WalletCard[] 
   return exact.length ? exact : cards.filter((c) => word.length > 1 && firstWord(c.name) === word);
 }
 
+/** Obchod, ke kterému karta patří: "Billa Bonus" je Billa. Neznámý název zůstane, jak je. */
+export const storeOfCard = (name: string): string => chains.find((c) => firstWord(c) === firstWord(name)) ?? name;
+
 /** Hledání bez ohledu na velikost písmen a háčky. Napřed co tak začíná. */
 export function searchStores(stores: string[], query: string): string[] {
   const text = normalizeText(query);

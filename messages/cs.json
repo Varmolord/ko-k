@@ -550,7 +550,7 @@
     "pickCard": "Kterou kartu?",
     "pickHint": "Ťukni na kartu a ukážeme kód.",
     "showCard": "Zvětšit a upravit: {name}",
-    "noCardFor": "Kartu pro {store} tu nemáš. Můžeš ji přidat, nebo ukázat jinou."
+    "noCardFor": "Karta obchodu {store} tu není. Můžeš ji přidat, nebo ukázat jinou."
   },
   "profile": {
     "title": "Můj profil",
@@ -1487,7 +1487,7 @@
     "anywhere": "Nakupovat bez výběru obchodu"
   },
   "cheapest": {
-    "title": "Nejlevněji to vyjde v {store}",
+    "title": "Nejlevnější je {store}",
     "same": "V obchodech to vyjde stejně",
     "more": "o {price} víc",
     "note": "Porovnáno {compared} z {total} věcí podle cen z tvých nákupů, nejstarší je z {date}. Dnešní cena v obchodě může být jiná.",

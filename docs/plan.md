@@ -7,17 +7,21 @@ Měřítko: co člověk při běžném nákupu opravdu potřebuje.
 - Skutečné produkty s více fotkami a cenami, které zapsali lidé
 - Seznam: vrácení kroku, úprava položky, vložení víc věcí najednou, časté nákupy, režim v obchodě
 - Slevy a kupóny z vlastní peněženky u položek na seznamu
+- Víc seznamů jako složky, sdílení s uživatelem aplikace i odkazem
+- Na kolik nákup vyjde, historie nákupů a útrata za měsíc proti rozpočtu
+- Výběr obchodu před nákupem a jeho karta
+- Porovnání obchodů podle cen z vlastních nákupů
+- Připomínka věcí, které nejspíš docházejí
 
 ## Důležité
-1. **Nabídky obchodů s cenou.** Produktový feed od partnera, viz [zdroje-produktu.md](zdroje-produktu.md). Kód je připravený, chybí smlouva.
-2. **Skutečné kupóny.** Zdroj od affiliate sítě, viz [kupony.md](kupony.md). Do té doby jsou v aplikaci označené ukázky.
-3. **Kolik nákup vyjde.** Součet jen z cen, které známe, s počtem položek bez ceny. Bez odhadů.
-4. **Víc seznamů.** Domácnost, chata, oslava. Potřebuje změnu databáze.
-5. **Upozornění.** Končící sleva nebo změna sdíleného seznamu, jen se souhlasem.
-6. **Pořadí oddělení podle obchodu.** Uživatel si srovná cestu obchodem, seznam se podle ní řadí.
+1. **Účtenka z fotky.** Přečte položky a ceny a uloží je do historie. Porovnání obchodů se tak naplní samo.
+2. **Aktuální ceny řetězců.** Potřebují svolení nebo smlouvu, viz [zdroje-produktu.md](zdroje-produktu.md). Produktové feedy už aplikace číst umí.
+3. **Skutečné kupóny.** Zdroj od affiliate sítě, viz [kupony.md](kupony.md). Do té doby jsou v aplikaci označené ukázky.
+4. **Upozornění.** Pozvánka, změna sdíleného seznamu nebo končící sleva, jen se souhlasem.
+5. **Pořadí oddělení podle obchodu.** Uživatel si srovná cestu obchodem, seznam se podle ní řadí.
 
 ## Nice to have
-- Zapsání ceny z cenovky nebo účtenky, volitelně i do Open Prices
+- Odeslání zapsané ceny do Open Prices, aby ji viděli i ostatní
 - Hlídání ceny vybraného produktu a její historie
 - Jídelníček na týden, ze kterého vznikne jeden seznam
 - Zásoby doma: co už mám, se na seznam nepřidá

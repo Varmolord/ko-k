@@ -4,7 +4,7 @@ Bez Supabase aplikace běží v režimu hosta. Účty zapneš takhle.
 
 ## 1. Projekt a databáze
 1. Na supabase.com založ projekt, region zvol v EU (například Frankfurt).
-2. Otevři **SQL Editor**, spusť postupně všechny soubory ze složky `supabase/migrations`, každý jednou, v pořadí podle názvu. Po aktualizaci aplikace spusť ty, které přibyly.
+2. Otevři **SQL Editor**, vlož celý obsah souboru [supabase/vse-najednou.sql](../supabase/vse-najednou.sql) a dej **Run**. Doplní jen to, co chybí, a data nechá být. Po aktualizaci aplikace ho spusť znovu.
 
 Sdílení seznamu používá Realtime (Broadcast). Je zapnutý hned od začátku; v **Realtime > Settings** nech povolený přístup k veřejným kanálům. Když ho vypneš, seznam se dorovná sám každých 15 sekund.
 

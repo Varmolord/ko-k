@@ -10,7 +10,7 @@ import { usePurchases } from "@/components/use-prices";
 import { useUserData } from "@/components/user-data";
 import { newestFirst } from "@/lib/basket";
 import { sameStore, type WalletCard } from "@/lib/deals";
-import { cardsForStore, chains, searchStores } from "@/lib/stores";
+import { cardsForStore, chains, searchStores, storeOfCard } from "@/lib/stores";
 
 const SHOWN = 7;
 
@@ -23,7 +23,7 @@ export function StorePicker({ stores, onPick, onClose }: { stores: string[]; onP
   const [query, setQuery] = useState("");
   const cards = wallet.filter((i): i is WalletCard => i.kind === "card");
   const recent = newestFirst(purchases).flatMap((p) => p.store ?? []).slice(0, 5);
-  const all = [...stores, ...recent, ...cards.map((c) => c.name), ...profile.stores, ...chains]
+  const all = [...stores, ...recent, ...cards.map((c) => storeOfCard(c.name)), ...profile.stores, ...chains]
     .reduce<string[]>((known, s) => (known.some((k) => sameStore(k, s)) ? known : [...known, s]), []);
   const typed = query.trim().slice(0, 60);
   const shown = typed ? searchStores(all, typed) : all;

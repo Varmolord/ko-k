@@ -550,7 +550,7 @@
     "pickCard": "Which card?",
     "pickHint": "Tap a card to show its code.",
     "showCard": "Enlarge and edit: {name}",
-    "noCardFor": "You don't have a card for {store} here. You can add it or show another one."
+    "noCardFor": "There's no {store} card here. You can add it or show another one."
   },
   "profile": {
     "title": "My profile",
@@ -1487,7 +1487,7 @@
     "anywhere": "Shop without choosing a store"
   },
   "cheapest": {
-    "title": "Cheapest at {store}",
+    "title": "{store} is the cheapest",
     "same": "The stores cost the same",
     "more": "{price} more",
     "note": "Compares {compared} of {total} items by prices from your own purchases, the oldest from {date}. Today's price in the store may differ.",

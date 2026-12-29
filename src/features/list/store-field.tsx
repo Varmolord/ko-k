@@ -3,13 +3,14 @@ import { Choice } from "@/components/ui/choice";
 import { Input } from "@/components/ui/input";
 import { useUserData } from "@/components/user-data";
 import { sameStore } from "@/lib/deals";
+import { storeOfCard } from "@/lib/stores";
 
 const MAX_STORES = 8;
 
 /** Obchody, které člověk zná: ze seznamu, z profilu a z peněženky. */
 export function useKnownStores(first: string[]): string[] {
   const { wallet, data: { profile } } = useUserData();
-  return [...first, ...profile.stores, ...wallet.map((w) => (w.kind === "card" ? w.name : w.store))]
+  return [...first, ...profile.stores, ...wallet.map((w) => (w.kind === "card" ? storeOfCard(w.name) : w.store))]
     .reduce<string[]>((all, s) => (all.some((x) => sameStore(x, s)) ? all : [...all, s]), []).slice(0, MAX_STORES);
 }
 

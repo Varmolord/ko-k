@@ -8,6 +8,7 @@
 | Stránka obchodu z vloženého odkazu | údaje, které obchod sám zveřejňuje pro vyhledávače | zapnuté | zdarma |
 | Produktové feedy ve formátu Heureka | nabídky, ceny a fotky z obchodů | čeká na `PRODUCT_FEEDS` | podle dohody s obchodem nebo sítí |
 | Heureka Bidding Data API | nabídky z více obchodů | není napojené, viz níže | placené |
+| Ceny z vlastních nákupů | cena, obchod a datum, které si člověk zapsal | zapnuté | zdarma |
 | Kupi.cz | letákové slevy | nepoužíváme, veřejné API jsme nenašli | |
 
 ## Pravidla
@@ -16,6 +17,14 @@
 - Fotky načítá prohlížeč jen ze serverů databází a z domén feedů. Nikam je neukládáme.
 - Data jsou pod licencí ODbL, jejich obsah DbCL, fotky pod CC BY-SA 3.0. Zdroj uvádíme u každého produktu.
 - Drogerii podle názvu nehledáme. Sesterské databáze na to mají jen staré rozhraní, které jejich dokumentace nedoporučuje.
+
+## Aktuální ceny řetězců (Albert, Billa, Tesco a další)
+Prošli jsme to v prosinci 2026. Zdroj, který by dovoloval ukazovat ceny ve veřejné aplikaci, jsme nenašli:
+- **Řetězce** veřejné API s cenami nenabízejí. Projekty, které jejich ceny ukazují, je stahují z vnitřních rozhraní webů. Billa navíc oznámila konec vlastního e-shopu k 31. lednu 2026.
+- **Hlídač shopů** sleduje z potravin například Tesco, Rohlík, Košík, Lidl a Globus, ale na webu neuvádí licenci ani podmínky pro další použití dat. Je potřeba se zeptat.
+- **Open Prices** podmínky splňuje, jsou v něm ale jen ceny, které někdo zapsal.
+
+Proto porovnáváme obchody podle cen z vlastních nákupů člověka, vždy s datem. Jakmile bude svolení nebo feed, přidá se jako další zdroj cen.
 
 ## Limity
 Open Food Facts dovoluje z jedné adresy 15 dotazů na produkt a 10 hledání za minutu, Open Prices 120 dotazů za minutu. Odpovědi proto držíme v cache (produkty den, ceny 6 hodin). Vyplň `OPERATOR_EMAIL`, posílá se jako kontakt. Při větším provozu se domluv s Open Food Facts nebo použij jejich denní exporty.
