@@ -10,7 +10,7 @@ concurrency: katalog
 jobs:
   katalog:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -18,13 +18,16 @@ jobs:
           node-version: 22
       - name: Stáhnout výběr z exportu
         run: |
+          df -h . | tail -1
+          curl -fsSL --retry 5 --retry-all-errors -C - -o food.parquet https://huggingface.co/datasets/openfoodfacts/product-database/resolve/main/food.parquet
+          ls -la food.parquet
           pip install -q duckdb==2.0.1
           python - <<'PY'
           import duckdb
           db = duckdb.connect()
-          db.sql("install httpfs; load httpfs;")
           db.execute(open("scripts/katalog.sql").read())
           PY
+          rm food.parquet
           node scripts/katalog.mjs
           ls -la data
       - name: Uložit do repozitáře
