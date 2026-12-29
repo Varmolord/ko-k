@@ -24,12 +24,13 @@ import { QuickAdd } from "./quick-add";
 import { RemoveUses } from "./remove-uses";
 import { Stepper } from "./stepper";
 import { StoreMode } from "./store-mode";
+import { StorePicker } from "./store-picker";
 import { useAmounts } from "./use-amounts";
-import { wasOpen } from "./use-back-to-close";
+import { shopStore, wasOpen } from "./use-back-to-close";
 
 /** Seznam bez ohledu na to, odkud je: vlastní, sdílený i offline. */
-export function ListBody({ title, level = 1, items, actions, state, note, empty, action, heading, listName = null, lists, coupons = [], shopping = false, onShoppingEnd, load }: {
-  title: string; level?: 1 | 2; items: ListItem[]; actions: ItemActions; state?: ListState; note?: ReactNode; empty: ReactNode;
+export function ListBody({ title, level = 1, items, actions, state, note, lead, below, empty, action, heading, listName = null, lists, coupons = [], shopping = false, onShoppingEnd, load }: {
+  title: string; level?: 1 | 2; items: ListItem[]; actions: ItemActions; state?: ListState; note?: ReactNode; lead?: ReactNode; /** Odkaz pod nadpisem. */ below?: ReactNode; empty: ReactNode;
   /** Tlačítka vedle nadpisu. */
   action?: ReactNode;
   /** Vlastní nadpis místo obyčejného `title`. */
@@ -47,8 +48,13 @@ export function ListBody({ title, level = 1, items, actions, state, note, empty,
   const t = useTranslations();
   const steps = useListSteps(actions);
   const [store, setStore] = useState<string | null>(null);
-  const [inStore, setInStore] = useState(() => (shopping && items.length > 0) || wasOpen(title));
-  const [finishing, setFinishing] = useState(false);
+  const [inStore, setInStore] = useState(() => wasOpen(title));
+  /** Vybírá se obchod, kam člověk jde. */
+  const [picking, setPicking] = useState(() => shopping && items.length > 0 && !wasOpen(title));
+  /** Kde se nakupuje. null = bez výběru. */
+  const [shop, setShop] = useState(() => (wasOpen(title) ? shopStore.get() : null));
+  /** Dokončuje se nákup z tohohle obchodu, false = nedokončuje. */
+  const [finishing, setFinishing] = useState<string | null | false>(false);
   const prices = usePrices();
   const money = useMoney();
   const Heading = level === 1 ? "h1" : "h2";
@@ -57,7 +63,15 @@ export function ListBody({ title, level = 1, items, actions, state, note, empty,
   // Obchod mohl ze seznamu mezitím zmizet.
   const current = store && stores.includes(store) ? store : null;
   // Co jde koupit kdekoli, patří i do nákupu v tomhle obchodě.
-  const shown = current ? items.filter((i) => !i.store || sameStore(i.store, current)) : items;
+  const inside = (where: string | null) => (where ? items.filter((i) => !i.store || sameStore(i.store, where)) : items);
+  const shown = inside(current);
+  const go = (where: string | null) => {
+    setShop(where);
+    shopStore.set(where);
+    setPicking(false);
+    setInStore(true);
+  };
+  const finished = finishing === false ? [] : inside(finishing).filter((i) => i.done);
   const bought = shown.filter((i) => i.done);
   const done = bought.length;
   const total = basketTotal(shown, prices);
@@ -77,6 +91,7 @@ export function ListBody({ title, level = 1, items, actions, state, note, empty,
             )}
           </p>
         )}
+        {below}
       </div>
       <p role="status" className="rounded-md bg-secondary px-4 py-3 font-semibold empty:hidden">{state?.status === "offline" && t(isEmpty(state.outbox) ? "list.offline" : "list.pending")}</p>
 
@@ -92,10 +107,11 @@ export function ListBody({ title, level = 1, items, actions, state, note, empty,
           </fieldset>
         )}
         {shown.length > done && (
-          <Button className="h-14 text-lg font-bold lg:col-start-2 lg:row-start-1 lg:px-10" onClick={() => setInStore(true)}><Store aria-hidden />{t("list.go")}</Button>
+          <Button className="h-14 text-lg font-bold lg:col-start-2 lg:row-start-1 lg:px-10" onClick={() => (current ? go(current) : setPicking(true))}><Store aria-hidden />{t("list.go")}</Button>
         )}
       </div>
 
+      {lead}
       {items.length === 0 ? empty : (
         <div className="grid items-start gap-5 lg:grid-cols-2 2xl:grid-cols-3">
           {categorySchema.options.map((c) => {
@@ -112,13 +128,14 @@ export function ListBody({ title, level = 1, items, actions, state, note, empty,
           })}
         </div>
       )}
-      {done > 0 && <Button variant="outline" className="justify-self-start" onClick={() => setFinishing(true)}>{t("finish.open", { count: done })}</Button>}
+      {done > 0 && <Button variant="outline" className="justify-self-start" onClick={() => setFinishing(current)}>{t("finish.open", { count: done })}</Button>}
       {note}
 
       {inStore && (
-        <StoreMode name={title} items={shown} store={current} updateItem={actions.updateItem} steps={steps} load={load} onClose={() => { setInStore(false); onShoppingEnd?.(); }} onFinish={() => setFinishing(true)} />
+        <StoreMode name={title} items={inside(shop)} elsewhere={items.length - inside(shop).length} store={shop} updateItem={actions.updateItem} steps={steps} load={load} onClose={() => { setInStore(false); onShoppingEnd?.(); }} onFinish={() => setFinishing(shop)} />
       )}
-      {finishing && bought.length > 0 && <FinishDialog items={bought} left={shown.length - done} listName={listName} store={current} stores={stores} removeItems={actions.removeItems} onClose={() => setFinishing(false)} />}
+      {picking && <StorePicker stores={stores} onPick={go} onClose={() => { setPicking(false); onShoppingEnd?.(); }} />}
+      {finishing !== false && finished.length > 0 && <FinishDialog items={finished} left={items.length - finished.length} listName={listName} store={finishing} stores={stores} removeItems={actions.removeItems} onClose={() => setFinishing(false)} />}
     </div>
   );
 }

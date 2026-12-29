@@ -18,16 +18,19 @@ import { basketTotal } from "@/lib/basket";
 import type { WalletCard } from "@/lib/deals";
 import type { ItemActions } from "@/lib/item-actions";
 import { categorySchema, type ListItem } from "@/lib/schemas";
+import { cardsForStore } from "@/lib/stores";
 import { cn } from "@/lib/utils";
 import { QuickAdd } from "./quick-add";
 import { useAmounts } from "./use-amounts";
 import { useBackToClose } from "./use-back-to-close";
 
 /** Nákup v obchodě: velké řádky na jedno ťuknutí palcem a karta vždycky po ruce. */
-export function StoreMode({ name, items, store, updateItem, steps, load, onClose, onFinish }: {
+export function StoreMode({ name, items, store, elsewhere, updateItem, steps, load, onClose, onFinish }: {
   /** Který seznam to je. Offline jich na stránce může být víc. */
   name: string;
-  items: ListItem[]; store: string | null; updateItem: ItemActions["updateItem"]; steps: ReturnType<typeof useListSteps>; load?: Parameters<typeof CardCode>[0]["load"]; onClose: () => void;
+  items: ListItem[]; store: string | null;
+  /** Kolik věcí je zapsaných pro jiný obchod. */
+  elsewhere: number; updateItem: ItemActions["updateItem"]; steps: ReturnType<typeof useListSteps>; load?: Parameters<typeof CardCode>[0]["load"]; onClose: () => void;
   /** Konec nákupu, po zavření se zeptá na útratu. */
   onFinish: () => void;
 }) {
@@ -57,8 +60,10 @@ export function StoreMode({ name, items, store, updateItem, steps, load, onClose
     if (fresh) list.current?.querySelector(`[data-item="${fresh.id}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
   }, [items]);
   const cards = wallet.filter((i): i is WalletCard => i.kind === "card");
+  /** Karta obchodu, kde člověk právě je. */
+  const own = store ? cardsForStore(cards, store)[0] : undefined;
   const done = items.filter((i) => i.done).length;
-  const cart = basketTotal(items.filter((i) => i.done), usePrices());
+  const cart = basketTotal(items.filter((i) => i.done), usePrices(store));
   // Pořadí se při odškrtnutí nemění, aby řádky neuskakovaly pod prstem.
   const sorted = categorySchema.options.flatMap((c) => items.filter((i) => i.category === c));
   const all = items.length > 0 && done === items.length;
@@ -102,12 +107,13 @@ export function StoreMode({ name, items, store, updateItem, steps, load, onClose
                 </label>
               </li>
             ))}
+            {elsewhere > 0 && <li className="px-2 py-1 text-muted-foreground lg:col-span-2">{t("elsewhere", { count: elsewhere })}</li>}
           </ul>
           <footer className="shrink-0 rounded-t-xl bg-card px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] short:pt-2 short:pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
             <div className="mx-auto max-w-2xl lg:max-w-5xl [&:has(button)]:mb-3"><NoticeBar inline /></div>
             <div className="mx-auto flex max-w-2xl gap-2.5 short:max-w-5xl lg:max-w-5xl">
               <Button variant="secondary" aria-pressed={adding} aria-label={comfort("store.add")} className="size-15 shrink-0 p-0 short:size-12" onClick={() => setAdding(!adding)}><Plus className={cn("size-7! transition-transform", adding && "rotate-45")} strokeWidth={2.75} aria-hidden /></Button>
-              <Button variant={all ? "outline" : "action"} className="h-15 min-w-0 flex-1 short:h-12 px-3 text-lg leading-tight font-bold whitespace-normal" onClick={() => setPaying(true)}><ScanBarcode className="size-6!" aria-hidden />{t("payCard")}</Button>
+              <Button variant={all ? "outline" : "action"} className="h-15 min-w-0 flex-1 short:h-12 px-3 text-lg leading-tight font-bold whitespace-normal" onClick={() => setPaying(true)}><ScanBarcode className="size-6!" aria-hidden /><span className="line-clamp-2 min-w-0 break-words">{own ? t("storeCard", { name: own.name }) : t("payCard")}</span></Button>
               {all && <Button variant="action" className="h-15 min-w-0 flex-1 short:h-12 px-3 text-lg leading-tight font-bold whitespace-normal" onClick={() => leave(() => { onClose(); onFinish(); })}><Check aria-hidden />{t("finish")}</Button>}
             </div>
           </footer>

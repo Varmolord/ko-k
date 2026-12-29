@@ -59,26 +59,10 @@ drop trigger if exists row_limit on public.purchases;
 create trigger row_limit after insert on public.purchases referencing new table as added
   for each statement execute function public.check_row_limit('2000');
 
--- Odkaz vydá a změní jen ten jeden seznam, ke kterému patří. O ostatních se z něj nikdo nedozví.
-create or replace function public.shared_list_sync(token text, save jsonb, remove uuid[]) returns jsonb
+-- Společné jádro sdílení: čte a mění jen položky jednoho seznamu. Volat ho smí jen funkce, které ověřily přístup.
+create or replace function public.sync_one_list(owner uuid, target uuid, save jsonb, remove uuid[]) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
-declare
-  owner uuid;
-  target uuid;
-  live uuid;
 begin
-  if char_length(token) is distinct from 43 then
-    return null;
-  end if;
-  select s.owner_id, s.channel into owner, live from public.list_sync s where s.share_token = token;
-  if owner is null then
-    select l.user_id, l.id, s.channel into owner, target, live
-      from public.lists l left join public.list_sync s on s.owner_id = l.user_id
-      where l.share_token = token;
-  end if;
-  if owner is null then
-    return null;
-  end if;
   if jsonb_typeof(save) <> 'array' or jsonb_array_length(save) > 500 or cardinality(remove) > 500 then
     raise exception 'too many items' using errcode = '22023';
   end if;
@@ -95,10 +79,31 @@ begin
   if (select count(*) from public.list_items i where i.user_id = owner and i.list_id is not distinct from target) > 500 then
     raise exception 'list is full' using errcode = '22023';
   end if;
-  return jsonb_build_object('channel', live, 'items', coalesce((
+  return jsonb_build_object('channel', (select s.channel from public.list_sync s where s.owner_id = owner), 'items', coalesce((
     select jsonb_agg(jsonb_build_object('id', i.id, 'name', i.name, 'category', i.category, 'quantity', i.quantity,
                                         'store', i.store, 'done', i.done, 'uses', i.uses, 'price', i.price) order by i.created_at, i.id)
     from public.list_items i where i.user_id = owner and i.list_id is not distinct from target), '[]'::jsonb));
+end $$;
+revoke execute on function public.sync_one_list(uuid, uuid, jsonb, uuid[]) from public, anon, authenticated;
+
+-- Odkaz vydá a změní jen ten jeden seznam, ke kterému patří. O ostatních se z něj nikdo nedozví.
+create or replace function public.shared_list_sync(token text, save jsonb, remove uuid[]) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare
+  owner uuid;
+  target uuid;
+begin
+  if char_length(token) is distinct from 43 then
+    return null;
+  end if;
+  select s.owner_id into owner from public.list_sync s where s.share_token = token;
+  if owner is null then
+    select l.user_id, l.id into owner, target from public.lists l where l.share_token = token;
+  end if;
+  if owner is null then
+    return null;
+  end if;
+  return public.sync_one_list(owner, target, save, remove);
 end $$;
 revoke execute on function public.shared_list_sync(text, jsonb, uuid[]) from public;
 grant execute on function public.shared_list_sync(text, jsonb, uuid[]) to anon, authenticated;

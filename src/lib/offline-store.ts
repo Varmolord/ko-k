@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { deviceRecord } from "./device-store";
-import { listTransport, shareTokenSchema } from "./list-api";
+import { listTransport, sharedKeySchema, sharedRef } from "./list-api";
 import { emptyOutbox, isEmpty, type ListState } from "./list-sync";
 import { activeList } from "./active-list";
 import { purchaseHistory } from "./purchase-history";
@@ -23,19 +23,20 @@ export const offlineAccount = {
   write: (copy: AccountCopy) => (closed ? Promise.resolve(false) : accountRecord.write(copy)),
 };
 
-const sharedList = z.object({ token: shareTokenSchema, items: z.array(listItemSchema), outbox: outboxSchema });
+const sharedList = z.object({ token: sharedKeySchema, name: z.string().nullable().default(null), items: z.array(listItemSchema), outbox: outboxSchema });
 export type SharedList = z.infer<typeof sharedList>;
 const sharedRecord = deviceRecord("kosik.shared.v1", z.array(sharedList));
-const MAX_SHARED = 5;
+const MAX_SHARED = 10;
 
 /** Seznamy, které s uživatelem někdo sdílí. */
 export const sharedLists = {
   storageKey: sharedRecord.storageKey,
   read: async (): Promise<SharedList[]> => (await sharedRecord.read()) ?? [],
   /** Poslední otevřený je první. */
-  async save(token: string, state: Pick<ListState, "items" | "outbox">) {
-    const others = (await sharedLists.read()).filter((l) => l.token !== token);
-    await sharedRecord.write([{ token, items: state.items, outbox: state.outbox }, ...others].slice(0, MAX_SHARED));
+  async save(token: string, state: Pick<ListState, "items" | "outbox">, name?: string | null) {
+    const all = await sharedLists.read();
+    const others = all.filter((l) => l.token !== token);
+    await sharedRecord.write([{ token, name: name ?? all.find((l) => l.token === token)?.name ?? null, items: state.items, outbox: state.outbox }, ...others].slice(0, MAX_SHARED));
   },
   async remove(token: string) {
     const rest = (await sharedLists.read()).filter((l) => l.token !== token);
@@ -45,7 +46,7 @@ export const sharedLists = {
   async flush() {
     for (const list of await sharedLists.read()) {
       if (isEmpty(list.outbox)) continue;
-      const reply = await listTransport({ token: list.token })(list.outbox).catch(() => null);
+      const reply = await listTransport(sharedRef(list.token))(list.outbox).catch(() => null);
       if (reply?.ok) await sharedLists.save(list.token, { items: reply.items, outbox: emptyOutbox });
       else if (reply?.gone) await sharedLists.remove(list.token);
     }

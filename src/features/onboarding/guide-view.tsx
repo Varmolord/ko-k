@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { chains } from "@/lib/stores";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
@@ -16,7 +17,6 @@ import { PreferenceEditor } from "./preference-editor";
 import { flow, type SectionId } from "./sections";
 
 const levels = [0, 1, 2, 3, 4, 5] as const;
-const chains = ["Albert", "Billa", "COOP", "Globus", "Kaufland", "Lidl", "Penny", "Tesco", "dm", "Rossmann", "Teta"];
 
 const toggle = <T,>(all: T[], value: T) => (all.includes(value) ? all.filter((v) => v !== value) : [...all, value]);
 const text = (value: string) => value.trim() || null;
@@ -184,7 +184,7 @@ function Section({ section, step, data }: { section: SectionId; step: number | n
           </label>
         </div>
         <ChoiceGroup legend={all("profile.stores")}>
-          {[...new Set([...chains, ...draft.stores])].map((s) => (
+          {[...new Set([...chains.slice(0, 11), ...draft.stores])].map((s) => (
             <Choice key={s} type="checkbox" checked={draft.stores.includes(s)} onChange={() => set({ stores: toggle(draft.stores, s) })}>{s}</Choice>
           ))}
         </ChoiceGroup>

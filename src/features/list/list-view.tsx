@@ -1,6 +1,5 @@
 "use client";
 
-import { History } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -12,6 +11,10 @@ import { useUserData } from "@/components/user-data";
 import { couponStatus } from "@/lib/coupons";
 import type { WalletCoupon } from "@/lib/deals";
 import { sharedLists } from "@/lib/offline-store";
+import { isMembership } from "@/lib/list-api";
+import { Invites } from "@/components/invites";
+import { Cheapest } from "./cheapest";
+import { Folders } from "./folders";
 import { ListBody } from "./list-body";
 import { ListSwitcher } from "./list-switcher";
 import { ShareList } from "./share-list";
@@ -25,27 +28,31 @@ export function ListView({ shopping }: { shopping: boolean }) {
   const [shared, setShared] = useState<string[]>([]);
   useLiveList(list?.store ?? null, list?.state.channel ?? null);
   useEffect(() => {
-    void sharedLists.read().then((all) => setShared(all.map((l) => l.token)));
+    void sharedLists.read().then((all) => setShared(all.map((l) => l.token).filter((k) => !isMembership(k))));
   }, []);
 
   const coupons = profile.dealAlerts ? wallet.filter((i): i is WalletCoupon => i.kind === "coupon" && ["active", "expiring"].includes(couponStatus(i, today))) : [];
 
   if (!ready) return <h1>{t("title")}</h1>;
+  const saving = profile.goals.includes("save");
   return (
+    <div className="grid gap-5">
+      <Invites />
+      <Folders />
       <ListBody
         key={lists.active?.id ?? "hlavni"}
         heading={<ListSwitcher />} listName={lists.active?.name ?? null} lists={[{ id: null, name: t("title") }, ...lists.others]}
         action={
-          <div className="flex shrink-0 gap-2">
-            <Link href="/historie" aria-label={history("title")} className="grid size-12 place-items-center rounded-full bg-card text-primary hover:bg-accent"><History className="size-6" aria-hidden /></Link>
-            <ShareList key={lists.active?.id} />
-          </div>
+          <ShareList key={lists.active?.id} />
         }
+        below={<Link href="/historie" className="inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-primary underline underline-offset-4">{history("title")}</Link>}
         coupons={coupons} shopping={inStore}
         onShoppingEnd={() => {
           setInStore(false);
           window.history.replaceState(null, "", "/seznam");
         }}
+        /* Kdo chce hlavně ušetřit, vidí porovnání obchodů hned nahoře. */
+        lead={saving && <Cheapest items={items} />}
         title={lists.active?.name ?? t("title")} items={items} state={list?.state} actions={user}
         note={
           <>
@@ -56,10 +63,12 @@ export function ListView({ shopping }: { shopping: boolean }) {
                 ))}
               </ul>
             )}
+            {!saving && <Cheapest items={items} />}
             <StoreDeals />
           </>
         }
         empty={<Empty title={t("empty")} text={t("emptyText")}><Button asChild><Link href="/pridat">{t("suggest")}</Link></Button></Empty>}
       />
+    </div>
   );
 }

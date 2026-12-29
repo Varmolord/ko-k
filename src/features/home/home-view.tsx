@@ -13,6 +13,8 @@ import { useUserData } from "@/components/user-data";
 import type { ArtName } from "@/lib/art";
 import { purchaseHistory } from "@/lib/purchase-history";
 import { RestockDialog } from "./restock-dialog";
+import { Invites, JoinedLists } from "@/components/invites";
+import { useMemberships } from "@/components/use-memberships";
 import { Shortcuts } from "./shortcuts";
 
 const link = "inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4";
@@ -22,12 +24,14 @@ export function HomeView() {
   const t = useTranslations("home");
   const { ready, account, accountsEnabled, lists, data: { profile } } = useUserData();
   const purchases = usePurchases();
+  const { joined } = useMemberships();
   const history = useSyncExternalStore(purchaseHistory.subscribe, purchaseHistory.get, purchaseHistory.getServer);
   if (!ready) return <h1>{t("hello")}</h1>;
-  if (!profile.onboardedAt && lists.items.length + lists.others.length + purchases.length + history.length === 0) return <Start signIn={accountsEnabled && !account} />;
+  if (!profile.onboardedAt && lists.items.length + lists.others.length + purchases.length + history.length + joined.length === 0) return <Start signIn={accountsEnabled && !account} />;
 
   return (
     <div className="grid gap-6">
+      <Invites />
       <div className="flex items-center justify-between gap-4">
         <h1 className="min-w-0 break-words">{profile.nickname ? t("helloName", { name: profile.nickname }) : t("hello")}</h1>
         <ProfileLink />
@@ -35,6 +39,7 @@ export function HomeView() {
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-x-8">
         <div className="grid gap-4">
           <ListHero />
+          <JoinedLists />
           <Link href="/pridat" className="flex h-14 items-center justify-between rounded-full bg-card pr-1.5 pl-5 text-muted-foreground hover:bg-accent">
             {t("add")}
             <span className="grid size-11 place-items-center rounded-full bg-secondary text-primary"><ScanBarcode className="size-6" aria-hidden /></span>
@@ -107,6 +112,7 @@ function Start({ signIn }: { signIn: boolean }) {
   const t = useTranslations("home.start");
   return (
     <div className="grid gap-8">
+      <Invites />
       <div className="flex items-center justify-between gap-4 lg:hidden"><Logo /><ProfileLink /></div>
       <section className="relative overflow-hidden rounded-xl bg-hero p-6 text-hero-foreground sm:p-10">
         <Plate art="kosik" className="absolute -right-14 -bottom-10 size-52 sm:-right-6 sm:size-72" />

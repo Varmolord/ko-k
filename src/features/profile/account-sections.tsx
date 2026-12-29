@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState, useSyncExternalStore } from "react";
-import { deleteAccount, exportAccount, setMarketing } from "@/app/ucet/actions";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { deleteAccount, exportAccount, getFindable, setFindable, setMarketing } from "@/app/ucet/actions";
 import { SignOut } from "@/components/sign-out";
 import { Button } from "@/components/ui/button";
 import { CheckRow } from "@/components/ui/check-row";
@@ -68,6 +68,11 @@ export function PrivacySection() {
   const comfort = useTranslations("comfort.history");
   const hasData = hasUserData(account ? data : guest) || wallet.length > 0 || history.length > 0 || purchases.length > 0;
   const [marketing, setMarketingState] = useState(account?.marketing ?? false);
+  const [findable, setFindableState] = useState<boolean | null>(null);
+  const signedIn = account !== null;
+  useEffect(() => {
+    if (signedIn) getFindable().then(setFindableState, () => {});
+  }, [signedIn]);
   const [failed, setFailed] = useState(false);
 
   const run = async (action: () => Promise<boolean>) => {
@@ -105,6 +110,19 @@ export function PrivacySection() {
           }}
         >
           {t("marketing")}
+        </CheckRow>
+      )}
+      {findable !== null && (
+        <CheckRow
+          checked={findable} disabled={!data.profile.nickname && !findable}
+          note={data.profile.nickname ? t("findableNote", { name: data.profile.nickname }) : t("findableNoName")}
+          onChange={async (e) => {
+            const value = e.target.checked;
+            setFindableState(value);
+            if (!(await run(async () => (await setFindable(value)).ok))) setFindableState(!value);
+          }}
+        >
+          {t("findable")}
         </CheckRow>
       )}
       {data.health && (

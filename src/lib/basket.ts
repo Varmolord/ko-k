@@ -1,13 +1,20 @@
+import { daysBetween } from "./dates";
+import { sameStore } from "./deals";
 import type { ListItem, Purchase, PurchasedItem } from "./schemas";
 import { itemKey } from "./shopping-list";
 
 export type KnownPrices = ReadonlyMap<string, number>;
 const cents = (n: number) => Math.round(n * 100) / 100;
 
-/** Poslední cena, kterou u věci člověk zadal. Suroviny k jídlům mají pokaždé jiné množství, jejich cena se nepřenáší. */
-export function lastPrices(purchases: Purchase[]): KnownPrices {
+/**
+ * Poslední cena, kterou u věci člověk zadal. Suroviny k jídlům mají pokaždé jiné množství, jejich cena se nepřenáší.
+ * S obchodem mají přednost ceny z něj, `only` ostatní obchody vynechá úplně.
+ */
+export function lastPrices(purchases: Purchase[], store: string | null = null, only = false): KnownPrices {
   const prices = new Map<string, number>();
-  for (const { items } of newestFirst(purchases)) {
+  const here = (p: Purchase) => Boolean(store && p.store && sameStore(p.store, store));
+  const sorted = newestFirst(purchases);
+  for (const { items } of [...(store ? sorted.filter(here) : []), ...(store && only ? [] : sorted)]) {
     for (const { name, price, uses } of items) if (price !== null && uses.length === 0 && !prices.has(itemKey(name))) prices.set(itemKey(name), price);
   }
   return prices;
@@ -33,7 +40,7 @@ export function monthSpending(purchases: Purchase[], month: string) {
   return { paid: cents(inMonth.reduce((sum, p) => sum + (p.total ?? 0), 0)), count: inMonth.length, missing: inMonth.filter((p) => p.total === null).length };
 }
 
-/** Do historie jdou ceny, které jsme u věcí v tu chvíli znali. */
+/** Do historie jdou zadané ceny a ceny známé ze stejného obchodu. Cena z Lidlu se nesmí zapsat jako cena v Bille. */
 export const purchasedItems = (items: ListItem[], known: KnownPrices): PurchasedItem[] =>
   items.map(({ name, category, quantity, uses, price }) => ({ name, category, quantity, uses, price: price ?? (uses.length ? null : known.get(itemKey(name)) ?? null) }));
 
@@ -43,4 +50,48 @@ export function parsePrice(text: string, max = 100_000): number | null | undefin
   if (!clean) return null;
   const value = Number(clean);
   return /^\d+(\.\d{1,2})?$/.test(clean) && value <= max ? value : undefined;
+}
+
+/** Poslední známá cena věci v jednom obchodě. */
+export type StorePrice = { store: string; price: number; date: string };
+const COMPARE_DAYS = 180;
+const MAX_COMPARED = 4;
+
+/** Ceny z vlastních nákupů po obchodech, od nejnižší. Starší než půl roku už nic neříkají. */
+export function pricesByStore(purchases: Purchase[], today: string): ReadonlyMap<string, StorePrice[]> {
+  const all = new Map<string, StorePrice[]>();
+  for (const { store, date, items } of newestFirst(purchases)) {
+    if (!store || daysBetween(date, today) > COMPARE_DAYS) continue;
+    for (const { name, price, uses } of items) {
+      if (price === null || uses.length) continue;
+      const known = all.get(itemKey(name)) ?? [];
+      if (!known.some((k) => sameStore(k.store, store))) all.set(itemKey(name), [...known, { store, price, date }]);
+    }
+  }
+  for (const [key, prices] of all) all.set(key, prices.toSorted((a, b) => a.price - b.price));
+  return all;
+}
+
+/**
+ * Kde seznam vyjde nejlevněji. Sčítá jen věci, u kterých známe cenu ve všech porovnaných obchodech,
+ * jinak by vyhrál ten, o kterém toho víme nejmíň. null = není z čeho porovnávat.
+ */
+export function compareStores(items: Pick<ListItem, "name" | "quantity" | "uses" | "done">[], byStore: ReturnType<typeof pricesByStore>) {
+  const wanted = items.filter((i) => !i.done && i.uses.length === 0);
+  const priced = wanted.map((i) => ({ quantity: i.quantity, prices: byStore.get(itemKey(i.name)) ?? [] }));
+  const at = (prices: StorePrice[], store: string) => prices.find((p) => sameStore(p.store, store));
+  let stores = priced.flatMap((p) => p.prices.map((x) => x.store))
+    .reduce<string[]>((all, s) => (all.some((x) => sameStore(x, s)) ? all : [...all, s]), [])
+    .map((store) => ({ store, known: priced.filter((p) => at(p.prices, store)).length }))
+    .sort((a, b) => b.known - a.known).slice(0, MAX_COMPARED).map((s) => s.store);
+  for (; stores.length > 1; stores = stores.slice(0, -1)) {
+    const common = priced.filter((p) => stores.every((s) => at(p.prices, s)));
+    if (common.length < Math.min(2, wanted.length)) continue;
+    const sums = stores.map((store) => ({ store, sum: cents(common.reduce((sum, p) => sum + at(p.prices, store)!.price * p.quantity, 0)) }));
+    return {
+      stores: sums.sort((a, b) => a.sum - b.sum), compared: common.length, total: wanted.length,
+      oldest: common.flatMap((p) => stores.map((s) => at(p.prices, s)!.date)).sort()[0]!,
+    };
+  }
+  return null;
 }

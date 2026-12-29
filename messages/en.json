@@ -352,7 +352,8 @@
       "stopText": "The link will stop working right away for everyone who has it.",
       "stopped": "Sharing is off, the old link no longer works.",
       "failed": "That didn't work. Try again.",
-      "close": "Close"
+      "close": "Close",
+      "byLink": "Or send a link to anyone"
     },
     "removeUses": {
       "title": "What do you want to remove?",
@@ -373,7 +374,12 @@
     "finish": "Done",
     "itemDeal": "{store}: {discount} off",
     "cart": "{price} in the basket",
-    "cartPart": "at least {price} in the basket"
+    "cartPart": "at least {price} in the basket",
+    "storeCard": "{name} card",
+    "elsewhere": "{count, plural, one {# item is planned for another store.} other {# items are planned for another store.}}",
+    "memberHint": "This list belongs to {owner}. You'll both see what you tick or add right away.",
+    "leaveMember": "Leave this list",
+    "leaveFailed": "Leaving didn't work. Try again once you're online."
   },
   "wallet": {
     "title": "Wallet",
@@ -543,7 +549,8 @@
     "otherCard": "Another card",
     "pickCard": "Which card?",
     "pickHint": "Tap a card to show its code.",
-    "showCard": "Enlarge and edit: {name}"
+    "showCard": "Enlarge and edit: {name}",
+    "noCardFor": "You don't have a card for {store} here. You can add it or show another one."
   },
   "profile": {
     "title": "My profile",
@@ -952,7 +959,10 @@
     "clearText": "This removes your profile, allergies, shopping lists, history, cards and deals. It can't be undone.",
     "cancel": "Cancel",
     "failed": "That didn't work. Try again.",
-    "purchases": "Purchase history"
+    "purchases": "Purchase history",
+    "findable": "Others can find me by name",
+    "findableNote": "Anyone who types “{name}” can invite you to their shopping list. They won't see your e-mail.",
+    "findableNoName": "Fill in your name in your profile first."
   },
   "legal": {
     "version": "Version {version}",
@@ -1037,7 +1047,7 @@
       },
       "sharing": {
         "title": "Sharing and offline use",
-        "text": "When you create a link to your list, anyone who has it can see and change the list. It doesn't contain your name or other details, and you can stop sharing at any time. To work without internet, the app keeps an encrypted copy of your list and wallet on your device. Signing out deletes it. Your device also keeps an encrypted history of your purchases and what you often add. You can delete purchases in your purchase history and frequent items in your profile."
+        "text": "When you create a link to your list, anyone who has it can see and change the list. It doesn't contain your name or other details, and you can stop sharing at any time. To work without internet, the app keeps an encrypted copy of your list and wallet on your device. Signing out deletes it. Your device also keeps an encrypted history of your purchases and what you often add. You can delete purchases in your purchase history and frequent items in your profile. You can also invite a specific person: we keep their e-mail until they accept or decline, or you cancel the invitation. They'll see your name, or your e-mail if you haven't filled one in. People can find you by name only if you turn that on in your profile."
       }
     }
   },
@@ -1467,5 +1477,40 @@
     "later": "Not now",
     "never": "Don't remind me",
     "off": "Reminders are off. You can turn them on in purchase history."
+  },
+  "goTo": {
+    "title": "Where are you shopping?",
+    "hint": "We'll get your store card ready and show what you want to buy there.",
+    "search": "Search stores",
+    "hasCard": "card saved",
+    "other": "I'm shopping at {name}",
+    "anywhere": "Shop without choosing a store"
+  },
+  "cheapest": {
+    "title": "Cheapest at {store}",
+    "same": "The stores cost the same",
+    "more": "{price} more",
+    "note": "Compares {compared} of {total} items by prices from your own purchases, the oldest from {date}. Today's price in the store may differ.",
+    "item": "What it cost elsewhere"
+  },
+  "people": {
+    "title": "Invite someone with an account",
+    "search": "E-mail or name",
+    "inviteEmail": "Invite {email}",
+    "inviteName": "Invite: {name}",
+    "invite1": "Invite",
+    "nobody": "Nobody found. Only people who turned this on in their profile can be found by name. Try their full e-mail.",
+    "sent": "Done. {name} will see the invitation when they open Košík.",
+    "accepted": "can see and change the list",
+    "waiting": "waiting to accept",
+    "remove": "Remove: {name}",
+    "removeSure": "Remove",
+    "failed": "That didn't work. Check the details and try again.",
+    "invites": "Invitations",
+    "invite": "<b>{owner}</b> wants to share the list <b>{list}</b> with you.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "joined": "Shared with me",
+    "from": "shared by {owner}"
   }
 }

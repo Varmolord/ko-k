@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { sameStore, type WalletCard } from "@/lib/deals";
+import type { WalletCard } from "@/lib/deals";
+import { cardsForStore } from "@/lib/stores";
 import { CardCode } from "./card-code";
 
 type Load = Parameters<typeof CardCode>[0]["load"];
@@ -13,7 +14,8 @@ type Load = Parameters<typeof CardCode>[0]["load"];
 /** Karta k pokladně přímo z nákupu. Když sedí obchod, ukáže se rovnou, jinak si ji uživatel vybere. */
 export function CardPicker({ cards, store, load, onClose }: { cards: WalletCard[]; store: string | null; load?: Load; onClose: () => void }) {
   const t = useTranslations("wallet");
-  const [shown, setShown] = useState(() => (cards.length === 1 ? cards[0] : cards.find((c) => store && sameStore(c.name, store))) ?? null);
+  const [shown, setShown] = useState(() => (store ? cardsForStore(cards, store)[0] : cards.length === 1 ? cards[0] : undefined) ?? null);
+  const missing = store !== null && cardsForStore(cards, store).length === 0;
   let body: ReactNode;
   if (shown) {
     body = (
@@ -25,14 +27,19 @@ export function CardPicker({ cards, store, load, onClose }: { cards: WalletCard[
   } else if (cards.length === 0) {
     body = <Button asChild className="justify-self-start"><Link href="/penezenka">{t("card.add")}</Link></Button>;
   } else {
-    body = <CardTiles cards={cards} onPick={setShown} />;
+    body = (
+      <>
+        <CardTiles cards={cards} onPick={setShown} />
+        {missing && <Button asChild variant="outline" className="justify-self-start"><Link href="/penezenka">{t("card.add")}</Link></Button>}
+      </>
+    );
   }
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent closeLabel={t("close")}>
         <DialogHeader className="pr-14 text-left">
           <DialogTitle className="text-2xl font-bold break-words">{shown ? shown.name : t("pickCard")}</DialogTitle>
-          <DialogDescription className="text-base">{t(shown ? "codeHint" : cards.length ? "pickHint" : "card.empty")}</DialogDescription>
+          <DialogDescription className="text-base">{shown ? t("codeHint") : !cards.length ? t("card.empty") : missing ? t("noCardFor", { store }) : t("pickHint")}</DialogDescription>
         </DialogHeader>
         {body}
       </DialogContent>

@@ -1,6 +1,6 @@
 "use server";
 
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -10,7 +10,7 @@ import { withinRate } from "@/lib/rate-limit";
 import { cardProblem, isPaymentCard } from "@/lib/cards";
 import { HEALTH_CONSENT_VERSION, TERMS_VERSION } from "@/lib/consents";
 import { SIGNUP_COOKIE } from "@/lib/signup-cookie";
-import { announce, check, loadSharing, upsertItems } from "@/lib/list-server";
+import { announce, check, loadSharing, rotateChannel, upsertItems } from "@/lib/list-server";
 import {
   allergenSchema, dietSchema, profileSchema, userDataSchema, walletItemSchema, type Health, type UserData, type WalletItem,
   userListSchema,
@@ -230,14 +230,83 @@ export async function setSharing(on: unknown, listId: unknown): Promise<{ ok: bo
   let token: string | null = null;
   const result = await write(async ({ supabase, userId }) => {
     token = z.boolean().parse(on) ? newToken() : null;
-    const before = await loadSharing(supabase, userId);
     const list = listRef.parse(listId);
     if (list) check(await supabase.from("lists").update({ share_token: token }).eq("user_id", userId).eq("id", list));
-    check(await supabase.from("list_sync").upsert({ owner_id: userId, channel: randomUUID(), share_token: list ? before?.token ?? null : token }));
     // Komu odkaz přestal platit, ten to uvidí hned.
-    await announce(before?.channel ?? null);
+    await rotateChannel(supabase, userId, list ? undefined : token);
   });
   return { ...result, token: result.ok ? token : null };
+}
+
+export type Person = { id: string; label: string; accepted: boolean };
+
+/** Koho jsem na seznam přizval. null = databázi chybí migrace. */
+export async function getPeople(listId: unknown): Promise<Person[] | null> {
+  const session = await getSession();
+  const list = listRef.safeParse(listId);
+  if (!session || !list.success) return null;
+  const query = session.supabase.from("list_members").select("id, label, accepted").eq("owner_id", session.userId);
+  const { data, error } = await (list.data ? query.eq("list_id", list.data) : query.is("list_id", null)).order("created_at");
+  return error ? null : data;
+}
+
+/** Hledá podle začátku jména, jen mezi lidmi, kteří si to v profilu zapnuli. */
+export async function findPeople(query: unknown): Promise<{ id: string; name: string }[]> {
+  const session = await getSession();
+  const text = z.string().trim().min(3).max(60).safeParse(query);
+  if (!session || !text.success || !(await withinRate("people", 40))) return [];
+  const { data } = await session.supabase.rpc("find_people", { query: text.data });
+  return z.array(z.object({ id: z.uuid(), name: z.string() })).safeParse(data).data ?? [];
+}
+
+const inviteInput = z.object({ listId: listRef, to: z.union([z.object({ email: emailSchema }), z.object({ person: z.uuid() })]) });
+
+/** Pozve člověka na seznam. Jestli účet s tím e-mailem existuje, se nedozví ani server aplikace. */
+export async function inviteToList(input: unknown): Promise<Result> {
+  if (!(await withinRate("invite", 15))) return { ok: false };
+  return write(async ({ supabase, userId }) => {
+    const { listId, to } = inviteInput.parse(input);
+    // Založí kanál pro živé změny, pokud ještě není.
+    await loadSharing(supabase, userId);
+    check(await supabase.rpc("invite_to_list", { list: listId, to_email: "email" in to ? to.email : null, person: "person" in to ? to.person : null }));
+  });
+}
+
+export async function removePerson(id: unknown): Promise<Result> {
+  return write(async ({ supabase, userId }) => {
+    check(await supabase.from("list_members").delete().eq("owner_id", userId).eq("id", z.uuid().parse(id)));
+    await rotateChannel(supabase, userId);
+  });
+}
+
+const membershipSchema = z.object({ id: z.uuid(), name: z.string().nullable(), owner: z.string(), accepted: z.boolean() });
+export type Membership = z.infer<typeof membershipSchema>;
+
+/** Seznamy, které se mnou někdo sdílí, i s čekajícími pozvánkami. */
+export async function getMemberships(): Promise<Membership[]> {
+  const session = await getSession();
+  if (!session) return [];
+  const { data } = await session.supabase.rpc("lists_shared_with_me");
+  return z.array(membershipSchema).safeParse(data).data ?? [];
+}
+
+/** Přijme pozvánku, odmítne ji, nebo ze seznamu odejde. */
+export async function answerInvite(id: unknown, accept: unknown): Promise<Result> {
+  return write(async ({ supabase }) => {
+    check(await supabase.rpc("answer_invite", { invite: z.uuid().parse(id), accept: z.boolean().parse(accept) }));
+  });
+}
+
+/** Jde mě najít podle jména? null = databázi chybí migrace. */
+export async function getFindable(): Promise<boolean | null> {
+  const session = await getSession();
+  if (!session) return null;
+  const { data, error } = await session.supabase.from("profiles").select("findable").eq("user_id", session.userId).maybeSingle();
+  return error ? null : data?.findable ?? false;
+}
+
+export async function setFindable(on: unknown): Promise<Result> {
+  return write(async ({ supabase, userId }) => check(await supabase.from("profiles").update({ findable: z.boolean().parse(on) }).eq("user_id", userId)));
 }
 
 /** Založí nebo přejmenuje další seznam. */

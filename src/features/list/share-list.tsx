@@ -3,12 +3,13 @@
 import { Copy, Share2, Users } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
-import { getSharing, setSharing } from "@/app/ucet/actions";
+import { useCallback, useEffect, useState } from "react";
+import { getPeople, getSharing, setSharing, type Person } from "@/app/ucet/actions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useUserData } from "@/components/user-data";
+import { People } from "./people";
 
 /** Sdílení vlastního seznamu odkazem. Příjemce účet nepotřebuje. */
 export function ShareList() {
@@ -17,13 +18,17 @@ export function ShareList() {
   const listId = lists.active?.id ?? null;
   const [sharing, setState] = useState<{ available: boolean; token: string | null } | null>(null);
   const [status, setStatus] = useState<"idle" | "pending" | "copied" | "copyFailed" | "failed" | "stopped">("idle");
+  /** null = databáze pozvánky ještě neumí. */
+  const [people, setPeople] = useState<Person[] | null>(null);
+  const loadPeople = useCallback(() => getPeople(listId).then(setPeople, () => {}), [listId]);
   const [asking, setAsking] = useState(false);
   const [open, setOpen] = useState(false);
   const signedIn = account !== null;
 
   useEffect(() => {
     if (signedIn) getSharing(listId).then(setState, () => {});
-  }, [signedIn, listId]);
+    if (signedIn) void loadPeople();
+  }, [signedIn, listId, loadPeople]);
 
   if (!accountsEnabled || (signedIn && !sharing?.available)) return null;
   const link = sharing?.token ? `${window.location.origin}/sdileny#${sharing.token}` : null;
@@ -43,12 +48,14 @@ export function ShareList() {
 
   return (
     <>
-      <button type="button" aria-label={t("title")} onClick={() => setOpen(true)} className="grid size-12 shrink-0 place-items-center rounded-full bg-card text-primary hover:bg-accent">
-        {sharing?.token ? <Users className="size-6" aria-hidden /> : <Share2 className="size-6" aria-hidden />}
+      <button type="button" aria-label={t("title")} onClick={() => { setOpen(true); if (signedIn) void loadPeople(); }} className="grid size-12 shrink-0 place-items-center rounded-full bg-card text-primary hover:bg-accent">
+        {sharing?.token || people?.length ? <Users className="size-6" aria-hidden /> : <Share2 className="size-6" aria-hidden />}
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent closeLabel={t("close")} aria-describedby={undefined} bodyClassName="justify-items-start">
       <DialogHeader className="pr-14 text-left"><DialogTitle className="text-2xl font-bold">{t("title")}</DialogTitle></DialogHeader>
+      {signedIn && people && <People listId={listId} people={people} onChange={loadPeople} />}
+      {signedIn && people && <h3 className="mt-2 text-lg">{t("byLink")}</h3>}
       {!signedIn ? (
         <>
           <p>{t("guest")}</p>

@@ -352,7 +352,8 @@
       "stopText": "Odkaz přestane hned fungovat všem, kdo ho mají.",
       "stopped": "Sdílení je zrušené, starý odkaz už neplatí.",
       "failed": "Nepovedlo se to. Zkus to znovu.",
-      "close": "Zavřít"
+      "close": "Zavřít",
+      "byLink": "Nebo poslat odkaz komukoli"
     },
     "removeUses": {
       "title": "Co chceš odebrat?",
@@ -373,7 +374,12 @@
     "finish": "Hotovo",
     "itemDeal": "{store}: sleva {discount}",
     "cart": "v košíku za {price}",
-    "cartPart": "v košíku aspoň za {price}"
+    "cartPart": "v košíku aspoň za {price}",
+    "storeCard": "Karta {name}",
+    "elsewhere": "{count, plural, one {# věc máš zapsanou pro jiný obchod.} few {# věci máš zapsané pro jiný obchod.} other {# věcí máš zapsaných pro jiný obchod.}}",
+    "memberHint": "Seznam patří uživateli {owner}. Co odškrtneš nebo přidáš, uvidíte oba hned.",
+    "leaveMember": "Odejít ze seznamu",
+    "leaveFailed": "Odejít se nepovedlo. Zkus to znovu po připojení."
   },
   "wallet": {
     "title": "Peněženka",
@@ -543,7 +549,8 @@
     "otherCard": "Jiná karta",
     "pickCard": "Kterou kartu?",
     "pickHint": "Ťukni na kartu a ukážeme kód.",
-    "showCard": "Zvětšit a upravit: {name}"
+    "showCard": "Zvětšit a upravit: {name}",
+    "noCardFor": "Kartu pro {store} tu nemáš. Můžeš ji přidat, nebo ukázat jinou."
   },
   "profile": {
     "title": "Můj profil",
@@ -952,7 +959,10 @@
     "clearText": "Zmizí profil, alergie, nákupní seznamy, historie i karty a slevy. Nejde to vrátit.",
     "cancel": "Zrušit",
     "failed": "Nepovedlo se to. Zkus to znovu.",
-    "purchases": "Historie nákupů"
+    "purchases": "Historie nákupů",
+    "findable": "Ostatní mě můžou najít podle jména",
+    "findableNote": "Kdo napíše „{name}“, bude tě moct pozvat na svůj nákupní seznam. E-mail neuvidí.",
+    "findableNoName": "Nejdřív si v profilu vyplň jméno."
   },
   "legal": {
     "version": "Verze {version}",
@@ -1037,7 +1047,7 @@
       },
       "sharing": {
         "title": "Sdílení a offline režim",
-        "text": "Když vytvoříš odkaz na seznam, uvidí a změní ho každý, kdo odkaz má. Tvoje jméno ani jiné údaje v něm nejsou a sdílení můžeš kdykoliv zrušit. Aby aplikace fungovala bez internetu, drží v zařízení zašifrovanou kopii seznamu a peněženky. Odhlášením se smaže. V zařízení je i zašifrovaná historie nákupů a toho, co často přidáváš. Nákupy smažeš v historii nákupů, časté věci v profilu."
+        "text": "Když vytvoříš odkaz na seznam, uvidí a změní ho každý, kdo odkaz má. Tvoje jméno ani jiné údaje v něm nejsou a sdílení můžeš kdykoliv zrušit. Aby aplikace fungovala bez internetu, drží v zařízení zašifrovanou kopii seznamu a peněženky. Odhlášením se smaže. V zařízení je i zašifrovaná historie nákupů a toho, co často přidáváš. Nákupy smažeš v historii nákupů, časté věci v profilu. Můžeš pozvat i konkrétního člověka: uložíme jeho e-mail, dokud pozvánku nepřijme, neodmítne, nebo ji nezrušíš. Pozvaný uvidí tvoje jméno, a pokud ho nemáš vyplněné, tvůj e-mail. Podle jména tě najdou jen tehdy, když si to v profilu zapneš."
       }
     }
   },
@@ -1467,5 +1477,40 @@
     "later": "Teď ne",
     "never": "Už nepřipomínat",
     "off": "Připomínání je vypnuté. Zapneš ho v historii nákupů."
+  },
+  "goTo": {
+    "title": "Kam jdeš nakupovat?",
+    "hint": "Připravíme kartu obchodu a věci, které v něm chceš koupit.",
+    "search": "Hledat obchod",
+    "hasCard": "kartu máš uloženou",
+    "other": "Nakupuji v: {name}",
+    "anywhere": "Nakupovat bez výběru obchodu"
+  },
+  "cheapest": {
+    "title": "Nejlevněji to vyjde v {store}",
+    "same": "V obchodech to vyjde stejně",
+    "more": "o {price} víc",
+    "note": "Porovnáno {compared} z {total} věcí podle cen z tvých nákupů, nejstarší je z {date}. Dnešní cena v obchodě může být jiná.",
+    "item": "Kolik stálo jinde"
+  },
+  "people": {
+    "title": "Pozvat člověka s účtem",
+    "search": "E-mail nebo jméno",
+    "inviteEmail": "Pozvat {email}",
+    "inviteName": "Pozvat: {name}",
+    "invite1": "Pozvat",
+    "nobody": "Nikoho jsme nenašli. Podle jména jde najít jen ten, kdo si to v profilu zapnul. Zkus celý e-mail.",
+    "sent": "Hotovo. Až {name} otevře Košík, uvidí pozvánku.",
+    "accepted": "vidí seznam a může ho měnit",
+    "waiting": "čeká na přijetí",
+    "remove": "Odebrat: {name}",
+    "removeSure": "Odebrat",
+    "failed": "Nepovedlo se to. Zkontroluj, jestli je to správně, a zkus to znovu.",
+    "invites": "Pozvánky",
+    "invite": "<b>{owner}</b> s tebou chce sdílet seznam <b>{list}</b>.",
+    "accept": "Přijmout",
+    "decline": "Odmítnout",
+    "joined": "Sdílené se mnou",
+    "from": "sdílí {owner}"
   }
 }

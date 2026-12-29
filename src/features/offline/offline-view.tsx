@@ -11,7 +11,7 @@ import * as drawing from "@/features/wallet/draw-code";
 import { couponStatus } from "@/lib/coupons";
 import { todayInPrague } from "@/lib/dates";
 import { storeActions } from "@/lib/item-actions";
-import { listTransport } from "@/lib/list-api";
+import { listTransport, sharedRef } from "@/lib/list-api";
 import { createListStore, type ListStore } from "@/lib/list-sync";
 import { offlineAccount, sharedLists, type AccountCopy } from "@/lib/offline-store";
 import { purchaseHistory } from "@/lib/purchase-history";
@@ -21,7 +21,7 @@ import type { UserList, WalletItem } from "@/lib/schemas";
 /** Knihovna je importovaná napevno, aby byla součástí offline kopie. */
 const bundled = () => Promise.resolve(drawing);
 
-type Saved = { account: AccountCopy | null; own: ListStore | null; shared: { token: string; store: ListStore }[] };
+type Saved = { account: AccountCopy | null; own: ListStore | null; shared: { token: string; name: string | null; store: ListStore }[] };
 
 /** Seznam a karty bez internetu. Změny se zapisují do zařízení a odešlou se po připojení. */
 export function OfflineView() {
@@ -44,7 +44,7 @@ export function OfflineView() {
       setSaved({
         account,
         own: account && createListStore({ items: account.items, outbox: account.outbox, status: "offline" }, listTransport({ user: account.userId })),
-        shared: shared.map((l) => ({ token: l.token, store: createListStore({ items: l.items, outbox: l.outbox, status: "offline" }, listTransport({ token: l.token })) })),
+        shared: shared.map((l) => ({ token: l.token, name: l.name, store: createListStore({ items: l.items, outbox: l.outbox, status: "offline" }, listTransport(sharedRef(l.token))) })),
       });
     });
     return () => {
@@ -91,8 +91,8 @@ export function OfflineView() {
         : [{ id: null, name: list("title") }, ...user.lists.others].map((l) => (
           <ListBody key={l.id} load={bundled} level={2} title={l.name} listName={l.id && l.name} items={user.lists.items.filter((i) => i.listId === l.id)} actions={user.actionsFor(l.id)} empty={empty} />
         ))}
-      {saved.shared.map(({ token, store }, i) => (
-        <OfflineList key={token} title={saved.shared.length > 1 ? list("sharedN", { n: i + 1 }) : list("shared")} store={store} onChange={(s) => sharedLists.save(token, s)} />
+      {saved.shared.map(({ token, name, store }, i) => (
+        <OfflineList key={token} title={name ?? (saved.shared.length > 1 ? list("sharedN", { n: i + 1 }) : list("shared"))} store={store} onChange={(s) => sharedLists.save(token, s)} />
       ))}
     </div>
   );

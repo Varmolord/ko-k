@@ -1,6 +1,25 @@
 import { useCallback, useEffect, useRef } from "react";
 
 const KEY = "kosikNakup";
+const STORE = "kosik.obchod";
+/** Vybraný obchod přežije obnovení stránky uprostřed nákupu, po zavření okna prohlížeče zmizí. */
+export const shopStore = {
+  get(): string | null {
+    try {
+      return sessionStorage.getItem(STORE);
+    } catch {
+      return null;
+    }
+  },
+  set(store: string | null) {
+    try {
+      if (store) sessionStorage.setItem(STORE, store);
+      else sessionStorage.removeItem(STORE);
+    } catch {
+      // Bez úložiště se po obnovení stránky jen nenabídne karta obchodu.
+    }
+  },
+};
 /** Po obnovení stránky, třeba když telefon aplikaci uspal, zůstává záznam v historii a režim se otevře znovu. */
 export const wasOpen = (name: string) => typeof window !== "undefined" && window.history.state?.[KEY] === name;
 

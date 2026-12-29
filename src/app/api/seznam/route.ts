@@ -1,7 +1,7 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { apiReply, describeError, readApiRequest } from "@/lib/api-request";
 import { syncRequestSchema } from "@/lib/list-api";
-import { announce, syncOwn, syncShared } from "@/lib/list-server";
+import { announce, syncMember, syncOwn, syncShared } from "@/lib/list-server";
 import { createClient, getSession } from "@/lib/supabase/server";
 
 /** Uloží změny seznamu a vrátí jeho aktuální stav. Volá ho i offline stránka, proto to není server action. */
@@ -22,6 +22,10 @@ export async function POST(request: NextRequest) {
       return result ? done(result) : apiReply(410);
     }
     const session = await getSession();
+    if ("member" in list) {
+      const result = session && (await syncMember(session, list.member, changes));
+      return result ? done(result) : apiReply(session ? 410 : 401);
+    }
     // Změny z offline kopie smí jen do účtu, ve kterém vznikly.
     if (!session || session.userId !== list.user) return apiReply(401);
     return done(await syncOwn(session, changes));

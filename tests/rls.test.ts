@@ -13,7 +13,7 @@ const sql = (file: string) => readFileSync(`supabase/migrations/${file}`, "utf8"
 const SUPABASE = `
   create role anon; create role authenticated;
   create schema auth;
-  create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}');
+  create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz default now(), raw_user_meta_data jsonb default '{}');
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema auth, public to anon, authenticated;
@@ -43,10 +43,11 @@ beforeAll(async () => {
   await as(ANNA, "insert into list_sync default values");
   await as(ANNA, "insert into lists (id, name) values ($1, 'Chata')", [CHATA]);
   await as(ANNA, `insert into purchases (id, bought_on, items) values (gen_random_uuid(), '2026-12-29', '[{"name":"Mléko"}]')`);
+  await as(ANNA, "select invite_to_list(null, 'nikdo@example.com', null)");
   await as(ANNA, "insert into coupon_votes (coupon_id, worked) values ('feed:1', true)");
 });
 
-const tables = ["profiles", "health_profiles", "consents", "list_items", "wallet_items", "coupon_votes", "list_sync", "lists", "purchases"];
+const tables = ["profiles", "health_profiles", "consents", "list_items", "wallet_items", "coupon_votes", "list_sync", "lists", "purchases", "list_members"];
 
 describe("RLS", () => {
   it("je zapnuté na každé tabulce", async () => {
@@ -70,6 +71,7 @@ describe("RLS", () => {
     const all = "DELETE,INSERT,SELECT,UPDATE";
     expect(rows).toEqual([
       ...["coupon_votes", "health_profiles", "list_items"].map((t) => ({ t, g: "authenticated", p: all })),
+      { t: "list_members", g: "authenticated", p: "DELETE,SELECT" },
       { t: "list_sync", g: "authenticated", p: "INSERT,SELECT,UPDATE" },
       ...["lists", "profiles", "purchases", "wallet_items"].map((t) => ({ t, g: "authenticated", p: all })),
       { t: "consents", g: "authenticated", p: "SELECT" },
@@ -84,7 +86,9 @@ describe("RLS", () => {
     for (const f of rows) expect(f.config, f.name).toEqual(['search_path=""']);
     const callable = (who: "anon" | "user") => rows.filter((f) => f[who] && f.definer).map((f) => f.name);
     expect(callable("anon")).toEqual(["consume_ai_quota", "coupon_vote_counts", "shared_list_sync"]);
-    expect(callable("user")).toEqual(["consume_ai_quota", "coupon_vote_counts", "delete_own_account", "shared_list_sync"]);
+    expect(callable("user")).toEqual([
+      "answer_invite", "consume_ai_quota", "coupon_vote_counts", "delete_own_account", "find_people", "invite_to_list", "lists_shared_with_me", "member_list_sync", "shared_list_sync",
+    ]);
   });
 
   it("cizí data nejde změnit, smazat ani vložit cizím jménem", async () => {
@@ -212,6 +216,79 @@ describe("víc seznamů a historie", () => {
     await expect(buy('[{"name":"x"}]', -1)).rejects.toThrow(/check constraint/);
     await expect(as(BOB, "insert into lists (id, name) select gen_random_uuid(), 'x' from generate_series(1, 21)")).rejects.toThrow(/too many rows/);
     await expect(as(BOB, "insert into lists (id, name) values (gen_random_uuid(), '  ')")).rejects.toThrow(/check constraint/);
+  });
+});
+
+describe("sdílení s uživatelem", () => {
+  type Invite = { id: string; name: string | null; owner: string; accepted: boolean };
+  const invited = (user: string) => as<Invite>(user, "select * from lists_shared_with_me()");
+  const sync = async (user: string, id: string, save: unknown[] = []) =>
+    (await as<{ r: { items: { name: string }[] } | null }>(user, "select member_list_sync($1, $2::text::jsonb, '{}') as r", [id, JSON.stringify(save)]))[0]!.r;
+  const row = { id: "66666666-6666-4666-8666-666666666666", name: "Gril", category: "other", quantity: 1, store: null, done: true, uses: [], price: null };
+  const CYRIL = "00000000-0000-4000-8000-000000000003";
+  beforeAll(async () => {
+    await db.query("update auth.users set email = case id when $1 then 'anna@example.com' else 'Bob@Example.com' end", [ANNA]);
+    await db.query("insert into auth.users (id, email) values ($1, 'cyril@example.com')", [CYRIL]);
+  });
+
+  it("pozvánka na e-mail neprozradí, jestli účet existuje", async () => {
+    for (const email of [" BOB@example.com ", "neznamy@example.com"]) expect(await as(ANNA, "select invite_to_list($1, $2, null)", [CHATA, email])).toHaveLength(1);
+    await as(ANNA, "select invite_to_list($1, 'bob@example.com', null)", [CHATA]);
+    expect(await as(ANNA, "select label, member_id, accepted from list_members where list_id is not null order by label")).toEqual([
+      { label: "bob@example.com", member_id: null, accepted: false }, { label: "neznamy@example.com", member_id: null, accepted: false },
+    ]);
+  });
+  it("bez přijetí nejde seznam číst, po přijetí jen ten jeden", async () => {
+    const [invite] = await invited(BOB);
+    expect(invite).toMatchObject({ name: "Chata", owner: "Anna", accepted: false });
+    expect(await invited(CYRIL)).toEqual([]);
+    expect(await sync(BOB, invite!.id)).toBeNull();
+    expect(await as(CYRIL, "select answer_invite($1, true) as ok", [invite!.id])).toEqual([{ ok: false }]);
+    await as(BOB, "select answer_invite($1, true)", [invite!.id]);
+    expect((await sync(BOB, invite!.id, [row]))!.items.map((i) => i.name)).toEqual(["Gril"]);
+    expect(await sync(CYRIL, invite!.id)).toBeNull();
+    expect(await as(ANNA, "select name, done from list_items where list_id = $1", [CHATA])).toEqual([{ name: "Gril", done: true }]);
+    expect(await as(ANNA, "select email, label from list_members where accepted")).toEqual([{ email: null, label: "bob@example.com" }]);
+  });
+  it("neověřený e-mail pozvánku nevidí", async () => {
+    await as(ANNA, "select invite_to_list(null, 'cyril@example.com', null)");
+    await db.query("update auth.users set email_confirmed_at = null where id = $1", [CYRIL]);
+    expect(await invited(CYRIL)).toEqual([]);
+    await db.query("update auth.users set email_confirmed_at = now() where id = $1", [CYRIL]);
+    expect(await invited(CYRIL)).toMatchObject([{ name: null, owner: "Anna" }]);
+  });
+  it("podle jména jde najít a pozvat jen toho, kdo to zapnul", async () => {
+    const find = (q: string) => as<{ name: string }>(ANNA, "select name from find_people($1)", [q]);
+    await as(CYRIL, "insert into profiles (nickname) values ('Cyril')");
+    expect(await find("cyr")).toEqual([]);
+    await expect(as(ANNA, "select invite_to_list($1, null, $2)", [CHATA, CYRIL])).rejects.toThrow(/invalid invite/);
+    await as(CYRIL, "update profiles set findable = true");
+    expect(await find(" CYR ")).toEqual([{ name: "Cyril" }]);
+    expect(await find("cy")).toEqual([]);
+    expect(await find("%%%")).toEqual([]);
+    await as(ANNA, "select invite_to_list($1, null, $2)", [CHATA, CYRIL]);
+    expect((await invited(CYRIL)).map((i) => i.name)).toEqual([null, "Chata"]);
+    await expect(as(null, "select * from find_people('cyr')")).rejects.toThrow(/permission denied/);
+  });
+  it("cizí seznam, sebe ani nesmysl pozvat nejde a pozvánku nejde podvrhnout", async () => {
+    await expect(as(BOB, "select invite_to_list($1, 'cyril@example.com', null)", [CHATA])).rejects.toThrow(/foreign key/);
+    for (const email of ["anna@example.com", "nesmysl", ""]) await expect(as(ANNA, "select invite_to_list(null, $1, null)", [email])).rejects.toThrow(/invalid invite/);
+    await expect(as(ANNA, "insert into list_members (owner_id, member_id, label, accepted) values ($1, $2, 'x', true)", [ANNA, BOB])).rejects.toThrow(/permission denied/);
+    await expect(as(ANNA, "update list_members set accepted = true")).rejects.toThrow(/permission denied/);
+    await expect(as(ANNA, "select sync_one_list($1, null, '[]', '{}')", [BOB])).rejects.toThrow(/permission denied/);
+    await expect(as(ANNA, "select * from my_memberships()")).rejects.toThrow(/permission denied/);
+  });
+  it("odebraný i ten, kdo odešel, o seznam hned přijde", async () => {
+    const [mine] = await invited(BOB);
+    await as(ANNA, "delete from list_members where label = 'bob@example.com'");
+    expect(await sync(BOB, mine!.id)).toBeNull();
+    for (const { id } of await invited(CYRIL)) await as(CYRIL, "select answer_invite($1, false)", [id]);
+    expect(await as(ANNA, "select label from list_members where label ilike 'cyril%'")).toEqual([]);
+    await as(ANNA, "delete from list_items where list_id is not null");
+    await db.query("delete from auth.users where id = $1", [CYRIL]);
+  });
+  it("počet pozvánek má strop", async () => {
+    await expect(as(ANNA, "select invite_to_list(null, 'x' || n || '@example.com', null) from generate_series(1, 60) n")).rejects.toThrow(/too many rows/);
   });
 });
 

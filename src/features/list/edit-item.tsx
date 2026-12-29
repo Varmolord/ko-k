@@ -1,15 +1,16 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { PriceInput } from "@/components/price-input";
+import { useUserData } from "@/components/user-data";
 import { useMoney } from "@/components/use-money";
-import { usePrices } from "@/components/use-prices";
-import { parsePrice } from "@/lib/basket";
+import { usePrices, usePurchases } from "@/components/use-prices";
+import { parsePrice, pricesByStore } from "@/lib/basket";
 import type { ItemPatch } from "@/lib/item-actions";
 import { itemKey } from "@/lib/shopping-list";
 import { guessCategory } from "@/lib/parse-items";
@@ -31,6 +32,7 @@ export function EditItem({ item, stores, lists = [], onSave, onClose }: {
   const t = useTranslations();
   const { total } = useAmounts();
   const money = useMoney();
+  const format = useFormatter();
   const prices = usePrices();
   const [before] = useState(item);
   const [name, setName] = useState(item.name);
@@ -40,6 +42,9 @@ export function EditItem({ item, stores, lists = [], onSave, onClose }: {
   const [price, setPrice] = useState(item.price === null ? "" : String(item.price).replace(".", ","));
   const [listId, setListId] = useState(item.listId);
   const known = useKnownStores(stores);
+  const purchases = usePurchases();
+  const { today } = useUserData();
+  const byStore = item.uses.length ? [] : (pricesByStore(purchases, today).get(itemKey(name)) ?? []);
   const last = item.uses.length ? undefined : prices.get(itemKey(name));
 
   const save = (event: FormEvent) => {
@@ -71,6 +76,16 @@ export function EditItem({ item, stores, lists = [], onSave, onClose }: {
             {item.uses.length ? <span className="text-right font-normal">{t("comfort.edit.fromDishes", { total: total(item.uses) })}</span> : <Stepper name={name} value={quantity} onChange={setQuantity} />}
           </div>
           <PriceInput label={t(item.uses.length ? "price.all" : "price.each")} value={price} onChange={setPrice} hint={last === undefined ? undefined : t("price.lastHint", { price: money(last) })} />
+          {byStore.length > 0 && (
+            <div className="grid gap-1 rounded-lg bg-secondary/60 px-4 py-3">
+              <h3 className="text-base">{t("cheapest.item")}</h3>
+              <ul>
+                {byStore.slice(0, 5).map((p) => (
+                  <li key={p.store} className="flex justify-between gap-4"><span className="min-w-0 break-words">{p.store}</span><span className="shrink-0 tabular-nums"><strong>{money(p.price)}</strong> <span className="text-muted-foreground">({format.dateTime(new Date(`${p.date}T12:00:00Z`), { day: "numeric", month: "numeric" })})</span></span></li>
+                ))}
+              </ul>
+            </div>
+          )}
           <label className="grid gap-1 font-semibold">{t("list.category")}<CategorySelect value={category} onChange={setCategory} /></label>
           <StoreField known={known} value={store} none={t("comfort.edit.anywhere")} onChange={setStore} />
           {lists.length > 1 && (
