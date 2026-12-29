@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useMoney } from "@/components/use-money";
 import { useUserData } from "@/components/user-data";
-import { usePrices } from "@/features/list/use-prices";
+import { usePrices } from "@/components/use-prices";
 import { categoryFor } from "@/lib/art";
 import type { CatalogProduct } from "@/lib/catalog";
 import type { Category } from "@/lib/schemas";

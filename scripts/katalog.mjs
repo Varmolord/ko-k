@@ -83,7 +83,7 @@ for (const r of rows) {
   const scans = r.unique_scans_n ?? 0;
   const ours = /^85[89]/.test(r.code);
   // Bez českého názvu bereme jen to, co lidé opravdu skenují.
-  if (!/^\d{8,14}$/.test(r.code) || name.length < 3 || !/\p{L}{2}/u.test(name) || (!local && !ours && scans < 3)) continue;
+  if (!/^\d{8,14}$/.test(r.code) || name.length < 3 || !/\p{L}{2}/u.test(name) || (!local && !ours && scans < 3 && !known.has(bare(r.code)))) continue;
   const brand = clean((r.brands ?? "").split(",")[0], 40) || null;
   const quantity = clean(r.quantity, 24).toLowerCase().replace(/(\d)\s*(kg|g|gr|ml|cl|dl|l|ks)\b\.?/g, (_, n, u) => `${n} ${u === "gr" ? "g" : u}`).replace(/(\d)\.(\d)/g, "$1,$2") || null;
   const key = plain(`${name}|${brand}|${quantity}`);
