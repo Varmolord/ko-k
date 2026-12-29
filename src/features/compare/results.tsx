@@ -79,11 +79,11 @@ export function Results({ items: original }: { items: CompareItem[] }) {
 
       <Table items={items} original={original} />
 
-      <ul className="grid gap-x-10 sm:grid-cols-2">
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((i) => {
           const { pros, cons } = prosAndCons(items.map(toCompared), i.key, priorities);
           return (
-            <li key={i.key} className="border-t py-4">
+            <li key={i.key} className="min-w-0 rounded-lg bg-card p-4">
               <h3 className="break-words">{i.name}</h3>
               {pros.length > 0 && <p className="mt-1 text-positive">{t("plus", { list: list(pros) })}</p>}
               {cons.length > 0 && <p className="mt-1 text-destructive">{t("minus", { list: list(cons) })}</p>}
@@ -175,7 +175,7 @@ function Table({ items, original }: { items: CompareItem[]; original: CompareIte
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.label} className="border-b align-top">
+            <tr key={row.label} className="border-b align-top last:border-b-0">
               <th scope="row" className="py-2.5 pr-4 font-normal text-muted-foreground">{row.label}</th>
               {items.map((item, index) => {
                 const best = row.best !== undefined && isBest(row.best, index);

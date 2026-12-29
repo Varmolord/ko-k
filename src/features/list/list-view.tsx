@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useLiveList } from "@/components/live-list";
 import { StoreDeals } from "@/components/store-deals";
-import { Plate } from "@/components/art";
+import { Empty } from "@/components/empty";
 import { Button } from "@/components/ui/button";
 import { useUserData } from "@/components/user-data";
 import { couponStatus } from "@/lib/coupons";
@@ -43,14 +43,7 @@ export function ListView({ shopping }: { shopping: boolean }) {
             <StoreDeals />
           </>
         }
-        empty={
-          <div className="grid justify-items-center gap-3 py-6 text-center">
-            <Plate art="kosik" className="size-36" />
-            <h2>{t("empty")}</h2>
-            <p>{t("emptyText")}</p>
-            <Button asChild><Link href="/pridat">{t("suggest")}</Link></Button>
-          </div>
-        }
+        empty={<Empty title={t("empty")} text={t("emptyText")}><Button asChild><Link href="/pridat">{t("suggest")}</Link></Button></Empty>}
       />
   );
 }

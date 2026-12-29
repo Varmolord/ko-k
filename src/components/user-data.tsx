@@ -20,7 +20,7 @@ import { offlineAccount, sharedLists } from "@/lib/offline-store";
 type UserDataContext = ItemActions & {
   /** Přidání odjinud než ze seznamu. Když věc na seznamu už je, řekne to a zvýší počet. */
   addItem: (item: NewItem) => void;
-  /** false, dokud prohlížeč nenačte data hosta. */
+  /** false, dokud prohlížeč nenačte data hosta. Data účtu přijdou rovnou se stránkou. */
   ready: boolean;
   account: Extract<Account, { status: "ok" }> | null;
   accountsEnabled: boolean;
@@ -58,7 +58,7 @@ export function UserDataProvider({ account, accountsEnabled, realtime, today, ch
   today: string;
   children: ReactNode;
 }) {
-  const ready = useSyncExternalStore(noSubscription, () => true, () => false);
+  const ready = useSyncExternalStore(noSubscription, () => true, () => account !== null);
   const guest = useSyncExternalStore(guestStore.subscribe, guestStore.get, () => emptyUserData);
   const [remote, setRemote] = useState(account?.data ?? emptyUserData);
   const local = useSyncExternalStore(guestWallet.subscribe, guestWallet.get, guestWallet.getServer);

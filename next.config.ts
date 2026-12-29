@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
+      {
+        // Obrázky mají v adrese otisk obsahu, takže se stará kopie nikdy nepoužije omylem.
+        source: "/art.svg", has: [{ type: "query", key: "v" }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
     ];
   },
 };

@@ -68,9 +68,7 @@ export function EditItem({ item, stores, onSave, onClose }: {
             <legend className="mb-1 font-semibold">{t("list.store")}</legend>
             <div className="flex flex-wrap gap-2">
               {["", ...known].map((s) => (
-                <span key={s} className="max-w-full rounded-full border-2 border-secondary">
-                  <Choice type="radio" name="obchod" checked={s ? sameStore(s, store) : !store.trim()} onChange={() => setStore(s)}>{s || t("comfort.edit.anywhere")}</Choice>
-                </span>
+                <Choice key={s} type="radio" name="obchod" checked={s ? sameStore(s, store) : !store.trim()} onChange={() => setStore(s)}>{s || t("comfort.edit.anywhere")}</Choice>
               ))}
             </div>
             <Input value={store} onChange={(e) => setStore(e.target.value)} maxLength={60} aria-label={t("comfort.edit.otherStore")} placeholder={t("comfort.edit.otherStore")} autoComplete="off" />

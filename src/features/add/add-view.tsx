@@ -61,7 +61,7 @@ export function AddView({ scan: startScan }: { scan: boolean }) {
   return (
     <div className="grid gap-6">
       <h1>{t("title")}</h1>
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-x-10">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-x-10">
         <div className="grid gap-6">
           <div className="grid gap-3">
             <QuickAdd label={t("label")} placeholder={t("placeholder")} onAdd={(added) => { steps.add(added); setScan("idle"); }}>

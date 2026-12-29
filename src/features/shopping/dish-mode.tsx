@@ -156,8 +156,8 @@ export function DishMode({ link, photoFirst }: { link: string | null; photoFirst
   const problem = state.step === "start" ? state.problem : undefined;
   return (
     <div className="grid gap-8">
-      <div className="grid max-w-2xl gap-4">
-        <form onSubmit={submit} className="grid gap-4">
+      <div className="grid max-w-2xl gap-4 xl:max-w-none xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-end">
+        <form onSubmit={submit} className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end sm:gap-3">
           <label className="grid gap-1 text-lg font-semibold">
             {r("label")}
             <Input
@@ -165,9 +165,9 @@ export function DishMode({ link, photoFirst }: { link: string | null; photoFirst
               autoComplete="off" className="h-13 text-lg font-normal"
             />
           </label>
-          <Button type="submit" className="h-13 text-lg sm:justify-self-start" disabled={pending}>{t("dish.submit")}</Button>
+          <Button type="submit" className="h-13 text-lg" disabled={pending}>{t("dish.submit")}</Button>
         </form>
-        <div ref={photo} className={photoFirst ? "order-first" : undefined}>
+        <div ref={photo} className={photoFirst ? "max-xl:order-first" : undefined}>
           <FileButton icon={<Camera />} title={r("photo")} hint={r("photoHint")} disabled={pending} onFile={readFile} />
         </div>
       </div>
@@ -193,7 +193,7 @@ export function DishMode({ link, photoFirst }: { link: string | null; photoFirst
               <DishGrid dishes={favourites.map((e) => e.label)} love onPick={prepare} />
             </>
           )}
-          <h2 className="mt-2">{t("dish.quick")}</h2>
+          <h2 className={favourites.length > 0 ? "mt-4" : undefined}>{t("dish.quick")}</h2>
           <DishGrid dishes={quick.map((id) => names(id))} onPick={prepare} />
           <AiNotice kind="dish" />
         </section>

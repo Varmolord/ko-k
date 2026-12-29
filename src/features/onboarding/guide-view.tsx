@@ -164,7 +164,7 @@ function Section({ section, step, data }: { section: SectionId; step: number | n
             </Choice>
           ))}
         </ChoiceGroup>
-        <div className="max-w-prose rounded-md border-2 border-input bg-card px-4 py-2">
+        <div className="max-w-prose rounded-lg border-2 border-input px-4 py-2">
           <CheckRow checked={consent} onChange={(e) => setConsent(e.target.checked)} note={t("healthConsentNote")}>
             <span className="font-semibold">{t("healthConsent")}</span>
           </CheckRow>
@@ -173,7 +173,7 @@ function Section({ section, step, data }: { section: SectionId; step: number | n
     ),
     shopping: (
       <div className="grid gap-6">
-        <div className="grid max-w-md gap-5 sm:grid-cols-2">
+        <div className="grid max-w-xl items-end gap-5 sm:grid-cols-2">
           <label className="grid content-start gap-1 font-semibold">
             {t("budget")}
             <Input type="number" inputMode="numeric" min={0} max={1000000} value={budget} onChange={(e) => setBudget(e.target.value)} className="font-normal" />
@@ -227,15 +227,15 @@ function Section({ section, step, data }: { section: SectionId; step: number | n
           </div>
         </div>
       )}
-      <div className="grid gap-3">
+      <div className="grid gap-2">
         <h1>{t(`${section}.title`)}</h1>
         <p className="max-w-prose text-lg">{t(`${section}.why`)}</p>
       </div>
-      {bodies[section]}
+      {section === "ingredients" || section === "dishes" ? bodies[section] : <div className="rounded-xl bg-card p-5 sm:p-6">{bodies[section]}</div>}
       <div role="alert" className="empty:hidden">
         {error && <p className="font-semibold text-destructive">{t(error === "save" ? "saveError" : "consentError")}</p>}
       </div>
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] flex flex-wrap gap-3 bg-background py-3 lg:bottom-0">
+      <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 flex flex-wrap gap-3 bg-background py-3 short:static lg:bottom-0">
         <Button className="h-13 text-lg" disabled={pending} onClick={save}>{t(step === null ? "save" : last ? "finish" : "next")}</Button>
         {step === null ? (
           <Button asChild variant="ghost" className="h-13"><Link href="/profil">{t("cancel")}</Link></Button>

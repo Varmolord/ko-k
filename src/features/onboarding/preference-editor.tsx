@@ -55,6 +55,8 @@ export function PreferenceEditor({ kind, value, onChange }: {
   const commonKeys = new Set(common.map(keyOf));
   const sorted = [...rows.filter((e) => !commonKeys.has(keyOf(e))), ...common];
 
+  const half = Math.ceil(sorted.length / 2);
+
   const opinionOn = (entry: FoodEntry): Opinion | null => {
     const liked = value.likes.find((e) => keyOf(e) === keyOf(entry));
     if (liked) return liked.love ? "love" : "like";
@@ -112,44 +114,49 @@ export function PreferenceEditor({ kind, value, onChange }: {
         )}
       </div>
 
-      <div className="max-w-xl">
-        <div aria-hidden className="flex items-end justify-end gap-2 border-b-2 pb-2 text-sm font-semibold">
-          {opinions.map((o) => <span key={o.id} className="w-14 text-center leading-tight sm:w-16">{t(o.column)}</span>)}
-        </div>
-        <ul>
-          {sorted.map((entry) => {
-            const name = food.entry(entry);
-            const current = opinionOn(entry);
-            const isFresh = current === null && fresh.some((e) => keyOf(e) === keyOf(entry));
-            return (
-              <li key={keyOf(entry)} className={cn("border-b", isFresh && "bg-card")}>
-                <div className="flex items-center gap-2 py-1.5">
-                  <span className="min-w-0 flex-1 text-lg break-words first-letter:uppercase">{name}</span>
-                  {opinions.map(({ id, Icon, label, pressed }) => (
-                    <Button
-                      key={id} type="button" variant="outline" aria-pressed={current === id} aria-label={t(label, { name })}
-                      onClick={() => rate(entry, id)}
-                      className={cn("w-14 px-0 sm:w-16", pressed)}
-                    >
-                      <Icon aria-hidden />
-                    </Button>
-                  ))}
-                </div>
-                {why && keyOf(why) === keyOf(entry) && (
-                  <Why
-                    dish={entry}
-                    onDone={(entries) => {
-                      let next = value;
-                      for (const e of entries) next = { likes: without(next.likes, e), dislikes: [...without(next.dislikes, e), e].slice(-100) };
-                      if (entries.length) onChange(next);
-                      setWhy(null);
-                    }}
-                  />
-                )}
-              </li>
-            );
-          })}
-        </ul>
+      {/* Na šířku dva sloupce, každý se záhlavím nad svými palci. */}
+      <div className="grid items-start gap-3 xl:grid-cols-2">
+        {[sorted.slice(0, half), sorted.slice(half)].map((part, column) => (
+          <div key={column} className="rounded-xl bg-card px-4 pt-4 pb-1 sm:px-5">
+            <div aria-hidden className="flex items-end justify-end gap-2 border-b-2 max-[24rem]:gap-1 pb-2 text-sm font-semibold">
+              {opinions.map((o) => <span key={o.id} className="w-14 text-center leading-tight max-[24rem]:w-12 max-[24rem]:text-xs sm:w-16">{t(o.column)}</span>)}
+            </div>
+            <ul>
+              {part.map((entry) => {
+                const name = food.entry(entry);
+                const current = opinionOn(entry);
+                const isFresh = current === null && fresh.some((e) => keyOf(e) === keyOf(entry));
+                return (
+                  <li key={keyOf(entry)} className={cn("border-b last:border-b-0", isFresh && "-mx-2 rounded-sm bg-secondary px-2")}>
+                    <div className="flex items-center gap-2 py-1.5 max-[24rem]:gap-1">
+                      <span className="min-w-0 flex-1 text-lg break-words first-letter:uppercase">{name}</span>
+                      {opinions.map(({ id, Icon, label, pressed }) => (
+                        <Button
+                          key={id} type="button" variant="outline" aria-pressed={current === id} aria-label={t(label, { name })}
+                          onClick={() => rate(entry, id)}
+                          className={cn("w-14 px-0 max-[24rem]:w-12 sm:w-16", pressed)}
+                        >
+                          <Icon aria-hidden />
+                        </Button>
+                      ))}
+                    </div>
+                    {why && keyOf(why) === keyOf(entry) && (
+                      <Why
+                        dish={entry}
+                        onDone={(entries) => {
+                          let next = value;
+                          for (const e of entries) next = { likes: without(next.likes, e), dislikes: [...without(next.dislikes, e), e].slice(-100) };
+                          if (entries.length) onChange(next);
+                          setWhy(null);
+                        }}
+                      />
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -178,7 +185,7 @@ function Why({ dish, onDone }: { dish: FoodEntry; onDone: (entries: FoodEntry[])
     onDone(entries);
   };
   return (
-    <form onSubmit={submit} className="mb-3 grid gap-4 rounded-md border-2 border-primary bg-card p-4">
+    <form onSubmit={submit} className="mb-3 grid gap-4 rounded-md border-2 border-primary p-4">
       <ChoiceGroup legend={t("why", { name: food.entry(dish) })} hint={t("whyHint")}>
         {options.map((id) => (
           <Choice key={id} type="checkbox" checked={picked.includes(id)} onChange={() => setPicked(picked.includes(id) ? picked.filter((p) => p !== id) : [...picked, id])}>

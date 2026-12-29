@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLiveList } from "@/components/live-list";
+import { Empty } from "@/components/empty";
 import { notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { storeActions } from "@/lib/item-actions";
@@ -29,11 +30,7 @@ export function SharedView() {
 function Gone() {
   const t = useTranslations("list");
   return (
-    <div role="alert" className="grid justify-items-start gap-4">
-      <h1>{t("goneTitle")}</h1>
-      <p className="max-w-prose">{t("gone")}</p>
-      <Button asChild><Link href="/seznam">{t("mine")}</Link></Button>
-    </div>
+    <div role="alert"><Empty level={1} title={t("goneTitle")} text={t("gone")}><Button asChild><Link href="/seznam">{t("mine")}</Link></Button></Empty></div>
   );
 }
 

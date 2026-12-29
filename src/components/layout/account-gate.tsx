@@ -98,8 +98,8 @@ function TransferOffer() {
   const t = useTranslations("account");
   const { state, run } = useTransfer();
   return (
-    <section className="mb-10 grid justify-items-start gap-3 rounded-md border bg-card p-5">
-      <h2 className="text-2xl">{t("offerTitle")}</h2>
+    <section className="mb-10 grid justify-items-start gap-3 rounded-xl bg-card p-5 sm:p-6">
+      <h2>{t("offerTitle")}</h2>
       <p className="max-w-prose">{t("offer")}</p>
       {state === "failed" && <p role="alert" className="font-semibold text-destructive">{t("transferFailed")}</p>}
       <div className="flex flex-wrap gap-3">
@@ -123,10 +123,10 @@ function TermsForm() {
     else setState("failed");
   };
   return (
-    <div className="grid max-w-xl gap-6">
+    <div className="mx-auto grid w-full max-w-xl gap-6">
       <h1>{t("termsTitle")}</h1>
       <p>{t("termsIntro")}</p>
-      <div className="grid gap-2">
+      <div className="grid gap-2 rounded-xl bg-card p-5 sm:p-6">
         <CheckRow checked={terms} onChange={(e) => setTerms(e.target.checked)}><TermsText /></CheckRow>
         <CheckRow checked={marketing} onChange={(e) => setMarketing(e.target.checked)}>{t("marketing")}</CheckRow>
       </div>

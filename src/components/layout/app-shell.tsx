@@ -56,7 +56,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "flex h-12 items-center gap-3 rounded-full px-4 font-semibold",
-                      active ? "bg-primary text-primary-foreground" : item.key === "add" ? "bg-action text-action-foreground hover:bg-action/90" : "hover:bg-accent",
+                      active ? "bg-current-page text-current-page-foreground" : item.key === "add" ? "bg-action text-action-foreground hover:bg-action/90" : "hover:bg-accent",
                     )}
                   >
                     <item.icon className="size-5" strokeWidth={item.key === "add" ? 3 : 2} aria-hidden />
@@ -79,7 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Mobil: spodní navigace s přidáváním uprostřed */}
       <nav aria-label={t("nav.label")} className="fixed inset-x-0 bottom-0 z-40 rounded-t-xl bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgb(13_19_48/0.08)] lg:hidden">
-        <ul className="mx-auto grid max-w-xl grid-cols-5 px-1">
+        <ul className="mx-auto grid max-w-xl grid-cols-5 px-1 short:max-w-3xl">
           {navItems.slice(0, 5).map((item) => {
             const active = isActive(item, pathname);
             const add = item.key === "add";

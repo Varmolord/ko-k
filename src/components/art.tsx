@@ -1,5 +1,6 @@
 import { Apple, Croissant, CupSoda, Cookie, Milk, Package, SprayCan, ShoppingBag, UtensilsCrossed, type LucideIcon } from "lucide-react";
 import { artFor, type ArtName } from "@/lib/art";
+import { artVersion } from "@/lib/art-names";
 import type { Category } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
@@ -9,7 +10,7 @@ const icons: Record<Category, LucideIcon> = {
 
 /** Kreslený obrázek z public/art.svg. Vždycky jen doprovází text, čtečka ho přeskočí. */
 export function Art({ name, className }: { name: ArtName; className?: string }) {
-  return <svg aria-hidden focusable="false" className={className}><use href={`/art.svg#${name}`} /></svg>;
+  return <svg aria-hidden focusable="false" className={className}><use href={`/art.svg?v=${artVersion}#${name}`} /></svg>;
 }
 
 /** Obrázek zboží na barevném podkladu. Neznámé zboží má ikonu oddělení. */

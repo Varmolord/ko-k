@@ -39,7 +39,7 @@ export function InstallView() {
           <ChoiceGroup legend={t("device")}>
             {platforms.map((p) => <Choice key={p} type="radio" name="platform" checked={platform === p} onChange={() => setChosen(p)}>{t(`${p}.name`)}</Choice>)}
           </ChoiceGroup>
-          <ol className="grid max-w-2xl gap-5">
+          <ol className="grid gap-3 lg:grid-cols-3">
             {([1, 2, 3] as const).map((n) => (
               <li key={n} className="flex gap-4 rounded-lg bg-card p-4">
                 <span aria-hidden className="font-display text-4xl leading-none font-extrabold text-primary">{n}</span>

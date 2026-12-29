@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getTranslations } from "next-intl/server";
-import "@fontsource-variable/bricolage-grotesque/wght.css";
-import "@fontsource-variable/figtree/wght.css";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import "./globals.css";
+import { fontVariables } from "./fonts";
 import { AccountGate, AccountUnavailable } from "@/components/layout/account-gate";
 import { AppShell } from "@/components/layout/app-shell";
 import { PwaSetup } from "@/components/pwa-setup";
@@ -37,10 +36,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const session = await getSession();
   const account = session && (await loadAccount(session));
   const loaded = account?.status === "ok" ? account : null;
+  // Právní texty vykresluje jen server, do každé stránky je neposíláme.
+  const { legal: _legal, ...messages } = await getMessages();
+  void _legal;
   return (
-    <html lang={locale} data-theme={theme}>
+    <html lang={locale} data-theme={theme} className={fontVariables}>
       <body>
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>
           <UserDataProvider key={loaded?.userId ?? "guest"} account={loaded} accountsEnabled={supabaseConfig !== null} realtime={supabaseConfig} today={todayInPrague()}>
             <AppShell>
               {account?.status === "unavailable" ? <AccountUnavailable /> : <AccountGate>{children}</AccountGate>}

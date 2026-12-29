@@ -42,14 +42,16 @@ export function CardPicker({ cards, store, load, onClose }: { cards: WalletCard[
 
 export function CardTiles({ cards, onPick }: { cards: WalletCard[]; onPick: (card: WalletCard) => void }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-      {cards.map((c) => (
-        <li key={c.id}>
-          <button type="button" style={{ background: c.color }} onClick={() => onPick(c)} className="flex h-full min-h-22 w-full items-end rounded-lg p-4 text-left text-lg leading-tight font-bold text-white">
-            <span className="line-clamp-3 min-w-0 break-words">{c.name}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
+    <div className="@container">
+      <ul className="grid grid-cols-2 gap-3 @md:grid-cols-3">
+        {cards.map((c) => (
+          <li key={c.id}>
+            <button type="button" style={{ background: c.color }} onClick={() => onPick(c)} className="flex h-full min-h-22 w-full items-end rounded-lg p-4 text-left text-lg leading-tight font-bold text-white">
+              <span className="line-clamp-3 min-w-0 break-words">{c.name}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

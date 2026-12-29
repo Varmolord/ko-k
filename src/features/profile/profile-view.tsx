@@ -19,16 +19,17 @@ export function ProfileView({ theme }: { theme: Theme }) {
   const t = useTranslations();
   const { ready, data } = useUserData();
   return (
-    <div className="grid gap-12">
+    <div className="grid gap-6">
       <h1>{data.profile.nickname ? t("profile.hello", { name: data.profile.nickname }) : t("profile.title")}</h1>
+      {/* Všechno najednou, ať nastavení neuskočí, až se data načtou. */}
       {ready && (
-        <>
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem] xl:grid-rows-[auto_auto_1fr]">
           <AccountSection />
           <TasteSection />
-        </>
+          <AppSettings initialTheme={theme} />
+          <PrivacySection />
+        </div>
       )}
-      <AppSettings initialTheme={theme} />
-      {ready && <PrivacySection />}
     </div>
   );
 }
@@ -67,7 +68,7 @@ function TasteSection() {
   const edit = "inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4";
 
   return (
-    <section className="grid gap-6">
+    <section className="grid gap-5 rounded-xl bg-card p-5 sm:p-6 xl:col-start-1 xl:row-span-3 xl:row-start-1">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <h2>{t("profile.taste")}</h2>
         {p.onboardedAt ? (
@@ -96,16 +97,16 @@ function TasteSection() {
           );
         })}
       </dl>
-      <dl className="border-t">
+      <dl className="-mb-2 border-t">
         {rows.map((r) => (
-          <div key={r.label} className="grid grid-cols-[1fr_auto] items-center gap-x-6 border-b py-2 sm:grid-cols-[12rem_1fr_auto]">
+          <div key={r.label} className="grid grid-cols-[1fr_auto] items-center gap-x-6 border-b py-2 last:border-b-0 sm:grid-cols-[12rem_1fr_auto]">
             <dt className="text-muted-foreground">{r.label}</dt>
             <dd className="col-start-1 min-w-0 break-words sm:col-start-2">
               <p className="font-semibold">{r.value}</p>
               {r.note && <p className="text-muted-foreground">{r.note}</p>}
             </dd>
-            <dd className="col-start-2 row-span-2 row-start-1 sm:col-start-3">
-              <Link href={`/pruvodce?sekce=${r.section}`} className={edit} aria-label={t("profile.editRow", { name: r.label })}>{t("profile.edit")}</Link>
+            <dd className="col-start-2 row-span-2 row-start-1 sm:col-start-3 sm:row-span-1">
+              <Link href={`/pruvodce?sekce=${r.section}`} prefetch={false} className={edit} aria-label={t("profile.editRow", { name: r.label })}>{t("profile.edit")}</Link>
             </dd>
           </div>
         ))}
@@ -136,7 +137,7 @@ function AppSettings({ initialTheme }: { initialTheme: Theme }) {
     });
 
   return (
-    <section className="grid gap-6">
+    <section className="grid gap-5 rounded-xl bg-card p-5 sm:p-6">
       <h2>{t("app")}</h2>
       <p><Link href="/instalace" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("install")}</Link></p>
       <ChoiceGroup legend={t("language")}>

@@ -33,6 +33,11 @@
   --hero-track: light-dark(#3d58ba, #4a3b59);
   --action: light-dark(#ffa24a, #ffc04a);
   --action-foreground: light-dark(#14204a, #1b1422);
+  /* Aktuální stránka v bočním panelu. Ve tmě by splynula se žlutým Přidat. */
+  --current: light-dark(#1e3a9e, #43354f);
+  --current-foreground: light-dark(#ffffff, #ffc04a);
+  /* Ztmavení stránky pod oknem. */
+  --overlay: light-dark(#0d133099, #0b0710b3);
   /* Podklad pod obrázkem zboží. */
   --tile: light-dark(#d3e0fa, #43354f);
   /* Slevy. */
@@ -76,12 +81,15 @@
   --color-hero-track: var(--hero-track);
   --color-action: var(--action);
   --color-action-foreground: var(--action-foreground);
+  --color-current-page: var(--current);
+  --color-current-page-foreground: var(--current-foreground);
+  --color-overlay: var(--overlay);
   --color-tile: var(--tile);
   --color-deal: var(--deal);
   --color-deal-foreground: var(--deal-foreground);
 
-  --font-sans: "Figtree Variable", system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif;
+  --font-sans: var(--font-text), var(--font-text-ext), system-ui, sans-serif;
+  --font-display: var(--font-title), var(--font-title-ext), var(--font-text), system-ui, sans-serif;
 
   --radius-sm: 12px;
   --radius-md: 18px;
@@ -105,6 +113,8 @@
 }
 
 @layer components {
+  /* Sloupec bez určené šířky by se roztáhl podle nejdelšího slova a vystrčil stránku do strany. */
+  .grid { grid-template-columns: minmax(0, 1fr); }
   /* Kulaté odškrtávání. Pořád je to nativní checkbox. */
   .tick {
     @apply grid size-7 shrink-0 cursor-pointer appearance-none place-items-center rounded-full border-2 border-input bg-card;

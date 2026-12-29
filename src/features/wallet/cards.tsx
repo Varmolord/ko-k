@@ -3,6 +3,7 @@
 import { Camera, Image as ImageIcon, Keyboard, Maximize2, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
+import { Empty } from "@/components/empty";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,7 @@ import { cardProblem, guessCodeType, type CardProblem } from "@/lib/cards";
 import type { WalletCard } from "@/lib/deals";
 import { readCode } from "@/lib/read-code";
 import { cardColors, codeTypeSchema, type CodeType } from "@/lib/schemas";
+import { cn } from "@/lib/utils";
 import { CardCode } from "./card-code";
 import { CardTiles } from "./show-code";
 import { ChoiceBody, choiceClass, FileButton } from "./file-button";
@@ -30,6 +32,7 @@ export function Cards({ open: initial }: { open: string | null }) {
   const [saved, setSaved] = useState<string | null>(null);
   const card = cards.find((c) => c.id === shown);
   const first = cards[0];
+  const addButton = <Button className={cn("h-13 text-lg", cards.length > 0 && "justify-self-start")} onClick={() => { setSaved(null); setDraft("choose"); }}><Plus aria-hidden />{t("card.add")}</Button>;
 
   return (
     <div className="grid gap-6">
@@ -41,17 +44,12 @@ export function Cards({ open: initial }: { open: string | null }) {
           </div>
         )}
       </div>
-      {cards.length === 0 && (
-        <div className="grid gap-2">
-          <h2>{t("card.emptyTitle")}</h2>
-          <p className="max-w-prose">{t("card.empty")}</p>
-        </div>
-      )}
+      {cards.length === 0 && <Empty title={t("card.emptyTitle")} text={t("card.empty")}>{addButton}</Empty>}
       {first && (
         <div className="grid gap-4 lg:grid-cols-[1fr_1fr] lg:items-start">
           <section className="grid gap-1 rounded-xl bg-white p-3 text-[#14204a]">
             <div className="flex items-center justify-between gap-3 pt-1 pl-3">
-              <h2 className="min-w-0 text-2xl break-words">{first.name}</h2>
+              <h2 className="min-w-0 break-words">{first.name}</h2>
               <button type="button" onClick={() => setShown(first.id)} aria-label={t("showCard", { name: first.name })} className="grid size-11 shrink-0 place-items-center rounded-full bg-[#dbe6ff] text-[#1e3a9e] outline-[#1e3a9e]!"><Maximize2 className="size-5" aria-hidden /></button>
             </div>
             <CardCode codeType={first.codeType} codeValue={first.codeValue} store={first.name} awake={false} />
@@ -59,7 +57,7 @@ export function Cards({ open: initial }: { open: string | null }) {
           {cards.length > 1 && <CardTiles cards={cards.slice(1)} onPick={(c) => setShown(c.id)} />}
         </div>
       )}
-      <Button className="h-13 justify-self-start text-lg" onClick={() => { setSaved(null); setDraft("choose"); }}><Plus aria-hidden />{t("card.add")}</Button>
+      {cards.length > 0 && addButton}
 
       {card && (
         <Dialog open onOpenChange={(open) => !open && setShown(null)}>

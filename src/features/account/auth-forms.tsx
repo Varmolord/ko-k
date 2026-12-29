@@ -31,7 +31,12 @@ function FormError({ error }: { error?: AuthError }) {
 }
 
 function Page({ title, children }: { title: string; children: ReactNode }) {
-  return <div className="grid max-w-md gap-6"><h1>{title}</h1>{children}</div>;
+  return (
+    <div className="mx-auto grid w-full max-w-lg gap-6">
+      <h1>{title}</h1>
+      <div className="grid gap-6 rounded-xl bg-card p-5 sm:p-8">{children}</div>
+    </div>
+  );
 }
 
 function SentMessage({ title, text, email }: { title: string; text: string; email?: string }) {

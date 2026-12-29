@@ -1,6 +1,5 @@
 "use client";
 
-import bwip from "bwip-js/browser";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
@@ -8,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useUserData } from "@/components/user-data";
 import { ListBody } from "@/features/list/list-body";
 import { CardCode } from "@/features/wallet/card-code";
+import * as drawing from "@/features/wallet/draw-code";
 import { couponStatus } from "@/lib/coupons";
 import { todayInPrague } from "@/lib/dates";
 import { storeActions } from "@/lib/item-actions";
@@ -17,7 +17,7 @@ import { offlineAccount, sharedLists, type AccountCopy } from "@/lib/offline-sto
 import type { WalletItem } from "@/lib/schemas";
 
 /** Knihovna je importovaná napevno, aby byla součástí offline kopie. */
-const bundled = () => Promise.resolve(bwip);
+const bundled = () => Promise.resolve(drawing);
 
 type Saved = { account: AccountCopy | null; own: ListStore | null; shared: { token: string; store: ListStore }[] };
 

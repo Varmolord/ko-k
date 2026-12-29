@@ -79,7 +79,7 @@ export function FindCoupons({ data }: { data: PublicCoupons }) {
       </p>
       {failed && <p role="alert" className="font-semibold text-destructive">{t("wallet.voteFailed")}</p>}
       {rows.length === 0 && <p role="status" className="py-6">{t("wallet.noCoupons")}</p>}
-      <ul>
+      <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
         {rows.slice(0, limit).map((original) => {
           const c = counted(original);
           const total = c.worked + c.failed;

@@ -46,7 +46,7 @@ export function ShareList() {
         {sharing?.token ? <Users className="size-6" aria-hidden /> : <Share2 className="size-6" aria-hidden />}
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent closeLabel={t("close")} aria-describedby={undefined} className="justify-items-start">
+      <DialogContent closeLabel={t("close")} aria-describedby={undefined} bodyClassName="justify-items-start">
       <DialogHeader className="pr-14 text-left"><DialogTitle className="text-2xl font-bold">{t("title")}</DialogTitle></DialogHeader>
       {!signedIn ? (
         <>

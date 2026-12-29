@@ -67,7 +67,7 @@ export function NoticeBar({ inline = false }: { inline?: boolean }) {
     });
   };
   return (
-    <div className={cn("pointer-events-none", !inline && "fixed inset-x-0 bottom-[calc(6.75rem+env(safe-area-inset-bottom))] z-30 px-4 lg:bottom-6 lg:left-64")}>
+    <div className={cn("pointer-events-none", !inline && "fixed inset-x-0 bottom-[calc(6.75rem+env(safe-area-inset-bottom))] z-30 px-4 short:bottom-[calc(4.25rem+env(safe-area-inset-bottom))] lg:bottom-6 lg:left-64")}>
       <div
         onPointerEnter={() => clearTimeout(timer)} onPointerLeave={() => shown && hideLater()}
         onFocus={(e) => e.target.matches(":focus-visible") && clearTimeout(timer)} onBlur={() => shown && hideLater()}

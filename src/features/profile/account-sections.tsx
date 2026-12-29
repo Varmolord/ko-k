@@ -25,7 +25,7 @@ export function AccountSection() {
   const { account, accountsEnabled } = useUserData();
   if (account) {
     return (
-      <section className="grid justify-items-start gap-4">
+      <section className="grid justify-items-start gap-4 rounded-xl bg-card p-5 sm:p-6">
         <h2>{t("title")}</h2>
         <p className="max-w-full break-words">{t("signedInAs", { email: account.email ?? "" })}</p>
         <div className="flex flex-wrap gap-3">
@@ -36,7 +36,7 @@ export function AccountSection() {
     );
   }
   return (
-    <section className="grid justify-items-start gap-4">
+    <section className="grid justify-items-start gap-4 rounded-xl bg-card p-5 sm:p-6">
       <h2>{t("title")}</h2>
       <p className="max-w-prose">{t(accountsEnabled ? "guest" : "disabled")}</p>
       {accountsEnabled && (
@@ -87,7 +87,7 @@ export function PrivacySection() {
     });
 
   return (
-    <section className="grid justify-items-start gap-6">
+    <section className="grid justify-items-start gap-5 rounded-xl bg-card p-5 sm:p-6">
       <h2>{t("title")}</h2>
       <p>
         <Link href="/soukromi" className={link}>{t("policy")}</Link>, <Link href="/podminky" className={link}>{t("terms")}</Link>
@@ -174,7 +174,7 @@ function Confirm({ title, text, button, word, onConfirm }: {
   return (
     <Dialog open={open} onOpenChange={(value) => { setOpen(value); setTyped(""); setFailed(false); }}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="border-destructive text-destructive hover:text-destructive">{button}</Button>
+        <Button variant="outline" className="h-auto min-h-12 border-destructive py-2 whitespace-normal text-destructive hover:text-destructive">{button}</Button>
       </DialogTrigger>
       <DialogContent closeLabel={t("cancel")}>
         <DialogHeader className="pr-14 text-left">

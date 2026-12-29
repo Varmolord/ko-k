@@ -51,7 +51,7 @@ export function Alternatives({ base, others, onAdd }: { base: CompareItem; other
           const needsPrice = kind !== "better" && (noPrice || !safe.some((i) => i.price !== null));
           const needsRating = kind !== "cheaper" && found.by === null;
           return (
-            <div key={kind} className="grid gap-1 border-b py-5 sm:grid-cols-[12rem_1fr] sm:gap-6">
+            <div key={kind} className="grid gap-1 border-b py-5 last:border-b-0 sm:grid-cols-[12rem_1fr] sm:gap-6">
               <dt className="text-lg font-semibold">{t(`alt.${kind}`)}</dt>
               {item ? (
                 <dd className="grid gap-2">

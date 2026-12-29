@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { readCoupon, type ReadResult } from "@/app/penezenka/actions";
 import { useDiscountText } from "@/components/discount-value";
+import { Empty } from "@/components/empty";
 import { Button } from "@/components/ui/button";
 import { Choice, ChoiceGroup } from "@/components/ui/choice";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -16,6 +17,7 @@ import type { WalletCoupon } from "@/lib/deals";
 import { reminderIcs } from "@/lib/ics";
 import { readCode } from "@/lib/read-code";
 import { shrinkImage } from "@/lib/shrink-image";
+import { cn } from "@/lib/utils";
 import { CardCode } from "./card-code";
 import { CouponForm } from "./coupon-form";
 import { CopyCode, CouponRow, useCouponFacts } from "./coupon-row";
@@ -45,6 +47,8 @@ export function MyDiscounts() {
     setEditing((e) => (e && e.index + 1 < e.drafts.length ? { ...e, index: e.index + 1 } : null));
   };
 
+  const addButton = <Button className={cn("h-13 text-lg", all.length > 0 && "justify-self-start")} onClick={() => { setSaved(0); setAdding(true); }}><Plus aria-hidden />{t("coupon.add")}</Button>;
+
   return (
     <div className="grid gap-6">
       <div role="status" className="empty:hidden">
@@ -55,13 +59,7 @@ export function MyDiscounts() {
           </div>
         )}
       </div>
-      {all.length === 0 && (
-        <div className="grid gap-2">
-          <h2>{t("coupon.emptyTitle")}</h2>
-          <p className="max-w-prose">{t("coupon.empty")}</p>
-        </div>
-      )}
-      <Button className="h-13 justify-self-start text-lg" onClick={() => { setSaved(0); setAdding(true); }}><Plus aria-hidden />{t("coupon.add")}</Button>
+      {all.length === 0 ? <Empty title={t("coupon.emptyTitle")} text={t("coupon.empty")}>{addButton}</Empty> : addButton}
       {failed && <p role="alert" className="font-semibold text-destructive">{t("saveFailed")}</p>}
 
       {all.length > 0 && (
@@ -72,21 +70,23 @@ export function MyDiscounts() {
             ))}
           </ChoiceGroup>
           {rows.length === 0 && <p className="py-6">{t("none")}</p>}
-          <ul className="mt-4 grid gap-3 lg:grid-cols-2">
+          <ul className="mt-4 grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
             {rows.map(({ coupon, status }) => {
               const over = status === "used" || status === "expired";
               return (
                 <CouponRow key={coupon.id} coupon={coupon} muted={over} badge={t(status)} facts={facts(coupon)}>
-                  <div className="flex flex-wrap items-center gap-3">
-                    {!over && (coupon.code && coupon.codeType ? <Button onClick={() => setShown(coupon)}><ScanBarcode aria-hidden />{t("show")}</Button> : <CopyCode code={coupon.code} />)}
-                    {!over && coupon.url && <Button asChild variant="outline"><a href={coupon.url} target="_blank" rel="noreferrer nofollow">{t("open")}</a></Button>}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!over && (coupon.code && coupon.codeType ? <Button size="sm" onClick={() => setShown(coupon)}><ScanBarcode aria-hidden />{t("show")}</Button> : <CopyCode code={coupon.code} />)}
+                    {!over && coupon.url && <Button asChild size="sm" variant="outline"><a href={coupon.url} target="_blank" rel="noreferrer nofollow">{t("open")}</a></Button>}
                     {status !== "expired" && (
-                      <Button variant="outline" onClick={async () => setFailed(!(await saveWalletItem({ ...coupon, used: !coupon.used })))}>
+                      <Button size="sm" variant="outline" onClick={async () => setFailed(!(await saveWalletItem({ ...coupon, used: !coupon.used })))}>
                         {t(coupon.used ? "markUnused" : "markUsed")}
                       </Button>
                     )}
                     {!over && coupon.validUntil && <Reminder coupon={coupon} />}
-                    <Button variant="ghost" onClick={() => setEditing({ drafts: [{ ...coupon, unsure: [] }], index: 0, saved: coupon })}>{t("edit")}<span className="sr-only">: {coupon.store}</span></Button>
+                  </div>
+                  <div className="-mx-2 -mb-2 flex flex-wrap border-t pt-2">
+                    <Button variant="ghost" className="px-4" onClick={() => setEditing({ drafts: [{ ...coupon, unsure: [] }], index: 0, saved: coupon })}>{t("edit")}<span className="sr-only">: {coupon.store}</span></Button>
                     <RemoveButton name={coupon.store} onRemove={() => removeWalletItem(coupon.id)} />
                   </div>
                 </CouponRow>
@@ -133,7 +133,7 @@ function Reminder({ coupon }: { coupon: WalletCoupon }) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  return <Button variant="outline" onClick={download}><CalendarPlus aria-hidden />{t("coupon.calendar")}</Button>;
+  return <Button size="sm" variant="outline" onClick={download}><CalendarPlus aria-hidden />{t("coupon.calendar")}</Button>;
 }
 
 function AddWay({ onDrafts }: { onDrafts: (drafts: CouponDraft[]) => void }) {

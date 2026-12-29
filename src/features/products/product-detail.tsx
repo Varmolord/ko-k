@@ -72,7 +72,7 @@ export function ProductDetail({ start, category, onAdd, onClose }: {
           <DialogTitle className="text-2xl leading-tight font-bold break-words">{p.name}</DialogTitle>
           <DialogDescription className="text-base">{p.brand ?? t("product.brandUnknown")}, {p.quantity ?? t("product.sizeUnknown")}</DialogDescription>
         </DialogHeader>
-        <div className={cn("grid min-w-0 gap-6", photos.length > 0 && "lg:grid-cols-[22rem_1fr]")}>
+        <div className={cn("grid min-w-0 gap-6", photos.length > 0 && "short:sm:grid-cols-[15rem_1fr] lg:grid-cols-[22rem_1fr]")}>
           <Gallery name={p.name} db={db} photos={photos.map((photo) => ({ ...photo, label: t(`product.photo.${photo.kind}`) }))} />
           <div className="grid min-w-0 content-start gap-6">
             <p role="status" className="empty:hidden">

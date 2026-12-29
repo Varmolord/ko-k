@@ -58,20 +58,21 @@ export function ListBody({ title, level = 1, items, actions, state, note, empty,
       </div>
       <p role="status" className="rounded-md bg-secondary px-4 py-3 font-semibold empty:hidden">{state?.status === "offline" && t(isEmpty(state.outbox) ? "list.offline" : "list.pending")}</p>
 
-      <QuickAdd label={t("list.newItem")} placeholder={t("list.placeholder")} store={current} askCategory onAdd={steps.add} className="lg:max-w-2xl" />
-
-      {stores.length > 0 && (
-        <fieldset className="-mx-4 min-w-0 overflow-x-auto px-4 py-1 [scrollbar-width:none]">
-          <legend className="sr-only">{t("list.store")}</legend>
-          <div className="flex gap-2 whitespace-nowrap">
-            <Choice type="radio" name={`store-${title}`} checked={!current} onChange={() => setStore(null)}>{t("list.allStores")}</Choice>
-            {stores.map((s) => <Choice key={s} type="radio" name={`store-${title}`} checked={current === s} onChange={() => setStore(s)}>{s}</Choice>)}
-          </div>
-        </fieldset>
-      )}
-      {shown.length > done && (
-        <Button className="h-14 text-lg font-bold lg:max-w-2xl" onClick={() => setInStore(true)}><Store aria-hidden />{t("list.go")}</Button>
-      )}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-4">
+        <QuickAdd label={t("list.newItem")} placeholder={t("list.placeholder")} store={current} askCategory onAdd={steps.add} className={shown.length > done ? undefined : "lg:col-span-2"} />
+        {stores.length > 0 && (
+          <fieldset className="-mx-4 min-w-0 overflow-x-auto px-4 py-1 lg:col-span-2 [scrollbar-width:none]">
+            <legend className="sr-only">{t("list.store")}</legend>
+            <div className="flex gap-2 whitespace-nowrap">
+              <Choice type="radio" name={`store-${title}`} checked={!current} onChange={() => setStore(null)}>{t("list.allStores")}</Choice>
+              {stores.map((s) => <Choice key={s} type="radio" name={`store-${title}`} checked={current === s} onChange={() => setStore(s)}>{s}</Choice>)}
+            </div>
+          </fieldset>
+        )}
+        {shown.length > done && (
+          <Button className="h-14 text-lg font-bold lg:col-start-2 lg:row-start-1 lg:px-10" onClick={() => setInStore(true)}><Store aria-hidden />{t("list.go")}</Button>
+        )}
+      </div>
 
       {items.length === 0 ? empty : (
         <div className="grid items-start gap-5 lg:grid-cols-2 2xl:grid-cols-3">
@@ -110,10 +111,10 @@ function Row({ item, coupon, stores, showStore, updateItem, steps }: {
   const dishes = [...new Set(uses.map((u) => u.dish))];
   const [open, setOpen] = useState<"edit" | "remove" | null>(null);
   return (
-    <li className="flex items-center gap-1 py-1.5 pr-1 pl-3">
-      <label className={cn("flex min-h-12 shrink-0 cursor-pointer items-center gap-3", item.done && "opacity-70")}>
+    <li className="flex items-center gap-1 py-1.5 pr-1 pl-3 max-[24rem]:pl-2">
+      <label className={cn("flex min-h-12 shrink-0 cursor-pointer items-center gap-3 max-[24rem]:gap-2", item.done && "opacity-70")}>
         <input type="checkbox" aria-label={name} checked={item.done} onChange={(e) => updateItem(item.id, { done: e.target.checked })} className="tick" />
-        <Tile name={name} category={item.category} />
+        <Tile name={name} category={item.category} className="max-[24rem]:size-10" />
       </label>
       <div className="grid min-w-0 flex-1 pl-2">
         <button type="button" onClick={() => setOpen("edit")} className={cn("flex min-h-11 items-center gap-2 text-left leading-snug font-semibold", item.done && "text-muted-foreground")}>
@@ -125,11 +126,11 @@ function Row({ item, coupon, stores, showStore, updateItem, steps }: {
         <div className="flex flex-wrap items-center gap-1.5 text-[0.9375rem] leading-tight not-empty:pb-1">
           {uses.length === 0 && !item.done && <Stepper name={name} value={item.quantity} onChange={(quantity) => updateItem(item.id, { quantity })} />}
           {uses.length === 0 && item.done && item.quantity > 1 && <span className="text-muted-foreground">{t("quantity", { count: item.quantity })}</span>}
-          {showStore && item.store && !coupon && <span className="rounded-full border-2 border-secondary px-2.5 py-0.5 font-medium break-words">{item.store}</span>}
-          {coupon && <span className="rounded-full bg-deal px-3 py-1 font-semibold break-words text-deal-foreground">{t("itemDeal", { store: coupon.store, discount: discountText(coupon.discount) })}</span>}
+          {showStore && item.store && !coupon && <span className="rounded-[14px] border-2 border-secondary px-2.5 py-0.5 font-medium break-words">{item.store}</span>}
+          {coupon && <span className="rounded-[14px] bg-deal px-3 py-1 font-semibold break-words text-deal-foreground">{t("itemDeal", { store: coupon.store, discount: discountText(coupon.discount) })}</span>}
           {uses.length > 0 && <span className="sr-only">{t("usedFor")}</span>}
           {uses.map((u) => (
-            <span key={`${u.dish}-${u.unit}`} className="rounded-full bg-secondary px-3 py-1 font-semibold break-words text-secondary-foreground">
+            <span key={`${u.dish}-${u.unit}`} className="rounded-[14px] bg-secondary px-3 py-1 font-semibold break-words text-secondary-foreground">
               {u.dish} <span className="tabular-nums">{amount(u)}</span>
             </span>
           ))}

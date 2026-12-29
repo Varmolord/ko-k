@@ -30,12 +30,12 @@ export function ProductList({ products, category, onAdd }: { products: OffProduc
     <>
       {hidden > 0 && <p className="font-semibold text-destructive">{t("shop.real.hidden", { count: hidden })}</p>}
       {shown.length === 0 && <p>{t("shop.real.none")}</p>}
-      <ul className="divide-y empty:hidden">
+      <ul className="@container divide-y empty:hidden">
         {shown.map(({ product: p, disliked }) => {
           const label = productLabel(p);
           const onList = items.some((i) => !i.done && i.name === label);
           return (
-            <li key={p.code} className="grid grid-cols-[4rem_1fr] gap-x-4 gap-y-2 py-3 sm:grid-cols-[4rem_1fr_auto]">
+            <li key={p.code} className="grid grid-cols-[4rem_1fr] gap-x-4 gap-y-2 py-3 @lg:grid-cols-[4rem_1fr_auto]">
               <ProductPhoto src={p.image} name={p.name} category={category} className="size-16" />
               <div className="min-w-0">
                 <p className="font-semibold break-words">{p.name}</p>
@@ -48,7 +48,7 @@ export function ProductList({ products, category, onAdd }: { products: OffProduc
                 {p.traces.length > 0 && <p className="text-muted-foreground">{t("shop.real.traces", { list: format.list(p.traces.map((a) => t(`allergens.${a}`))) })}</p>}
                 {disliked.length > 0 && <p className="font-semibold text-destructive">{t("rec.disliked", { list: format.list(disliked) })}</p>}
               </div>
-              <div className="col-span-full flex flex-wrap items-center gap-2 sm:col-span-1 sm:flex-col sm:items-stretch">
+              <div className="col-span-full flex flex-wrap items-center gap-2 @lg:col-span-1 @lg:flex-col @lg:items-stretch">
                 <Button size="sm" variant="outline" disabled={onList} aria-label={t("shop.real.add", { name: p.name })} onClick={() => onAdd(label, category ?? categoryFor(p.name))}>
                   {onList ? <Check aria-hidden /> : <Plus aria-hidden />}{t(onList ? "rec.added" : "rec.add")}
                 </Button>

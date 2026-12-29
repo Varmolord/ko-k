@@ -7,6 +7,7 @@ import { useDiscountText } from "@/components/discount-value";
 import { useUserData } from "@/components/user-data";
 import { couponStatus } from "@/lib/coupons";
 import { Tile } from "@/components/art";
+import { cn } from "@/lib/utils";
 import { dealsByStore, dealsForItems, type WalletCoupon } from "@/lib/deals";
 
 const MAX = 5;
@@ -57,12 +58,12 @@ export function ListDeals() {
       <ul className="grid grid-cols-2 gap-3">
         {deals.slice(0, 4).map(({ coupon, item }) => (
           <li key={coupon.id}>
-            <Link href="/penezenka?cast=slevy" className="flex h-full min-h-25 items-end justify-between gap-2 rounded-lg bg-deal p-4 text-deal-foreground outline-deal-foreground!">
-              <span className="grid min-w-0 gap-1 self-stretch content-between">
-                <strong className="font-display text-2xl leading-none font-extrabold break-words">{discountText(coupon.discount)}</strong>
-                <span className="text-[0.9375rem] leading-tight font-semibold break-words">{coupon.store}<span className="sr-only">: {item.name}</span></span>
+            <Link href="/penezenka?cast=slevy" className="flex h-full min-h-25 flex-col justify-between gap-1 rounded-lg bg-deal p-3.5 text-deal-foreground outline-deal-foreground!">
+              <strong className={cn("font-display leading-none font-extrabold break-words", coupon.discount.type === "other" ? "text-xl" : "text-2xl")}>{discountText(coupon.discount)}</strong>
+              <span className="flex items-end justify-between gap-1.5">
+                <span className="min-w-0 text-[0.9375rem] leading-tight font-semibold break-words">{coupon.store}<span className="sr-only">: {item.name}</span></span>
+                <Tile name={item.name} category={item.category} className="-mt-1 size-10 bg-card/60" />
               </span>
-              <Tile name={item.name} category={item.category} className="size-12 bg-card/60" />
             </Link>
           </li>
         ))}

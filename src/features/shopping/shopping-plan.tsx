@@ -127,7 +127,7 @@ export function ShoppingPlan({ plan, onAgain }: { plan: Plan; onAgain: () => voi
         ))}
       </ul>
       <p className="text-muted-foreground">{t("shop.checkLabel")}</p>
-      <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] grid bg-background py-3 sm:justify-items-start lg:bottom-0">
+      <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] grid short:static bg-background py-3 sm:justify-items-start lg:bottom-0">
         <Button className="h-13 text-lg" disabled={chosen.length === 0} onClick={add}>{t("shop.addCount", { count: chosen.length })}</Button>
       </div>
       <Button variant="ghost" className="h-13 justify-self-start" onClick={onAgain}>{t("recipe.again")}</Button>

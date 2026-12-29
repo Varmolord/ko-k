@@ -190,7 +190,7 @@ function Idea({ item, texts, dealStores, liked, disliked, onRate }: {
   const [open, setOpen] = useState(false);
   const { idea } = item;
   const onList = items.some((i) => i.name === texts.name);
-  const toggle = "h-11 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground";
+  const toggle = "aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground";
 
   return (
     <li className="grid grid-cols-[4.5rem_1fr] content-start gap-4 rounded-lg bg-card p-4 sm:p-5">
@@ -218,16 +218,16 @@ function Idea({ item, texts, dealStores, liked, disliked, onRate }: {
           </p>
         )}
       </div>
-      <div className="col-span-full flex flex-wrap gap-2 ">
-        <Button disabled={onList} onClick={() => addItem({ name: texts.name, category: idea.category, quantity: 1, store: null })}>
+      <div className="col-span-full flex flex-wrap gap-2">
+        <Button size="sm" disabled={onList} onClick={() => addItem({ name: texts.name, category: idea.category, quantity: 1, store: null })}>
           {onList ? <Check aria-hidden /> : <Plus aria-hidden />}
           {t(onList ? "rec.added" : "rec.add")}
         </Button>
-        <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>{t(open ? "shop.real.hide" : "shop.real.show")}</Button>
-        <Button variant="outline" className={`${toggle} aria-pressed:[&_svg]:fill-current`} aria-pressed={Boolean(liked?.love)} onClick={() => onRate("love")}><Heart aria-hidden />{t("rec.love")}</Button>
-        <Button variant="outline" className={toggle} aria-pressed={Boolean(liked && !liked.love)} onClick={() => onRate("like")}><ThumbsUp aria-hidden />{t("rec.like")}</Button>
-        <Button variant="outline" className={toggle} aria-pressed={disliked} onClick={() => onRate("dislike")}><ThumbsDown aria-hidden />{t("rec.dislike")}</Button>
-        <Button variant="ghost" onClick={() => onRate("never")}><Ban aria-hidden />{t("rec.never")}</Button>
+        <Button size="sm" variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>{t(open ? "shop.real.hide" : "shop.real.show")}</Button>
+        <Button size="sm" variant="outline" className={`${toggle} aria-pressed:[&_svg]:fill-current`} aria-pressed={Boolean(liked?.love)} onClick={() => onRate("love")}><Heart aria-hidden />{t("rec.love")}</Button>
+        <Button size="sm" variant="outline" className={toggle} aria-pressed={Boolean(liked && !liked.love)} onClick={() => onRate("like")}><ThumbsUp aria-hidden />{t("rec.like")}</Button>
+        <Button size="sm" variant="outline" className={toggle} aria-pressed={disliked} onClick={() => onRate("dislike")}><ThumbsDown aria-hidden />{t("rec.dislike")}</Button>
+        <Button size="sm" variant="ghost" onClick={() => onRate("never")}><Ban aria-hidden />{t("rec.never")}</Button>
       </div>
       {open && <div className="col-span-full"><RealProducts query={texts.search} category={idea.category} /></div>}
     </li>

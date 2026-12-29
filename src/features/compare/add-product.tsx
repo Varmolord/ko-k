@@ -96,7 +96,7 @@ export function AddProduct({ label, taken, showSample, shared, onAdd, onSample }
         {canPaste && <Button variant="outline" onClick={paste}><ClipboardPaste aria-hidden />{t("add.paste")}</Button>}
         <Button variant="outline" onClick={startManual}>{t("add.manual")}</Button>
         {showSample && (["oat", "headphones"] as const).map((set) => (
-          <Button key={set} variant="ghost" onClick={async () => onSample(await loadSample(set).catch(() => []))}>{t(`sample.${set}`)}</Button>
+          <Button key={set} variant="secondary" onClick={async () => onSample(await loadSample(set).catch(() => []))}>{t(`sample.${set}`)}</Button>
         ))}
       </div>
 
@@ -112,12 +112,12 @@ export function AddProduct({ label, taken, showSample, shared, onAdd, onSample }
           </div>
         )}
         {result?.type === "choices" && (
-          <div className="grid gap-3 rounded-md border-2 border-primary bg-card p-5">
-            <h2 className="text-2xl">{t(result.items.length ? "choose.title" : "choose.none")}</h2>
+          <div className="grid gap-3 rounded-lg bg-card p-4 sm:p-5">
+            <h2>{t(result.items.length ? "choose.title" : "choose.none")}</h2>
             <p>{!result.items.length ? t("choose.noneHint") : choices.some((c) => c.partner) ? product("chooseHint") : t("choose.hint")}</p>
-            <ul className="divide-y">
+            <ul className="@container divide-y">
               {choices.map((item) => (
-                <li key={item.key} className="grid grid-cols-[4rem_1fr] items-center gap-x-4 gap-y-2 py-3 sm:grid-cols-[4rem_1fr_auto]">
+                <li key={item.key} className="grid grid-cols-[4rem_1fr] items-center gap-x-4 gap-y-2 py-3 @lg:grid-cols-[4rem_1fr_auto]">
                   <ProductPhoto src={item.image} name={item.name} className="size-16" />
                   <span className="min-w-0">
                     <span className="block font-semibold break-words">{item.name}</span>
@@ -126,8 +126,8 @@ export function AddProduct({ label, taken, showSample, shared, onAdd, onSample }
                     </span>
                     {item.partner && <span className="block">{cells.price(item)}, {cells.source(item)}</span>}
                   </span>
-                  <span className="col-span-full flex flex-wrap gap-2 sm:col-span-1">
-                    {item.source === "off" && <Button variant="link" className="underline max-sm:order-last" aria-label={product("openOf", { name: item.name })} onClick={() => setDetail(item)}>{product("open")}</Button>}
+                  <span className="col-span-full flex flex-wrap gap-2 @lg:col-span-1">
+                    {item.source === "off" && <Button variant="link" className="underline @max-lg:order-last" aria-label={product("openOf", { name: item.name })} onClick={() => setDetail(item)}>{product("open")}</Button>}
                     <Button
                       variant="outline" disabled={taken.includes(item.key)}
                       onClick={() => done(item)}

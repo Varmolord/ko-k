@@ -70,7 +70,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (request.mode === "navigate") event.respondWith(navigate(request, url));
-  else if (url.pathname === ART) event.respondWith(fetch(request).catch(async () => (await caches.match(ART)) ?? Response.error()));
+  else if (url.pathname === ART) event.respondWith(fetch(request).catch(async () => (await caches.match(ART, { ignoreSearch: true })) ?? Response.error()));
   else if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(caches.match(request, { ignoreVary: true }).then((hit) => hit ?? fetch(request)));
   }

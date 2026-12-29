@@ -90,3 +90,6 @@ export const artNames = [
   "zuby",
   "zvire",
 ] as const;
+
+/** Otisk obrázků. Adresa s ním smí zůstat v prohlížeči napořád, po změně obrázků bude jiná. */
+export const artVersion = "5444c3f8";

@@ -32,19 +32,19 @@ export function CompareView({ mode, shared }: { mode: "compare" | "better"; shar
     <div className="grid gap-8">
       <h1>{t("title")}</h1>
       <ModeNav label={t("mode.label")} current={mode} options={options} />
+      {items.length < MAX ? (
+        <AddProduct
+          key={mode}
+          label={t(mode === "compare" ? "add.label" : items.length ? "add.labelMore" : "add.labelOne")}
+          taken={items.map((i) => i.key)} showSample={items.length === 0} shared={shared} onAdd={add}
+          onSample={(sample) => setItems(mode === "compare" ? sample.slice(0, 3) : sample)}
+        />
+      ) : (
+        <p className="font-semibold">{t("full", { max: MAX })}</p>
+      )}
       {/* Bez načtených alergií nejde upozornit na nebezpečné složení. */}
       {ready && (
         <>
-          {items.length < MAX ? (
-            <AddProduct
-              key={mode}
-              label={t(mode === "compare" ? "add.label" : items.length ? "add.labelMore" : "add.labelOne")}
-              taken={items.map((i) => i.key)} showSample={items.length === 0} shared={shared} onAdd={add}
-              onSample={(sample) => setItems(mode === "compare" ? sample.slice(0, 3) : sample)}
-            />
-          ) : (
-            <p className="font-semibold">{t("full", { max: MAX })}</p>
-          )}
           {items.length > 0 && (
             <section className="grid gap-3">
               <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">

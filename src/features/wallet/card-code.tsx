@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { useWakeLock } from "@/components/use-wake-lock";
 import type { CodeType } from "@/lib/schemas";
 
-type Library = Pick<typeof import("bwip-js/browser"), "toSVG">;
-const lazy = () => import("bwip-js/browser").then((m): Library => m.default);
+type Library = typeof import("./draw-code");
+const lazy = (): Promise<Library> => import("./draw-code");
 
 /** Vykreslí kód z uloženého typu a hodnoty. Knihovna se stáhne až při otevření karty. */
 export function CardCode({ codeType, codeValue, store, load = lazy, awake = true }: {
@@ -23,8 +23,8 @@ export function CardCode({ codeType, codeValue, store, load = lazy, awake = true
   useEffect(() => {
     let active = true;
     load()
-      .then((bwip) => {
-        const svg = bwip.toSVG({ bcid: codeType, text: codeValue, scale: 3, ...(["qrcode", "azteccode"].includes(codeType) ? {} : { height: 22 }) });
+      .then(({ drawCode }) => {
+        const svg = drawCode(codeType, codeValue);
         if (active) setSrc(`data:image/svg+xml;utf8,${encodeURIComponent(svg)}`);
       })
       .catch(() => active && setFailed(true));

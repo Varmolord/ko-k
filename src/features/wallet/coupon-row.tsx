@@ -69,11 +69,11 @@ export function CopyCode({ code }: { code: string | null }) {
       .then(() => setState("copied"), () => setState("failed"));
   return (
     <span className="flex max-w-full flex-wrap items-center gap-3">
-      <Button variant="outline" onClick={copy} className="h-auto min-h-11 max-w-full whitespace-normal">
+      <Button size="sm" variant="outline" onClick={copy} className="h-auto min-h-11 max-w-full whitespace-normal">
         <Copy aria-hidden />
         <span className="min-w-0 break-all">{t("copy", { code: code.length > 40 ? `${code.slice(0, 40)}…` : code })}</span>
       </Button>
-      <span role="status" className={state === "failed" ? "text-destructive" : "text-positive"}>
+      <span role="status" className={cn("empty:hidden", state === "failed" ? "text-destructive" : "text-positive")}>
         {state === "copied" && t("copied")}
         {state === "failed" && t("copyFailed")}
       </span>

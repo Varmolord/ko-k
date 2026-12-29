@@ -59,19 +59,24 @@ function ListHero() {
   const open = items.filter((i) => !i.done);
   const SHOWN = 3;
   return (
-    <section className="relative overflow-hidden rounded-xl bg-hero p-5.5 text-hero-foreground">
-      <Plate art="kosik" className="absolute -top-3 -right-12 size-44" />
+    <section className="@container relative overflow-hidden rounded-xl bg-hero p-5.5 text-hero-foreground">
+      <Plate art="kosik" className="absolute -top-3 -right-12 size-36 @sm:size-44" />
       <div className="relative grid justify-items-start gap-4">
         <div className="grid max-w-[60%] gap-1">
           <h2 className="font-sans text-base font-semibold tracking-normal text-hero-soft">{t("list")}</h2>
-          <p className="font-display text-4xl leading-none font-extrabold tracking-tight">
+          <p className="font-display text-4xl leading-none @max-[20rem]:text-3xl font-extrabold tracking-tight">
             {open.length ? t("left", { count: open.length }) : t(items.length ? "allDone" : "nothing")}
           </p>
         </div>
         {open.length > 0 && (
           <p aria-hidden className="flex items-center">
             {open.slice(0, SHOWN).map((i, n) => <Tile key={i.id} name={i.name} category={i.category} className={n ? "-ml-2.5 rounded-full ring-3 ring-hero" : "rounded-full ring-3 ring-hero"} />)}
-            {open.length > SHOWN && <span className="ml-3 font-medium text-hero-soft">{t("more", { count: open.length - SHOWN })}</span>}
+            {open.length > SHOWN && (
+              <>
+                <span className="ml-3 font-medium text-hero-soft @max-[21rem]:hidden">{t("more", { count: open.length - SHOWN })}</span>
+                <span className="-ml-2.5 grid h-12 min-w-12 place-items-center rounded-full bg-hero-track px-2 font-semibold ring-3 ring-hero @min-[21rem]:hidden">+{open.length - SHOWN}</span>
+              </>
+            )}
           </p>
         )}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
