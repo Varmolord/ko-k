@@ -1,4 +1,4 @@
-import { Apple, Croissant, CupSoda, Cookie, Milk, Package, SprayCan, ShoppingBag, UtensilsCrossed, type LucideIcon } from "lucide-react";
+import { Apple, Croissant, CupSoda, Cookie, Milk, Package, SprayCan, ShoppingBag, Utensils, type LucideIcon } from "lucide-react";
 import { artFor, type ArtName } from "@/lib/art";
 import { artVersion } from "@/lib/art-names";
 import type { Category } from "@/lib/schemas";
@@ -33,7 +33,7 @@ export function Plate({ art, className }: { art: ArtName | null; className?: str
         <circle cx="100" cy="100" r="87" fill="none" stroke="var(--plate-rim)" strokeWidth="8" strokeDasharray="4 10.02" strokeLinecap="round" />
         <circle cx="100" cy="100" r="73" fill="var(--plate-inner)" stroke="var(--border)" strokeWidth="2" />
       </svg>
-      {art ? <Art name={art} className="relative size-[62%]" /> : <UtensilsCrossed className="relative size-[30%] text-muted-foreground" aria-hidden />}
+      {art ? <Art name={art} className="relative size-[62%]" /> : <Utensils className="relative size-[30%] text-muted-foreground" aria-hidden />}
     </span>
   );
 }

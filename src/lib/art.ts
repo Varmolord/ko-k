@@ -1,6 +1,6 @@
 import type { artNames } from "./art-names";
 import { ingredientInfo, matchFood, type IngredientId } from "./foods";
-import { findRecipe, type RecipeId } from "./recipes";
+import { findRecipe, type RawLine, type RecipeId } from "./recipes";
 import type { Category } from "./schemas";
 import { normalizeText } from "./text";
 
@@ -115,4 +115,10 @@ export const recipeArt = (id: RecipeId): ArtName => ofRecipe[id];
 export function dishArt(name: string): ArtName | null {
   const recipe = findRecipe(name);
   return recipe && ofRecipe[recipe];
+}
+
+/** Obrázek jídla. Jídlo, které nakreslené nemáme, zastoupí surovina, které je v něm nejvíc. */
+export function plateArt(name: string, raw: RawLine[]): ArtName | null {
+  const amount = (l: RawLine) => (l.unit === "pcs" ? 0 : (l.perPerson ?? 0));
+  return dishArt(name) ?? [...raw].sort((a, b) => amount(b) - amount(a)).map((l) => artFor(l.name)).find(Boolean) ?? null;
 }

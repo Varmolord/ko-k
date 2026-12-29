@@ -1337,7 +1337,7 @@
       "dish": "AI suggested this breakdown. Check the ingredients and amounts.",
       "page": "AI read the ingredients from the page. Compare them with the recipe.",
       "photo": "This is an AI estimate from the photo. Check the items and amounts.",
-      "text": "AI read the ingredients from the text. Compare them with the recipe."
+      "text": "AI read the ingredients. Compare them with the original recipe."
     },
     "source": "Recipe at {host}",
     "servings": "{count, plural, one {The recipe serves #, amounts are recalculated.} other {The recipe serves #, amounts are recalculated.}}",

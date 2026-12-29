@@ -1337,7 +1337,7 @@
       "dish": "Tenhle rozpis navrhla AI. Zkontroluj suroviny i množství.",
       "page": "Suroviny přečetla ze stránky AI. Porovnej je s receptem.",
       "photo": "Tohle je odhad AI z fotky. Zkontroluj položky i množství.",
-      "text": "Suroviny přečetla z textu AI. Porovnej je s receptem."
+      "text": "Suroviny přečetla AI. Porovnej je s původním receptem."
     },
     "source": "Recept na {host}",
     "servings": "{count, plural, one {Recept je na # porci, množství jsme přepočítali.} few {Recept je na # porce, množství jsme přepočítali.} other {Recept je na # porcí, množství jsme přepočítali.}}",

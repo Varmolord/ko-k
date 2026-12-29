@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { plateArt } from "@/lib/art";
 import { recipeToRaw } from "@/lib/ingredient-lines";
 import { rescale, savedRecipeSchema } from "@/lib/recipe-book";
 import { recipeFromText } from "@/lib/recipe-text";
@@ -44,4 +45,9 @@ describe("uložený recept", () => {
     expect(rescale(raw, null, 4).map((l) => l.perPerson)).toEqual([50, null]);
     expect(rescale(rescale(raw, null, 4), 4, null)).toEqual(raw);
   });
+});
+
+it("jídlo bez vlastního obrázku zastoupí hlavní surovina", () => {
+  expect(plateArt("Babiččina bábovka", recipeToRaw(["50 ml mléka", "250 g mouky", "3 vejce"], 1))).toBe("mouka");
+  expect(plateArt("Něco", [])).toBeNull();
 });

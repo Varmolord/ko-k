@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useUserData } from "@/components/user-data";
 import { ShoppingPlan } from "@/features/shopping/shopping-plan";
-import { dishArt } from "@/lib/art";
+import { plateArt } from "@/lib/art";
 import { MAX_RECIPES, recipeBook, type SavedRecipe } from "@/lib/recipe-book";
 import { buildShopping } from "@/lib/recipes";
 import { normalizeText } from "@/lib/text";
@@ -71,7 +71,7 @@ function List({ recipes }: { recipes: SavedRecipe[] }) {
         {shown.map((r) => (
           <li key={r.id}>
             <a href={`#${r.id}`} className="grid h-full content-start justify-items-center gap-2 rounded-lg bg-card px-3 pt-3.5 pb-4 text-center leading-tight hover:bg-accent">
-              <Plate art={dishArt(r.name)} className="size-24" />
+              <Plate art={plateArt(r.name, r.raw)} className="size-24" />
               <strong className="max-w-full break-words">{r.name}</strong>
               <span className="max-w-full text-sm break-words text-muted-foreground">{r.url ? new URL(r.url).hostname.replace(/^www\./, "") : t("ingredients", { count: r.raw.length })}</span>
               {forbidden(r) && <span className="text-sm font-semibold text-destructive">{t("forbidden")}</span>}

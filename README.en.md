@@ -8,6 +8,7 @@ Try it at https://carter-sand.vercel.app. The interface is in Czech and English.
 
 ## What it does
 - **Lists as folders.** Home, cottage, party. Share each one with someone who has an account, or send a link to anyone. You both see changes right away.
+- **My recipes.** Save a recipe from a link, photo or text, then put its ingredients on your list with one tap.
 - **In the store.** Pick the store and show its card at the checkout with one tap.
 - **Prices and history.** Enter what things cost. The app works out what a shop will cost and compares stores based on your own purchases.
 - **Reminders.** Once a day it asks about things you buy regularly that are probably running out.

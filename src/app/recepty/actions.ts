@@ -40,5 +40,5 @@ export async function readRecipePhoto(input: unknown): Promise<Answer> {
   if (!answer.output) return { ok: false, reason: "noRecipe" };
   const { kind, name, servings, ingredients, steps } = answer.output;
   const raw = recipeToRaw(ingredients.map((i) => i.text), servings, ingredients);
-  return raw.length ? { ok: true, recipe: { name, servings, raw, note: steps, ai: kind === "dish" ? "dish" : "photo" } } : { ok: false, reason: "noRecipe" };
+  return raw.length ? { ok: true, recipe: { name, servings, raw, note: steps, ai: kind === "dish" ? "photo" : "text" } } : { ok: false, reason: "noRecipe" };
 }

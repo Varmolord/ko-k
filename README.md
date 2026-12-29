@@ -9,6 +9,7 @@ Vyzkoušej ji na https://carter-sand.vercel.app.
 ## Co umí
 - **Seznamy jako složky.** Domácnost, chata, oslava. Každý jde sdílet s člověkem, který má účet, nebo odkazem komukoli. Změny vidíte hned.
 - **Nákup v obchodě.** Vybereš obchod a u pokladny ukážeš jeho kartu jedním ťuknutím.
+- **Moje recepty.** Recept uložíš z odkazu, fotky nebo textu a suroviny z něj dáš na seznam jedním ťuknutím.
 - **Ceny a historie.** Zadáš, co kolik stálo. Aplikace spočítá, na kolik nákup vyjde, a podle tvých nákupů porovná obchody.
 - **Připomínka.** Jednou denně se zeptá na věci, které kupuješ pravidelně a podle zvyku ti docházejí.
 - **Suroviny z receptu.** Z odkazu, z fotky nebo podle názvu jídla, přepočtené na počet lidí.

@@ -8,7 +8,7 @@ import { Plate, Tile } from "@/components/art";
 import { Button } from "@/components/ui/button";
 import { useFoodLabel } from "@/components/use-food-label";
 import { useUserData } from "@/components/user-data";
-import { dishArt } from "@/lib/art";
+import { plateArt } from "@/lib/art";
 import { buildShopping, type RawLine, type ShoppingLine } from "@/lib/recipes";
 import { categorySchema } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
@@ -75,7 +75,7 @@ export function ShoppingPlan({ plan, onAgain, againLabel, children }: { plan: Pl
     <section className="grid gap-5">
       <div className="grid gap-4">
         <div className="flex items-center gap-4">
-          {plan.scale !== "none" && <Plate art={dishArt(plan.name)} className="size-20" />}
+          {plan.scale !== "none" && <Plate art={plateArt(plan.name, plan.raw)} className="size-20" />}
           <div className="min-w-0">
             <h2 ref={heading} tabIndex={-1} className="text-2xl break-words outline-none">{title}</h2>
             {plan.recipe && (
