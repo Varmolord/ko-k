@@ -315,8 +315,7 @@
     "more": "Přidat kus: {name}",
     "remove": "Odebrat: {name}",
     "empty": "Seznam je prázdný",
-    "emptyText": "Napiš nahoře, co chybí, nebo přidej věci ťuknutím.",
-    "suggest": "Přidat věci",
+    "emptyText": "Přidej první věc tlačítkem nahoře. Můžeš ji napsat, naskenovat, vyfotit nebo vložit odkaz.",
     "deal": "sleva {discount}",
     "openWallet": "Otevřít peněženku",
     "quantity": "{count}×",
@@ -1232,7 +1231,8 @@
       "laundry": "Prací gel",
       "shampoo": "Šampon",
       "pasta": "Těstoviny"
-    }
+    },
+    "open": "Přidat"
   },
   "comfort": {
     "close": "Zavřít",

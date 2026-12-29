@@ -315,8 +315,7 @@
     "more": "More: {name}",
     "remove": "Remove: {name}",
     "empty": "The list is empty",
-    "emptyText": "Type what you need above, or add things with a tap.",
-    "suggest": "Add things",
+    "emptyText": "Add your first item with the button above. Type it, scan it, take a photo or paste a link.",
     "deal": "discount {discount}",
     "openWallet": "Open wallet",
     "quantity": "{count}×",
@@ -1232,7 +1231,8 @@
       "laundry": "Laundry detergent",
       "shampoo": "Shampoo",
       "pasta": "Pasta"
-    }
+    },
+    "open": "Add"
   },
   "comfort": {
     "close": "Close",

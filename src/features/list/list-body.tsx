@@ -29,8 +29,10 @@ import { useAmounts } from "./use-amounts";
 import { shopStore, wasOpen } from "./use-back-to-close";
 
 /** Seznam bez ohledu na to, odkud je: vlastní, sdílený i offline. */
-export function ListBody({ title, level = 1, items, actions, state, note, lead, below, empty, action, heading, listName = null, lists, coupons = [], shopping = false, onShoppingEnd, load }: {
-  title: string; level?: 1 | 2; items: ListItem[]; actions: ItemActions; state?: ListState; note?: ReactNode; lead?: ReactNode; /** Odkaz pod nadpisem. */ below?: ReactNode; empty: ReactNode;
+export function ListBody({ title, level = 1, items, actions, state, note, lead, below, adder, empty, action, heading, listName = null, lists, coupons = [], shopping = false, onShoppingEnd, load }: {
+  title: string; level?: 1 | 2; items: ListItem[]; actions: ItemActions; state?: ListState; note?: ReactNode; lead?: ReactNode; /** Odkaz pod nadpisem. */ below?: ReactNode;
+  /** Vlastní způsob přidávání místo pole. Dostane vybraný obchod. */
+  adder?: (store: string | null) => ReactNode; empty: ReactNode;
   /** Tlačítka vedle nadpisu. */
   action?: ReactNode;
   /** Vlastní nadpis místo obyčejného `title`. */
@@ -95,10 +97,10 @@ export function ListBody({ title, level = 1, items, actions, state, note, lead, 
       </div>
       <p role="status" className="rounded-md bg-secondary px-4 py-3 font-semibold empty:hidden">{state?.status === "offline" && t(isEmpty(state.outbox) ? "list.offline" : "list.pending")}</p>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-4">
-        <QuickAdd label={t("list.newItem")} placeholder={t("list.placeholder")} store={current} askCategory onAdd={steps.add} className={shown.length > done ? undefined : "lg:col-span-2"} />
+      <div className={cn("items-start gap-5", adder ? "flex flex-wrap gap-3 *:[button]:flex-auto sm:*:[button]:flex-none" : "grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-4")}>
+        {adder ? adder(current) : <QuickAdd label={t("list.newItem")} placeholder={t("list.placeholder")} store={current} askCategory onAdd={steps.add} className={shown.length > done ? undefined : "lg:col-span-2"} />}
         {stores.length > 0 && (
-          <fieldset className="-mx-4 min-w-0 overflow-x-auto px-4 py-1 lg:col-span-2 [scrollbar-width:none]">
+          <fieldset className={cn("-mx-4 min-w-0 overflow-x-auto px-4 py-1 lg:col-span-2 [scrollbar-width:none]", adder && "order-last basis-full")}>
             <legend className="sr-only">{t("list.store")}</legend>
             <div className="flex gap-2 *:max-w-none *:shrink-0">
               <Choice type="radio" name={`store-${title}`} checked={!current} onChange={() => setStore(null)}>{t("list.allStores")}</Choice>

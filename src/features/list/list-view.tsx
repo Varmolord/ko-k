@@ -13,6 +13,7 @@ import type { WalletCoupon } from "@/lib/deals";
 import { sharedLists } from "@/lib/offline-store";
 import { isMembership } from "@/lib/list-api";
 import { Invites } from "@/components/invites";
+import { AddButton } from "@/features/add/add-button";
 import { Cheapest } from "./cheapest";
 import { Folders } from "./folders";
 import { ListBody } from "./list-body";
@@ -45,6 +46,7 @@ export function ListView({ shopping }: { shopping: boolean }) {
         action={
           <ShareList key={lists.active?.id} />
         }
+        adder={(store) => <AddButton store={store} />}
         below={<Link href="/historie" className="inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-primary underline underline-offset-4">{history("title")}</Link>}
         coupons={coupons} shopping={inStore}
         onShoppingEnd={() => {
@@ -67,7 +69,7 @@ export function ListView({ shopping }: { shopping: boolean }) {
             <StoreDeals />
           </>
         }
-        empty={<Empty title={t("empty")} text={t("emptyText")}><Button asChild><Link href="/pridat">{t("suggest")}</Link></Button></Empty>}
+        empty={<Empty title={t("empty")} text={t("emptyText")} />}
       />
     </div>
   );

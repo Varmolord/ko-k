@@ -26,6 +26,7 @@ export const artNames = [
   "houbicka",
   "houby",
   "hovezi",
+  "hrozny",
   "hummus",
   "jahody",
   "jogurt",
@@ -42,6 +43,7 @@ export const artNames = [
   "livance",
   "losos",
   "lustenina",
+  "mandarinka",
   "maslo",
   "mleko",
   "mlete",
@@ -76,6 +78,7 @@ export const artNames = [
   "smetana",
   "spagety",
   "strouhanka",
+  "sul",
   "susenky",
   "svickova",
   "syr",
@@ -92,4 +95,4 @@ export const artNames = [
 ] as const;
 
 /** Otisk obrázků. Adresa s ním smí zůstat v prohlížeči napořád, po změně obrázků bude jiná. */
-export const artVersion = "5444c3f8";
+export const artVersion = "d81f9c2b";

@@ -18,6 +18,7 @@ import { frequent, healthConflicts, isDisliked } from "@/lib/frequent";
 import { purchaseHistory } from "@/lib/purchase-history";
 import type { Category } from "@/lib/schemas";
 import { itemKey } from "@/lib/shopping-list";
+import { cn } from "@/lib/utils";
 import { ProductHit } from "./product-hit";
 
 /** Základ, dokud člověk nemá vlastní zvyky: jídlo i drogerie. */
@@ -25,18 +26,34 @@ const basics = ["bread", "milk", "eggs", "butter", "apples", "coffee", "paper", 
 const SHOWN = 8;
 type Scan = "idle" | "camera" | "loading" | CodeResult;
 
-/** Jedno místo pro přidání čehokoli: napsat, ťuknout, naskenovat, vložit odkaz nebo vybrat jídlo. */
-export function AddView({ scan: startScan }: { scan: boolean }) {
+export function AddView({ scan }: { scan: boolean }) {
+  const t = useTranslations("add");
+  const { ready } = useUserData();
+  return (
+    <div className="grid gap-6">
+      <h1>{t("title")}</h1>
+      {ready && <AddPanel scan={scan} />}
+    </div>
+  );
+}
+
+/**
+ * Jedno místo pro přidání čehokoli: napsat, ťuknout, naskenovat, vyfotit, vložit odkaz nebo vybrat jídlo.
+ * Je na stránce Přidat i v okně nad seznamem (`compact`).
+ */
+export function AddPanel({ scan: startScan = false, compact = false, store = null }: {
+  scan?: boolean; compact?: boolean;
+  /** Obchod, pro který se právě přidává. */
+  store?: string | null;
+}) {
   const t = useTranslations("add");
   const comfort = useTranslations("comfort");
   const user = useUserData();
-  const { ready, today, data: { items, profile, health } } = user;
+  const { today, data: { items, profile, health } } = user;
   const steps = useListSteps(user);
   const history = useSyncExternalStore(purchaseHistory.subscribe, purchaseHistory.get, purchaseHistory.getServer);
   const [chosen, setChosen] = useState<string[]>([]);
   const [scan, setScan] = useState<Scan>(startScan ? "camera" : "idle");
-
-  if (!ready) return <h1>{t("title")}</h1>;
 
   const onList = new Set(items.filter((i) => !i.done).map((i) => itemKey(i.name)));
   /** Co nesmí nebo nemá rád, nenabízíme ani z vlastní historie. */
@@ -50,7 +67,7 @@ export function AddView({ scan: startScan }: { scan: boolean }) {
   const offered = [...mine, ...extra];
 
   const add = (added: { name: string; category: Category }[]) => {
-    steps.add(added.map(({ name, category }) => ({ name, category, quantity: 1, store: null })));
+    steps.add(added.map(({ name, category }) => ({ name, category, quantity: 1, store })));
     setScan("idle");
   };
   const found = async ({ value }: { value: string }) => {
@@ -58,13 +75,53 @@ export function AddView({ scan: startScan }: { scan: boolean }) {
     setScan(await findByCode(value).catch((): CodeResult => ({ ok: false, reason: "failed" })));
   };
 
+  const tiles = (
+    <section className="grid gap-3">
+      <h2 className={compact ? "text-lg" : undefined}>{comfort(`frequent.${extra.length === 0 ? "mine" : mine.length ? "mixed" : "basics"}`)}</h2>
+      <ul className={cn("grid grid-cols-4 gap-x-2 gap-y-4 ",
+        !compact && "sm:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))]")}>
+        {offered.map(({ name, category }) => {
+          const have = onList.has(itemKey(name));
+          const on = chosen.includes(name) || have;
+          return (
+            <li key={name}>
+              <button
+                type="button" aria-pressed={on} disabled={have} onClick={() => setChosen(on ? chosen.filter((n) => n !== name) : [...chosen, name])}
+                className="group relative grid w-full justify-items-center gap-1.5 rounded-2xl text-center text-[0.9375rem] leading-tight font-semibold"
+              >
+                <Tile name={name} category={category} className="size-18 rounded-[22px] border-3 border-tile group-aria-pressed:border-primary sm:size-22" />
+                <span className="line-clamp-2 w-full break-words">{name}</span>
+                {on && <span aria-hidden className="absolute -top-1.5 left-1/2 ml-5 grid size-6.5 place-items-center rounded-full bg-primary text-primary-foreground sm:ml-7"><Check className="size-4" strokeWidth={3.5} /></span>}
+                {have && <span className="sr-only">{t("have")}</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {chosen.length > 0 && (
+        <Button className="h-14 text-lg font-bold" onClick={() => { add(offered.filter((o) => chosen.includes(o.name))); setChosen([]); }}>{t("addCount", { count: chosen.length })}</Button>
+      )}
+    </section>
+  );
+  const ways = (
+    <section className="grid gap-3">
+      <h2 className={compact ? "text-lg" : undefined}>{t("other")}</h2>
+      <ul className={cn("grid rounded-lg py-1", compact ? "-mx-2" : "bg-card")}>
+        <li><button type="button" className={wayClass} onClick={() => setScan("camera")}><Way icon={ScanBarcode} title={t("ways.scan")} hint={t("ways.scanHint")} /></button></li>
+        <li><Link href="/nakoupit?foto=1" className={wayClass}><Way icon={Camera} title={t("ways.photo")} hint={t("ways.photoHint")} /></Link></li>
+        <li><Link href="/porovnavac" className={wayClass}><Way icon={Link2} title={t("ways.link")} hint={t("ways.linkHint")} /></Link></li>
+        <li><Link href="/nakoupit" className={wayClass}><Way icon={CookingPot} title={t("ways.dish")} hint={t("ways.dishHint")} /></Link></li>
+        <li><Link href="/nakoupit?podle=chuti" className={wayClass}><Way icon={Sparkles} title={t("ways.craving")} hint={t("ways.cravingHint")} /></Link></li>
+      </ul>
+    </section>
+  );
+
   return (
-    <div className="grid gap-6">
-      <h1>{t("title")}</h1>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-x-10">
+    <>
+      <div className={cn("grid gap-6", !compact && "lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-x-10")}>
         <div className="grid gap-6">
           <div className="grid gap-3">
-            <QuickAdd label={t("label")} placeholder={t("placeholder")} onAdd={(added) => { steps.add(added); setScan("idle"); }}>
+            <QuickAdd label={t("label")} placeholder={t("placeholder")} store={store} askCategory={compact} onAdd={(added) => { steps.add(added); setScan("idle"); }}>
               {(text) => <ProductSearch query={text} onAdd={(name, category) => add([{ name, category: category ?? "other" }])} />}
             </QuickAdd>
           </div>
@@ -80,43 +137,11 @@ export function AddView({ scan: startScan }: { scan: boolean }) {
           </div>
           {typeof scan === "object" && scan.ok && <ProductHit product={scan.product} onAdd={(name, category) => add([{ name, category: category ?? "other" }])} />}
 
-          <section className="grid gap-3">
-            <h2>{comfort(`frequent.${extra.length === 0 ? "mine" : mine.length ? "mixed" : "basics"}`)}</h2>
-            <ul className="grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))]">
-              {offered.map(({ name, category }) => {
-                const have = onList.has(itemKey(name));
-                const on = chosen.includes(name) || have;
-                return (
-                  <li key={name}>
-                    <button
-                      type="button" aria-pressed={on} disabled={have} onClick={() => setChosen(on ? chosen.filter((n) => n !== name) : [...chosen, name])}
-                      className="group relative grid w-full justify-items-center gap-1.5 rounded-2xl text-center text-[0.9375rem] leading-tight font-semibold"
-                    >
-                      <Tile name={name} category={category} className="size-18 rounded-[22px] border-3 border-tile group-aria-pressed:border-primary sm:size-22" />
-                      <span className="line-clamp-2 w-full break-words">{name}</span>
-                      {on && <span aria-hidden className="absolute -top-1.5 left-1/2 ml-5 grid size-6.5 place-items-center rounded-full bg-primary text-primary-foreground sm:ml-7"><Check className="size-4" strokeWidth={3.5} /></span>}
-                      {have && <span className="sr-only">{t("have")}</span>}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            {chosen.length > 0 && (
-              <Button className="h-14 text-lg font-bold" onClick={() => { add(offered.filter((o) => chosen.includes(o.name))); setChosen([]); }}>{t("addCount", { count: chosen.length })}</Button>
-            )}
-          </section>
+          {!compact && tiles}
         </div>
 
-        <section className="grid gap-3">
-          <h2>{t("other")}</h2>
-          <ul className="grid rounded-lg bg-card py-1">
-            <li><button type="button" className={wayClass} onClick={() => setScan("camera")}><Way icon={ScanBarcode} title={t("ways.scan")} hint={t("ways.scanHint")} /></button></li>
-            <li><Link href="/nakoupit?foto=1" className={wayClass}><Way icon={Camera} title={t("ways.photo")} hint={t("ways.photoHint")} /></Link></li>
-            <li><Link href="/porovnavac" className={wayClass}><Way icon={Link2} title={t("ways.link")} hint={t("ways.linkHint")} /></Link></li>
-            <li><Link href="/nakoupit" className={wayClass}><Way icon={CookingPot} title={t("ways.dish")} hint={t("ways.dishHint")} /></Link></li>
-            <li><Link href="/nakoupit?podle=chuti" className={wayClass}><Way icon={Sparkles} title={t("ways.craving")} hint={t("ways.cravingHint")} /></Link></li>
-          </ul>
-        </section>
+        {ways}
+        {compact && tiles}
       </div>
 
       {scan === "camera" && (
@@ -130,7 +155,7 @@ export function AddView({ scan: startScan }: { scan: boolean }) {
           </DialogContent>
         </Dialog>
       )}
-    </div>
+    </>
   );
 }
 
