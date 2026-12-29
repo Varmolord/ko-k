@@ -59,18 +59,19 @@ describe("víc seznamů", () => {
     list.addDish("Polévka", [{ name: "Mléko", category: "dairy", amount: 200, unit: "ml" }]);
     expect(list.all().map((i) => [i.name, i.listId, i.uses.length])).toEqual([["Mléko", null, 0], ["Sůl", CHATA, 0], ["Mléko", CHATA, 1]]);
   });
-  it("cizí seznam nejde změnit ani odebrat omylem", () => {
+  it("věc z jiného seznamu nejde odebrat omylem", () => {
     const milk = item("Mléko");
     const list = lists([milk], CHATA);
-    list.updateItem(milk.id, { done: true });
     list.removeItems([milk.id]);
     expect(list.all()).toEqual([milk]);
   });
-  it("odebraná věc, kterou jiný telefon přesunul jinam, se vrácením nezdvojí", () => {
+  it("přesun na jiný seznam jde vrátit", () => {
     const list = lists([item("Sůl", { listId: CHATA })], CHATA);
     const id = list.all()[0]!.id;
     list.updateItem(id, { listId: null });
     expect(list.all()).toMatchObject([{ id, listId: null }]);
+    list.updateItem(id, { listId: CHATA });
+    expect(list.all()).toMatchObject([{ id, listId: CHATA }]);
   });
   it("řádky z databáze přečte se seznamem i cenou, vadnou cenu zahodí a starší databázi zvládne", () => {
     const { listId: _l, price: _p, ...row } = item("Sůl");

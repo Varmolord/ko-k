@@ -88,7 +88,8 @@ export function itemActions(all: () => ListItem[], change: Change, listId: strin
       };
     },
     updateItem: (id, patch) => {
-      const current = get().find((i) => i.id === id);
+      // Ze všech seznamů: vrácení přesunu mění věc, která už je jinde.
+      const current = all().find((i) => i.id === id);
       if (current) change({ save: [{ ...current, ...patch }] });
     },
     removeUses: (id, dishes) => {

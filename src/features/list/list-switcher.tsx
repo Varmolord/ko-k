@@ -20,7 +20,7 @@ export function ListSwitcher() {
   return (
     <>
       <h1 className="min-w-0">
-        <button type="button" onClick={() => setOpen(true)} className="-mx-2 flex min-h-12 max-w-full items-center gap-2 rounded-lg px-2 text-left hover:bg-accent">
+        <button type="button" onClick={() => setOpen(true)} className="-ml-2 flex min-h-12 items-center gap-2 rounded-lg px-2 text-left hover:bg-accent">
           <span className="min-w-0 break-words">{lists.active?.name ?? main}</span>
           <ChevronDown className="mt-1 size-6 shrink-0 text-primary" strokeWidth={2.75} aria-hidden />
           <span className="sr-only">, {t("open")}</span>
