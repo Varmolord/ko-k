@@ -6,3 +6,12 @@ export function findLink(...parts: (string | null | undefined)[]): string | null
   }
   return null;
 }
+
+/** Odkaz z pole, kam jde psát i název: celá adresa, "www.neco.cz" i "neco.cz/recept". */
+export function typedLink(text: string): string | null {
+  const plain = text.trim();
+  return findLink(plain, /^(www\.\S+|[a-z\d-]+(\.[a-z\d-]+)+\/\S*)$/i.test(plain) ? `https://${plain}` : null);
+}
+
+/** Vypadá adresa sama na recept? Rozhoduje jen tam, kde to nepoznáme ze stránky. */
+export const looksLikeRecipe = (link: string) => /recept|recipe|vareni|cooking/i.test(link.split(/[?#]/)[0]!);

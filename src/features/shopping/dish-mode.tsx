@@ -1,34 +1,44 @@
 "use client";
 
-import { Ban, Heart, Minus, Plus } from "lucide-react";
+import { Camera, Heart } from "lucide-react";
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
-import { useRef, useState, type FormEvent } from "react";
-import { suggestDish } from "@/app/nakoupit/actions";
-import { Plate, Tile } from "@/components/art";
+import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { loadRecipe, readPhoto, suggestDish, type LinkProblem, type PhotoProblem } from "@/app/nakoupit/actions";
+import { findByCode } from "@/app/pridat/actions";
+import { Plate } from "@/components/art";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useFoodLabel } from "@/components/use-food-label";
 import { useUserData } from "@/components/user-data";
+import { ProductHit } from "@/features/add/product-hit";
+import { FileButton } from "@/features/wallet/file-button";
 import { dishArt } from "@/lib/art";
-import { matchFood } from "@/lib/foods";
-import { buildShopping, clovesToGrams, findRecipe, parseDish, recipeIds, recipeLines, type RawLine, type ShoppingLine } from "@/lib/recipes";
-import { categorySchema } from "@/lib/schemas";
+import { typedLink } from "@/lib/find-link";
+import { aiToRaw } from "@/lib/ingredient-lines";
+import type { OffProduct } from "@/lib/open-food-facts";
+import { readCode } from "@/lib/read-code";
+import { findRecipe, parseDish, recipeIds, recipeLines } from "@/lib/recipes";
+import { shrinkImage } from "@/lib/shrink-image";
 import { normalizeText } from "@/lib/text";
-import { cn } from "@/lib/utils";
 import { AiNotice, AiProblemMessage, type Problem } from "./ai-messages";
+import { ShoppingPlan, type Plan } from "./shopping-plan";
 
-type Plan = { name: string; raw: RawLine[]; fromAi: boolean };
+type State =
+  | { step: "start"; problem?: { from: "dish"; reason: Problem } | { from: "link"; reason: LinkProblem; link: string } | { from: "photo"; reason: PhotoProblem | "unreadable" } }
+  | { step: "pending"; from: "dish" | "link" | "photo" }
+  | { step: "plan"; plan: Plan }
+  /** Výrobek podle čárového kódu na fotce. Fotka čeká, kdyby ji uživatel chtěl přečíst celou. */
+  | { step: "product"; product: OffProduct; image: string; added: string | null };
 
-export function DishMode() {
+export function DishMode({ link, photoFirst }: { link: string | null; photoFirst: boolean }) {
   const t = useTranslations("shop");
+  const r = useTranslations("recipe");
   const names = useTranslations("dishes");
-  const { data: { profile, health } } = useUserData();
-  const [text, setText] = useState("");
-  const [persons, setPersons] = useState(profile.householdSize ?? 2);
-  const [plan, setPlan] = useState<Plan | null>(null);
-  const [state, setState] = useState<"idle" | "pending" | Problem>("idle");
-  const result = useRef<HTMLHeadingElement>(null);
+  const { addItem, data: { profile } } = useUserData();
+  const [text, setText] = useState(link ?? "");
+  const [state, setState] = useState<State>(link ? { step: "pending", from: "link" } : { step: "start" });
+  const field = useRef<HTMLInputElement>(null);
+  const photo = useRef<HTMLDivElement>(null);
 
   const rated = (list: typeof profile.likes) => new Set(list.map((e) => normalizeText(e.label)));
   const liked = rated(profile.likes);
@@ -40,64 +50,142 @@ export function DishMode() {
     .sort((a, b) => Number(liked.has(normalizeText(names(b)))) - Number(liked.has(normalizeText(names(a)))))
     .slice(0, 8);
 
-  const show = (next: Plan) => {
-    setPlan(next);
-    setState("idle");
-    requestAnimationFrame(() => result.current?.focus());
-  };
+  const show = (plan: Plan) => setState({ step: "plan", plan });
+  const home = profile.householdSize ?? 2;
+
   const prepare = async (typed: string) => {
-    const { dish, persons: count } = parseDish(typed);
+    const { dish, persons } = parseDish(typed.slice(0, 120));
     if (dish.length < 2) return;
-    if (count) setPersons(count);
     setText(dish);
-    setPlan(null);
+    const count = persons ?? home;
     const recipe = findRecipe(dish);
-    if (recipe) return show({ name: names(recipe), raw: recipeLines(recipe), fromAi: false });
-    setState("pending");
+    if (recipe) return show({ name: names(recipe), raw: recipeLines(recipe), scale: "persons", count });
+    setState({ step: "pending", from: "dish" });
     const answer = await suggestDish(dish).catch(() => ({ ok: false as const, reason: "failed" as const }));
-    if (!answer.ok) return setState(answer.reason);
+    if (!answer.ok) return setState({ step: "start", problem: { from: "dish", reason: answer.reason } });
+    show({ name: answer.dish.dish, ai: "dish", scale: "persons", count, raw: answer.dish.ingredients.map((i) => aiToRaw({ ...i, amount: i.amountPerPerson })) });
+  };
+
+  const load = (address: string) => {
+    setText(address);
+    setState({ step: "pending", from: "link" });
+    void fetchRecipe(address);
+  };
+  const fetchRecipe = async (address: string) => {
+    const answer = await loadRecipe(address).catch(() => ({ ok: false as const, reason: "unreachable" as const }));
+    if (!answer.ok) return setState({ step: "start", problem: { from: "link", reason: answer.reason, link: address } });
+    const { name, raw, servings, fromAi, ...source } = answer.recipe;
     show({
-      name: answer.dish.dish,
-      fromAi: true,
-      raw: answer.dish.ingredients.map((i) => {
-        const match = matchFood(i.name);
-        return clovesToGrams({
-          ingredient: match.type === "ingredient" ? match.id : null,
-          name: i.name, perPerson: i.amountPerPerson, unit: i.unit, category: i.category, allergens: i.allergens,
-        });
-      }),
+      name, raw, ai: fromAi ? "page" : undefined, recipe: { ...source, servings },
+      scale: servings ? "persons" : "batches", count: servings ? Math.min(20, profile.householdSize ?? servings) : 1,
     });
   };
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    void prepare(text);
+
+  const readWithAi = async (image: string) => {
+    setState({ step: "pending", from: "photo" });
+    const answer = await readPhoto(image).catch(() => ({ ok: false as const, reason: "failed" as const }));
+    if (!answer.ok) return setState({ step: "start", problem: { from: "photo", reason: answer.reason } });
+    const { kind, dish, raw } = answer.plan;
+    show(kind === "dish"
+      ? { name: dish || r("photoDish"), raw, ai: "photo", scale: "persons", count: home }
+      : { name: r(kind === "list" ? "photoList" : "photoProducts"), raw, ai: "photo", scale: "none", count: 1, products: kind === "products" });
+  };
+  const readFile = async (file: File) => {
+    setState({ step: "pending", from: "photo" });
+    let image: string;
+    try {
+      image = await shrinkImage(file);
+    } catch {
+      return setState({ step: "start", problem: { from: "photo", reason: "unreadable" } });
+    }
+    // Čárový kód přečte zařízení samo a výrobek najde databáze, AI k tomu není potřeba.
+    const code = await readCode(file).catch(() => null);
+    if (code?.type === "ean13" || code?.type === "ean8") {
+      const hit = await findByCode(code.value).catch(() => null);
+      if (hit?.ok) return setState({ step: "product", product: hit.product, image, added: null });
+    }
+    await readWithAi(image);
   };
 
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    if (photoFirst) photo.current?.querySelector("input")?.focus();
+    if (!link) return;
+    // Adresa se vyčistí, aby obnovení stránky nenačítalo recept znovu.
+    window.history.replaceState(null, "", "/nakoupit");
+    void fetchRecipe(link);
+  });
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const address = typedLink(text);
+    if (address) load(address);
+    else void prepare(text);
+  };
+  const again = () => {
+    setText("");
+    setState({ step: "start" });
+    requestAnimationFrame(() => field.current?.focus());
+  };
+
+  if (state.step === "plan") return <ShoppingPlan plan={state.plan} onAgain={again} />;
+  if (state.step === "product") {
+    return (
+      <div className="grid max-w-2xl gap-5">
+        {state.added === null ? (
+          <ProductHit
+            product={state.product}
+            onAdd={(name, category) => {
+              addItem({ name, category: category ?? "other", quantity: 1, store: null });
+              setState({ ...state, added: name });
+            }}
+          />
+        ) : <p role="status" className="text-lg font-semibold break-words">{r("productAdded", { name: state.added })}</p>}
+        <div className="flex flex-wrap gap-3">
+          {state.added !== null && <Button asChild><Link href="/seznam">{t("openList")}</Link></Button>}
+          <Button variant="outline" onClick={() => readWithAi(state.image)}>{r("wholePhoto")}</Button>
+          <Button variant="ghost" onClick={again}>{r("again")}</Button>
+        </div>
+      </div>
+    );
+  }
+
+  const pending = state.step === "pending";
+  const problem = state.step === "start" ? state.problem : undefined;
   return (
     <div className="grid gap-8">
-      <form onSubmit={submit} className="grid max-w-2xl gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
-        <label className="grid gap-1 text-lg font-semibold">
-          {t("dish.label")}
-          <Input value={text} onChange={(e) => setText(e.target.value)} maxLength={120} placeholder={t("dish.placeholder")} className="h-13 text-lg font-normal" />
-        </label>
-        <div role="group" aria-labelledby="persons" className="grid gap-1">
-          <span id="persons" className="text-lg font-semibold">{t("persons")}</span>
-          <div className="flex h-13 items-center rounded-full border border-input bg-card px-1">
-            <Button type="button" variant="ghost" size="icon" aria-label={t("fewer")} disabled={persons <= 1} onClick={() => setPersons(persons - 1)}><Minus aria-hidden /></Button>
-            <output className="min-w-10 text-center text-xl font-semibold tabular-nums">{persons}</output>
-            <Button type="button" variant="ghost" size="icon" aria-label={t("more")} disabled={persons >= 20} onClick={() => setPersons(persons + 1)}><Plus aria-hidden /></Button>
-          </div>
+      <div className="grid max-w-2xl gap-4">
+        <form onSubmit={submit} className="grid gap-4">
+          <label className="grid gap-1 text-lg font-semibold">
+            {r("label")}
+            <Input
+              ref={field} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} placeholder={r("placeholder")}
+              autoComplete="off" className="h-13 text-lg font-normal"
+            />
+          </label>
+          <Button type="submit" className="h-13 text-lg sm:justify-self-start" disabled={pending}>{t("dish.submit")}</Button>
+        </form>
+        <div ref={photo} className={photoFirst ? "order-first" : undefined}>
+          <FileButton icon={<Camera />} title={r("photo")} hint={r("photoHint")} disabled={pending} onFile={readFile} />
         </div>
-        <Button type="submit" className="h-13 text-lg sm:col-span-2 sm:justify-self-start" disabled={state === "pending"}>
-          {t(state === "pending" ? "working" : "dish.submit")}
-        </Button>
-      </form>
+      </div>
 
-      <div role="status">{state !== "idle" && state !== "pending" && <AiProblemMessage problem={state} kind="dish" />}</div>
+      <div role="status" className="empty:hidden">
+        {pending && <p className="text-lg font-semibold">{r(`pending.${state.from}`)}</p>}
+        {problem?.from === "dish" && <AiProblemMessage problem={problem.reason} kind="dish" />}
+        {problem && problem.from !== "dish" && (
+          <div className="grid max-w-prose justify-items-start gap-2 rounded-md border-2 border-input bg-card px-4 py-3">
+            <p className="font-semibold">{problem.from === "link" ? r(`linkProblem.${problem.reason}`) : r(`photoProblem.${problem.reason}`)}</p>
+            {problem.from === "link" && problem.reason === "product" ? (
+              <Button asChild><Link href={`/porovnavac?druh=produkt&url=${encodeURIComponent(problem.link)}`}>{r("toCompare")}</Link></Button>
+            ) : <p>{r(problem.reason === "off" || problem.reason === "limit" ? "nextWithoutAi" : problem.from === "link" ? "nextLink" : "nextPhoto")}</p>}
+          </div>
+        )}
+      </div>
 
-      {plan ? (
-        <ShoppingPlan key={plan.name} plan={plan} persons={persons} lines={buildShopping(plan.raw, persons, profile, health)} headingRef={result} onAgain={() => { setPlan(null); setText(""); }} />
-      ) : (
+      {!pending && (
         <section className="grid gap-3">
           {favourites.length > 0 && (
             <>
@@ -127,90 +215,5 @@ function DishGrid({ dishes, love, onPick }: { dishes: string[]; love?: boolean; 
         </li>
       ))}
     </ul>
-  );
-}
-
-function ShoppingPlan({ plan, persons, lines, headingRef, onAgain }: {
-  plan: Plan; persons: number; lines: ShoppingLine[]; headingRef: React.Ref<HTMLHeadingElement>; onAgain: () => void;
-}) {
-  const t = useTranslations();
-  const format = useFormatter();
-  const food = useFoodLabel();
-  const { addDish } = useUserData();
-  /** Co uživatel sám přepnul. Jinak platí výchozí: vše kromě toho, co nemá rád. */
-  const [changed, setChanged] = useState<Record<string, boolean>>({});
-  const [added, setAdded] = useState<number | null>(null);
-
-  const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-  const name = (l: ShoppingLine) => capital(l.ingredient ? food.ingredient(l.ingredient) : l.name);
-  const banned = (l: ShoppingLine) => l.allergens.length + l.diets.length > 0;
-  const checked = (l: ShoppingLine) => !banned(l) && (changed[l.key] ?? !l.disliked);
-  const chosen = lines.filter(checked);
-  const sorted = categorySchema.options.flatMap((c) => lines.filter((l) => l.category === c));
-  const amount = (l: ShoppingLine) => t(`shop.unit.${l.unit}`, { amount: l.amount });
-
-  const add = () => {
-    addDish(capital(plan.name), chosen.map((l) => ({ name: name(l), category: l.category, amount: l.need, unit: l.unit })));
-    setAdded(chosen.length);
-  };
-
-  if (added !== null) {
-    return (
-      <section role="status" className="grid justify-items-start gap-4">
-        <h2>{t("shop.added", { count: added })}</h2>
-        <div className="flex flex-wrap gap-3">
-          <Button asChild><Link href="/seznam">{t("shop.openList")}</Link></Button>
-          <Button variant="outline" onClick={onAgain}>{t("shop.dish.another")}</Button>
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="grid gap-5">
-      <div className="grid gap-2">
-        <div className="flex items-center gap-4">
-          <Plate art={dishArt(plan.name)} className="size-20" />
-          <h2 ref={headingRef} tabIndex={-1} className="min-w-0 text-2xl break-words outline-none">{t("shop.dish.result", { dish: capital(plan.name), persons })}</h2>
-        </div>
-        <p className="max-w-prose">{t("shop.dish.resultHint")}</p>
-        {plan.fromAi && <p className="max-w-prose font-semibold">{t("shop.dish.aiWarning")}</p>}
-      </div>
-      <ul className="rounded-lg bg-card px-4 py-1 lg:columns-2 lg:gap-10">
-        {sorted.map((l) => (
-          <li key={l.key} className="break-inside-avoid">
-            {banned(l) ? (
-              <div className="flex items-start gap-3 py-3">
-                <Ban className="size-6 shrink-0 text-destructive" aria-hidden />
-                <div>
-                  <p className="text-lg text-muted-foreground line-through">{name(l)}</p>
-                  <p className="font-semibold text-destructive">
-                    {t("shop.banned", { list: format.list([...l.allergens.map((a) => t(`allergens.${a}`)), ...l.diets.map((d) => t(`diets.${d}`))]) })}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <label className="flex min-h-12 cursor-pointer items-center gap-3 py-2">
-                <input
-                  type="checkbox" checked={checked(l)} className="tick"
-                  onChange={(e) => setChanged({ ...changed, [l.key]: e.target.checked })}
-                />
-                <Tile name={l.ingredient ? l.name : name(l)} category={l.category} className="size-11" />
-                <span className="min-w-0 flex-1">
-                  <span className={cn("font-semibold", !checked(l) && "text-muted-foreground")}>{name(l)}</span>
-                  {l.disliked && <span className="block text-muted-foreground">{t("shop.disliked")}</span>}
-                </span>
-                <span className="shrink-0 font-semibold tabular-nums text-muted-foreground">{amount(l)}</span>
-              </label>
-            )}
-          </li>
-        ))}
-      </ul>
-      <p className="text-muted-foreground">{t("shop.checkLabel")}</p>
-      <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] flex flex-wrap gap-x-3 gap-y-1 bg-background py-3 lg:bottom-0">
-        <Button className="h-13 text-lg" disabled={chosen.length === 0} onClick={add}>{t("shop.addCount", { count: chosen.length })}</Button>
-        <Button variant="ghost" className="h-13" onClick={onAgain}>{t("shop.dish.another")}</Button>
-      </div>
-    </section>
   );
 }

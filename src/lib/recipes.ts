@@ -1,6 +1,7 @@
-import { ingredientInfo, ingredients, type IngredientId } from "./foods";
+import { ingredientInfo, ingredients, matchFood, type IngredientId } from "./foods";
 import { allergensInText, dietConflicts } from "./allergens";
 import type { Allergen, Category, Diet, Health, Profile } from "./schemas";
+import { dietWords, hiddenAllergens } from "./hidden-allergens";
 import { normalizeText } from "./text";
 
 export type Unit = "g" | "ml" | "pcs";
@@ -53,18 +54,24 @@ export type ShoppingLine = {
   /** Surovina ze slovníku, nebo null u názvu od AI. */
   ingredient: IngredientId | null;
   name: string;
-  /** Přesná potřeba, `amount` je zaokrouhlená na nákup. */
-  need: number;
-  amount: number;
+  /** Přesná potřeba, `amount` je zaokrouhlená na nákup. null = recept množství neuvádí nebo ho nejde převést. */
+  need: number | null;
+  amount: number | null;
   unit: Unit;
   category: Category;
   /** Důvody, proč surovinu nejde přidat. Tvrdý zákaz. */
   allergens: Allergen[];
   diets: Diet[];
   disliked: boolean;
+  /** Množství slovy receptu, například "2 lžíce". */
+  note: string | null;
 };
 
-export type RawLine = { ingredient: IngredientId | null; name: string; perPerson: number; unit: Unit; category: Category; allergens: readonly Allergen[] };
+export type RawLine = {
+  ingredient: IngredientId | null; name: string; perPerson: number | null; unit: Unit; category: Category; allergens: readonly Allergen[]; note?: string | null;
+  /** Celý řádek z receptu, když je v něm víc než název. */
+  text?: string;
+};
 
 export function recipeLines(id: RecipeId): RawLine[] {
   return recipes[id].lines.map(([ingredient, perPerson, unit]) => ({
@@ -73,8 +80,8 @@ export function recipeLines(id: RecipeId): RawLine[] {
 }
 
 /** Recepty počítají česnek na stroužky, obchod na palice. Stroužek má zhruba 5 g. */
-export function clovesToGrams<T extends { name: string; perPerson: number; unit: Unit }>(line: T): T {
-  return line.unit === "pcs" && /^(cesnek|strouzk\S* cesnek|garlic)/.test(normalizeText(line.name)) ? { ...line, perPerson: line.perPerson * 5, unit: "g" } : line;
+export function clovesToGrams<T extends { name: string; perPerson: number | null; unit: Unit }>(line: T): T {
+  return line.perPerson !== null && line.unit === "pcs" && /^(cesnek|strouzk\S* cesnek|garlic)/.test(normalizeText(line.name)) ? { ...line, perPerson: line.perPerson * 5, unit: "g" } : line;
 }
 
 /** Z receptu udělá nákup pro daný počet lidí a označí, co uživatel jíst nesmí nebo nechce. */
@@ -86,19 +93,30 @@ export function buildShopping(
 ): ShoppingLine[] {
   const dislikedIds = new Set(profile.dislikes.flatMap((d) => (d.ingredient ? [d.ingredient] : [])));
   const dislikedNames = new Set(profile.dislikes.map((d) => normalizeText(d.label)));
+  /** "Červená cibule" patří k "nemám rád cibuli", i když ji slovník nezná. */
+  const dislikedPart = (name: string) => {
+    const words = normalizeText(name).split(/[^\p{L}\p{N}]+/u);
+    return words.some((w) => {
+      const match = matchFood(w);
+      return dislikedNames.has(w) || (match.type === "ingredient" && dislikedIds.has(match.id));
+    });
+  };
   return raw.map((line, i) => {
-    const contains = [...new Set([...line.allergens, ...allergensInText(line.name)])];
+    const words = `${line.name}, ${line.text ?? ""}`;
+    const contains = [...new Set([...line.allergens, ...allergensInText(words), ...hiddenAllergens(words)])];
+    const need = line.perPerson === null ? null : line.perPerson * persons;
     return {
       key: `${i}-${line.name}`,
       ingredient: line.ingredient,
       name: line.name,
-      need: line.perPerson * persons,
-      amount: shoppingAmount(line.perPerson * persons, line.unit),
+      need,
+      amount: need === null ? null : shoppingAmount(need, line.unit),
       unit: line.unit,
       category: line.category,
       allergens: contains.filter((a) => health?.allergies.includes(a)),
-      diets: dietConflicts(line.name, contains).filter((d) => health?.diets.includes(d)),
-      disliked: (line.ingredient !== null && dislikedIds.has(line.ingredient)) || dislikedNames.has(normalizeText(line.name)),
+      diets: dietConflicts(dietWords(words), contains).filter((d) => health?.diets.includes(d)),
+      disliked: (line.ingredient !== null && dislikedIds.has(line.ingredient)) || dislikedNames.has(normalizeText(line.name)) || (line.ingredient === null && dislikedPart(line.name)),
+      note: line.note ?? null,
     };
   });
 }

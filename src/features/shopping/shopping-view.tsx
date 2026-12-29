@@ -9,7 +9,7 @@ import type { Craving } from "@/lib/schemas";
 import { CravingMode } from "./craving-mode";
 import { DishMode } from "./dish-mode";
 
-export function ShoppingView({ mode, craving }: { mode: "dish" | "craving"; craving: Craving | null }) {
+export function ShoppingView({ mode, craving, recipe, photo }: { mode: "dish" | "craving"; craving: Craving | null; recipe: string | null; photo: boolean }) {
   const t = useTranslations("shop");
   const { ready, data: { profile, health } } = useUserData();
   const options = [
@@ -30,7 +30,7 @@ export function ShoppingView({ mode, craving }: { mode: "dish" | "craving"; crav
               <Link href="/pruvodce" className="font-semibold text-primary underline underline-offset-4">{t("setUp")}</Link>
             </p>
           )}
-          {mode === "dish" ? <DishMode /> : <CravingMode craving={craving} />}
+          {mode === "dish" ? <DishMode link={recipe} photoFirst={photo} /> : <CravingMode craving={craving} />}
         </>
       )}
     </div>

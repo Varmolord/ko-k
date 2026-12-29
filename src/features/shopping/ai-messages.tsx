@@ -8,9 +8,10 @@ export type Problem = AiProblem | "notFood";
 
 export function AiNotice({ kind }: { kind: "dish" | "craving" }) {
   const t = useTranslations("shop");
+  const recipe = useTranslations("recipe");
   return (
     <p className="max-w-prose text-muted-foreground">
-      {t(`${kind}.aiNotice`)} <Link href="/soukromi" className="underline underline-offset-4">{t("aiPrivacy")}</Link>
+      {kind === "dish" ? recipe("aiNotice") : t("craving.aiNotice")} <Link href="/soukromi" className="underline underline-offset-4">{t("aiPrivacy")}</Link>
     </p>
   );
 }
