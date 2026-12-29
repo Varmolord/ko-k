@@ -35,7 +35,7 @@ export function AddView({ scan }: { scan: boolean }) {
     <div className="grid gap-6">
       <h1>{t("title")}</h1>
       {ready && <AddPanel scan={scan} />}
-      {ready && <div className="mt-4 grid gap-10"><ProductShelf /><Departments /></div>}
+      {ready && <Departments />}
     </div>
   );
 }
@@ -107,7 +107,7 @@ export function AddPanel({ scan: startScan = false, compact = false, store = nul
     </section>
   );
   const ways = (
-    <section className="grid gap-3">
+    <section className={cn("grid gap-3", !compact && "lg:row-span-2")}>
       <h2 className={compact ? "text-lg" : undefined}>{t("other")}</h2>
       <ul className={cn("grid rounded-lg py-1", compact ? "-mx-2" : "bg-card")}>
         <li><Link href="/produkty" className={wayClass}><Way icon={LayoutGrid} title={t("ways.products")} hint={t("ways.productsHint")} /></Link></li>
@@ -124,8 +124,8 @@ export function AddPanel({ scan: startScan = false, compact = false, store = nul
 
   return (
     <>
-      <div className={cn("grid gap-6", !compact && "lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-x-10")}>
-        <div className="grid gap-6">
+      <div className={cn("grid gap-6", !compact && "lg:grid-cols-[minmax(0,1fr)_18rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-x-10")}>
+        <div className="grid min-w-0 gap-6">
           <div className="grid gap-3">
             <QuickAdd label={t("label")} placeholder={t("placeholder")} store={store} askCategory={compact} onAdd={(added) => { steps.add(added); setScan("idle"); }}>
               {(text, clear) => <ProductSearch query={text} onAdd={(name, category) => { add([{ name, category: category ?? "other" }]); clear(); }} />}
@@ -147,7 +147,7 @@ export function AddPanel({ scan: startScan = false, compact = false, store = nul
         </div>
 
         {ways}
-        {compact && tiles}
+        {compact ? tiles : <ProductShelf />}
       </div>
 
       {scan === "camera" && (

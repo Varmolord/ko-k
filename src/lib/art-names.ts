@@ -79,6 +79,7 @@ export const artNames = [
   "spagety",
   "strouhanka",
   "sul",
+  "sunka",
   "susenky",
   "svickova",
   "syr",
@@ -95,4 +96,4 @@ export const artNames = [
 ] as const;
 
 /** Otisk obrázků. Adresa s ním smí zůstat v prohlížeči napořád, po změně obrázků bude jiná. */
-export const artVersion = "d81f9c2b";
+export const artVersion = "c4cc4b19";

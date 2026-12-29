@@ -31,7 +31,7 @@ const goods: [words: string, art: ArtName | null, category: Category][] = [
   ["jogurt jogurty yogurt yoghurt skyr tvaroh kefir", "jogurt", "dairy"],
   ["eidam gouda ementaler mozzarella hermelin cedar camembert feta balkan", "syr", "dairy"],
   ["parky parek klobasa klobasy sausage sausages", "parek", "dairy"],
-  ["sunka salam slanina ham bacon", null, "dairy"],
+  ["sunka salam slanina ham bacon", "sunka", "dairy"],
   ["rohlik rohliky houska housky bageta croissant roll rolls", "rohlik", "bakery"],
   ["jablko jablka apple apples", "ovoce", "produce"],
   ["banan banany banana bananas", "banan", "produce"],

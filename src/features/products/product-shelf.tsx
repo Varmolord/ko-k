@@ -92,7 +92,7 @@ export function ProductShelf() {
           ))}
         </div>
       </fieldset>
-      <div className="min-h-64 min-w-0" onPointerDown={(e) => e.pointerType !== "mouse" && setPlaying(false)}>
+      <div className="min-h-58 min-w-0" onPointerDown={(e) => e.pointerType !== "mouse" && setPlaying(false)}>
         {products.length > 0
           ? <div key={products[0]!.code} className="motion-safe:animate-in motion-safe:duration-500 motion-safe:fade-in"><CatalogList products={products} layout="shelf" ref={track} onAdd={(name, category) => steps.add([{ name, category, quantity: 1, store: null }])} /></div>
           : <p className="text-muted-foreground">{t("loading")}</p>}
