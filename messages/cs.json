@@ -560,8 +560,26 @@
     "otherCard": "Jiná karta",
     "pickCard": "Kterou kartu?",
     "pickHint": "Ťukni na kartu a ukážeme kód.",
-    "showCard": "Zvětšit a upravit: {name}",
-    "noCardFor": "Karta obchodu {store} tu není. Můžeš ji přidat, nebo ukázat jinou."
+    "noCardFor": "Karta obchodu {store} tu není. Můžeš ji přidat, nebo ukázat jinou.",
+    "look": {
+      "title": "Vzhled karty",
+      "sample": "Název obchodu",
+      "usePhoto": "Použít tuhle fotku",
+      "pick": "Vyfotit kartu nebo nahrát obrázek",
+      "other": "Vybrat jiný obrázek",
+      "remove": "Odebrat obrázek",
+      "pickHint": "Fotka přední strany nebo logo. Platební karty a doklady nefoť.",
+      "anyColor": "Namíchat vlastní barvu",
+      "crop": "Zarovnej kartu do rámečku",
+      "private": "Obrázek uložíme zašifrovaný spolu s kartou. Vidíš ho jen ty.",
+      "frame": "Karta v rámečku. Posuneš ji prstem nebo šipkami.",
+      "zoom": "Velikost",
+      "rotate": "Otočit",
+      "hint": "Posuň obrázek prstem nebo myší.",
+      "use": "Použít",
+      "cancel": "Zpět",
+      "failed": "Tenhle obrázek otevřít nejde. Zkus jiný."
+    }
   },
   "profile": {
     "title": "Můj profil",

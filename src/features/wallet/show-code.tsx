@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { WalletCard } from "@/lib/deals";
 import { cardsForStore } from "@/lib/stores";
+import { cn } from "@/lib/utils";
 import { CardCode } from "./card-code";
+import { CardFace } from "./card-face";
 
 type Load = Parameters<typeof CardCode>[0]["load"];
 
@@ -47,18 +49,13 @@ export function CardPicker({ cards, store, load, onClose }: { cards: WalletCard[
   );
 }
 
-export function CardTiles({ cards, onPick }: { cards: WalletCard[]; onPick: (card: WalletCard) => void }) {
+/** Všechny karty stejně velké, v poměru stran skutečné karty. */
+export function CardTiles({ cards, onPick, wide = false }: { cards: WalletCard[]; onPick: (card: WalletCard) => void; /** Na celou stránku, ne do okna. */ wide?: boolean }) {
   return (
-    <div className="@container">
-      <ul className="grid grid-cols-2 gap-3 @md:grid-cols-3">
-        {cards.map((c) => (
-          <li key={c.id}>
-            <button type="button" style={{ background: c.color }} onClick={() => onPick(c)} className="flex h-full min-h-22 w-full items-end rounded-lg p-4 text-left text-lg leading-tight font-bold text-white">
-              <span className="line-clamp-3 min-w-0 break-words">{c.name}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className={cn("grid gap-3 sm:gap-4", wide ? "grid-cols-2 md:grid-cols-3 xl:grid-cols-4" : "grid-cols-2")}>
+      {cards.map((c) => (
+        <li key={c.id}><button type="button" onClick={() => onPick(c)} className="block w-full rounded-xl transition-transform active:scale-98"><CardFace card={c} /></button></li>
+      ))}
+    </ul>
   );
 }

@@ -599,4 +599,17 @@ grant execute on function public.member_list_sync(uuid, jsonb, uuid[]) to authen
 notify pgrst, 'reload schema';
 $migrace$; end if; end $kontrola$;
 
+-- 20261229235000_card_images.sql
+do $kontrola$ begin if true then execute $migrace$
+-- Karta v peněžence může mít vlastní obrázek. Ukládá se zašifrovaný spolu s ní, proto potřebuje víc místa.
+-- Jde spustit opakovaně.
+do $$ begin
+  if to_regclass('public.wallet_items') is null then
+    raise exception 'Nejdřív spusť migraci wallet.';
+  end if;
+end $$;
+alter table public.wallet_items drop constraint if exists wallet_items_secret_check;
+alter table public.wallet_items add constraint wallet_items_secret_check check (secret like 'v1.%' and char_length(secret) <= 40000);
+$migrace$; end if; end $kontrola$;
+
 select 'Hotovo, databáze je aktuální.' as vysledek;

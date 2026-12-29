@@ -5,7 +5,7 @@ import { isMembership, sharedKeySchema, sharedRef } from "@/lib/list-api";
 import type { Purchase, PurchasedItem } from "@/lib/schemas";
 import { cardsForStore, searchStores, storeOfCard } from "@/lib/stores";
 
-const card = (name: string): WalletCard => ({ kind: "card", id: crypto.randomUUID(), name, codeType: "ean13", codeValue: "1", color: "#8a1550" });
+const card = (name: string): WalletCard => ({ kind: "card", id: crypto.randomUUID(), name, codeType: "ean13", codeValue: "1", color: "#8a1550", image: null });
 const names = (cards: string[], store: string) => cardsForStore(cards.map(card), store).map((c) => c.name);
 const today = "2026-12-29";
 const bought = (store: string | null, date: string, prices: Record<string, number>): Purchase => ({

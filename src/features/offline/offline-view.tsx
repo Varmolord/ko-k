@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useUserData } from "@/components/user-data";
 import { ListBody } from "@/features/list/list-body";
+import { CardFace } from "@/features/wallet/card-face";
 import { CardCode } from "@/features/wallet/card-code";
 import * as drawing from "@/features/wallet/draw-code";
 import { couponStatus } from "@/lib/coupons";
@@ -16,7 +17,7 @@ import { createListStore, type ListStore } from "@/lib/list-sync";
 import { offlineAccount, sharedLists, type AccountCopy } from "@/lib/offline-store";
 import { purchaseHistory } from "@/lib/purchase-history";
 import { purchaseLog } from "@/lib/purchase-log";
-import type { UserList, WalletItem } from "@/lib/schemas";
+import type { CodeType, UserList, WalletItem } from "@/lib/schemas";
 
 /** Knihovna je importovaná napevno, aby byla součástí offline kopie. */
 const bundled = () => Promise.resolve(drawing);
@@ -117,19 +118,19 @@ function Codes({ wallet }: { wallet: WalletItem[] }) {
   const shared = useTranslations("wallet");
   const [shown, setShown] = useState<string | null>(null);
   const today = todayInPrague();
-  const codes = wallet.flatMap((i) => {
-    if (i.kind === "card") return [{ id: i.id, name: i.name, value: i.codeValue, type: i.codeType, color: i.color as string }];
-    return i.code && !["used", "expired"].includes(couponStatus(i, today)) ? [{ id: i.id, name: i.store, value: i.code, type: i.codeType, color: "#14204a" }] : [];
+  const codes = wallet.flatMap((i): { id: string; name: string; value: string; type: CodeType | null; color: string; image: string | null }[] => {
+    if (i.kind === "card") return [{ id: i.id, name: i.name, value: i.codeValue, type: i.codeType, color: i.color, image: i.image }];
+    return i.code && !["used", "expired"].includes(couponStatus(i, today)) ? [{ id: i.id, name: i.store, value: i.code, type: i.codeType, color: "#14204a", image: null }] : [];
   });
   const code = codes.find((c) => c.id === shown);
   if (codes.length === 0) return null;
   return (
     <section className="grid gap-4">
       <h2>{t("cards")}</h2>
-      <ul className="flex flex-wrap gap-3">
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         {codes.map((c) => (
-          <li key={c.id} className="max-w-full">
-            <button type="button" style={{ background: c.color }} onClick={() => setShown(c.id)} className="min-h-16 max-w-full rounded-lg px-5 text-lg font-bold break-words text-white">{c.name}</button>
+          <li key={c.id}>
+            <button type="button" onClick={() => setShown(c.id)} className="block w-full rounded-xl"><CardFace card={c} /></button>
           </li>
         ))}
       </ul>

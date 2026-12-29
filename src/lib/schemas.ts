@@ -180,7 +180,8 @@ export const publicCouponSchema = couponSchema.extend({
 });
 export type PublicCoupon = z.infer<typeof publicCouponSchema>;
 
-export const cardColors = ["#8a1550", "#1b613c", "#20506b", "#7a3b12", "#4a3f8f", "#3d4a50"] as const;
+/** Nabídka barev karty. Uložit jde i libovolná jiná. */
+export const cardColors = ["#8a1550", "#c8102e", "#e8590c", "#f2b705", "#1b613c", "#2f9e44", "#0b7285", "#1864ab", "#20506b", "#4a3f8f", "#7a3b12", "#3d4a50", "#111111", "#ffffff"] as const;
 
 /** Soukromá položka peněženky. Ukládá se jen zašifrovaná. */
 export const walletItemSchema = z.discriminatedUnion("kind", [
@@ -190,7 +191,9 @@ export const walletItemSchema = z.discriminatedUnion("kind", [
     name: storeName,
     codeType: codeTypeSchema,
     codeValue: z.string().min(1).max(2000),
-    color: z.enum(cardColors),
+    color: z.string().regex(/^#[0-9a-f]{6}$/),
+    /** Vlastní vzhled z fotky nebo obrázku, zmenšený v zařízení. */
+    image: z.string().max(24_000).regex(/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/).nullable().default(null),
   }),
   couponSchema.extend({
     kind: z.literal("coupon"),

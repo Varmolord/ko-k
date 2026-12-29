@@ -560,8 +560,26 @@
     "otherCard": "Another card",
     "pickCard": "Which card?",
     "pickHint": "Tap a card to show its code.",
-    "showCard": "Enlarge and edit: {name}",
-    "noCardFor": "There's no {store} card here. You can add it or show another one."
+    "noCardFor": "There's no {store} card here. You can add it or show another one.",
+    "look": {
+      "title": "Card look",
+      "sample": "Store name",
+      "usePhoto": "Use this photo",
+      "pick": "Take a photo or upload a picture",
+      "other": "Choose another picture",
+      "remove": "Remove picture",
+      "pickHint": "A photo of the front or a logo. Don't photograph payment cards or ID documents.",
+      "anyColor": "Mix your own colour",
+      "crop": "Fit the card into the frame",
+      "private": "We store the picture encrypted together with the card. Only you can see it.",
+      "frame": "Card in the frame. Move it with your finger or the arrow keys.",
+      "zoom": "Size",
+      "rotate": "Rotate",
+      "hint": "Move the picture with your finger or mouse.",
+      "use": "Use",
+      "cancel": "Back",
+      "failed": "This picture can't be opened. Try another one."
+    }
   },
   "profile": {
     "title": "My profile",

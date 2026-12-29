@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Image as ImageIcon, Keyboard, Maximize2, Plus } from "lucide-react";
+import { Camera, Image as ImageIcon, ImagePlus, Keyboard, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
 import { Empty } from "@/components/empty";
@@ -15,13 +15,20 @@ import type { WalletCard } from "@/lib/deals";
 import { readCode } from "@/lib/read-code";
 import { cardColors, codeTypeSchema, type CodeType } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
+import { CARD_BYTES_SMALL, encodeCard } from "@/lib/card-image";
 import { CardCode } from "./card-code";
+import { CardCropper } from "./card-cropper";
+import { CardFace } from "./card-face";
 import { CardTiles } from "./show-code";
 import { ChoiceBody, choiceClass, FileButton } from "./file-button";
 import { RemoveButton } from "./remove-button";
 import { Scanner } from "./scanner";
 
-type Draft = Pick<WalletCard, "name" | "codeValue" | "codeType" | "color"> & { id: string | null; typed: boolean };
+type Draft = Pick<WalletCard, "name" | "codeValue" | "codeType" | "color" | "image"> & {
+  id: string | null; typed: boolean;
+  /** Fotka, ze které jsme přečetli kód. Jde použít i jako vzhled. */
+  photo?: File;
+};
 
 export function Cards({ open: initial }: { open: string | null }) {
   const t = useTranslations("wallet");
@@ -31,7 +38,6 @@ export function Cards({ open: initial }: { open: string | null }) {
   const [draft, setDraft] = useState<Draft | "choose" | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const card = cards.find((c) => c.id === shown);
-  const first = cards[0];
   const addButton = <Button className={cn("h-13 text-lg", cards.length > 0 && "justify-self-start")} onClick={() => { setSaved(null); setDraft("choose"); }}><Plus aria-hidden />{t("card.add")}</Button>;
 
   return (
@@ -45,18 +51,7 @@ export function Cards({ open: initial }: { open: string | null }) {
         )}
       </div>
       {cards.length === 0 && <Empty title={t("card.emptyTitle")} text={t("card.empty")}>{addButton}</Empty>}
-      {first && (
-        <div className="grid gap-4 lg:grid-cols-[1fr_1fr] lg:items-start">
-          <section className="grid gap-1 rounded-xl bg-white p-3 text-[#14204a]">
-            <div className="flex items-center justify-between gap-3 pt-1 pl-3">
-              <h2 className="min-w-0 break-words">{first.name}</h2>
-              <button type="button" onClick={() => setShown(first.id)} aria-label={t("showCard", { name: first.name })} className="grid size-11 shrink-0 place-items-center rounded-full bg-[#dbe6ff] text-[#1e3a9e] outline-[#1e3a9e]!"><Maximize2 className="size-5" aria-hidden /></button>
-            </div>
-            <CardCode codeType={first.codeType} codeValue={first.codeValue} store={first.name} awake={false} />
-          </section>
-          {cards.length > 1 && <CardTiles cards={cards.slice(1)} onPick={(c) => setShown(c.id)} />}
-        </div>
-      )}
+      {cards.length > 0 && <CardTiles wide cards={cards} onPick={(c) => setShown(c.id)} />}
       {cards.length > 0 && addButton}
 
       {card && (
@@ -67,6 +62,7 @@ export function Cards({ open: initial }: { open: string | null }) {
               <DialogDescription className="text-base">{t("codeHint")}</DialogDescription>
             </DialogHeader>
             <CardCode codeType={card.codeType} codeValue={card.codeValue} store={card.name} />
+            {card.image && <CardFace card={card} className="mx-auto max-w-72" />}
             <div className="flex flex-wrap gap-3">
               <Button variant="outline" onClick={() => { setShown(null); setDraft({ ...card, typed: false }); }}>{t("edit")}</Button>
               <RemoveButton onRemove={() => removeWalletItem(card.id)} />
@@ -93,14 +89,14 @@ function ChooseWay({ onDraft }: { onDraft: (draft: Draft) => void }) {
   const [scanning, setScanning] = useState(false);
   const [state, setState] = useState<"idle" | "pending" | "notFound" | "scanFailed">("idle");
   const color = cardColors[wallet.filter((i) => i.kind === "card").length % cardColors.length]!;
-  const found = (code: { value: string; type: CodeType }) => onDraft({ id: null, name: "", codeValue: code.value, codeType: code.type, color, typed: false });
+  const found = (code: { value: string; type: CodeType }, photo?: File) => onDraft({ id: null, name: "", codeValue: code.value, codeType: code.type, color, image: null, typed: false, photo });
 
   const fromPhoto = async (file: File) => {
     setState("pending");
     setScanning(false);
     try {
       const code = await readCode(file);
-      if (code) return found(code);
+      if (code) return found(code, file);
       setState("notFound");
     } catch {
       setState("scanFailed");
@@ -113,7 +109,7 @@ function ChooseWay({ onDraft }: { onDraft: (draft: Draft) => void }) {
         <DialogTitle className="text-2xl font-bold">{t("title")}</DialogTitle>
         <DialogDescription className="text-base">{t("private")}</DialogDescription>
       </DialogHeader>
-      {scanning && <Scanner onCode={found} />}
+      {scanning && <Scanner onCode={(code) => found(code)} />}
       <div className="grid gap-3">
         {!scanning && (
           <button type="button" className={`${choiceClass} cursor-pointer`} onClick={() => { setState("idle"); setScanning(true); }}>
@@ -121,7 +117,7 @@ function ChooseWay({ onDraft }: { onDraft: (draft: Draft) => void }) {
           </button>
         )}
         <FileButton icon={<ImageIcon />} title={t("photo")} hint={t("photoHint")} disabled={state === "pending"} onFile={fromPhoto} />
-        <button type="button" className={`${choiceClass} cursor-pointer`} onClick={() => onDraft({ id: null, name: "", codeValue: "", codeType: "ean13", color, typed: true })}>
+        <button type="button" className={`${choiceClass} cursor-pointer`} onClick={() => onDraft({ id: null, name: "", codeValue: "", codeType: "ean13", color, image: null, typed: true })}>
           <ChoiceBody icon={<Keyboard />} title={t("manual")} hint={t("manualHint")} />
         </button>
       </div>
@@ -139,6 +135,9 @@ function CardForm({ draft, onSaved }: { draft: Draft; onSaved: (name: string) =>
   const [problem, setProblem] = useState<CardProblem | "name" | "save" | null>(null);
   const [pending, setPending] = useState(false);
   const stores = useId();
+  const [cropping, setCropping] = useState<Blob | null>(null);
+  /** Oříznutá karta v plné velikosti, kdyby bylo potřeba obrázek zmenšit víc. */
+  const [full, setFull] = useState<HTMLCanvasElement | null>(null);
   const codeType = typeChosen ? form.codeType : guessCodeType(form.codeValue.trim());
 
   const submit = async (event: FormEvent) => {
@@ -151,12 +150,26 @@ function CardForm({ draft, onSaved }: { draft: Draft; onSaved: (name: string) =>
     const found = cardProblem({ name, codeType: type, codeValue });
     if (found) return setProblem(found);
     setPending(true);
-    const ok = await saveWalletItem({ kind: "card", id: draft.id ?? newId(), name, codeType: type, codeValue, color: form.color });
+    const card = { kind: "card" as const, id: draft.id ?? newId(), name, codeType: type, codeValue, color: form.color, image: form.image };
+    let ok = await saveWalletItem(card);
+    // Databáze bez poslední migrace má na kartu míň místa, menší obrázek se do ní vejde.
+    if (!ok && full && form.image) ok = await saveWalletItem({ ...card, image: encodeCard(full, CARD_BYTES_SMALL) });
     setPending(false);
     if (ok) onSaved(name);
     else setProblem("save");
   };
   const label = "grid gap-1 font-semibold";
+  if (cropping) {
+    return (
+      <>
+        <DialogHeader className="pr-14 text-left">
+          <DialogTitle className="text-2xl font-bold">{t("look.crop")}</DialogTitle>
+          <DialogDescription className="text-base">{t("look.private")}</DialogDescription>
+        </DialogHeader>
+        <CardCropper file={cropping} background={form.color} onCancel={() => setCropping(null)} onDone={(canvas, image) => { setFull(canvas); setForm({ ...form, image }); setCropping(null); }} />
+      </>
+    );
+  }
 
   return (
     <>
@@ -183,17 +196,40 @@ function CardForm({ draft, onSaved }: { draft: Draft; onSaved: (name: string) =>
             <span className="font-normal text-muted-foreground">{t("card.typeHint")}</span>
           </label>
         )}
-        <fieldset>
-          <legend className="mb-2 font-semibold">{t("card.color")}</legend>
-          <div className="flex flex-wrap gap-2">
-            {cardColors.map((c, i) => (
-              <label key={c} className="relative">
-                <input type="radio" name="color" aria-label={t("card.colorN", { n: i + 1 })} checked={form.color === c} onChange={() => setForm({ ...form, color: c })} className="peer absolute inset-0 size-full cursor-pointer opacity-0" />
-                <span aria-hidden style={{ background: c }} className="block size-11 rounded-md border-4 border-card peer-checked:outline-3 peer-checked:outline-foreground peer-focus-visible:outline-3 peer-focus-visible:outline-ring" />
-              </label>
-            ))}
+        <section className="grid gap-3">
+          <h3 className="text-base font-semibold">{t("look.title")}</h3>
+          <div className="grid items-center gap-4 sm:grid-cols-[12rem_1fr]">
+            <CardFace card={{ ...form, name: form.name.trim() || t("look.sample") }} className="max-w-60" />
+            <div className="grid gap-2">
+              {draft.photo && !form.image && <Button type="button" onClick={() => setCropping(draft.photo!)}><Camera aria-hidden />{t("look.usePhoto")}</Button>}
+              <Button asChild variant="outline" className="relative h-auto min-h-12 cursor-pointer py-2 whitespace-normal focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ring">
+                <label>
+                  <input type="file" accept="image/*" className="absolute inset-0 size-full cursor-pointer opacity-0" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) setCropping(file); }} />
+                  <ImagePlus aria-hidden />{t(form.image ? "look.other" : "look.pick")}
+                </label>
+              </Button>
+              {form.image && <Button type="button" variant="ghost" onClick={() => { setFull(null); setForm({ ...form, image: null }); }}><Trash2 aria-hidden />{t("look.remove")}</Button>}
+            </div>
           </div>
-        </fieldset>
+          <p className="text-[0.9375rem] text-muted-foreground">{t("look.pickHint")}</p>
+        </section>
+        {!form.image && (
+          <fieldset>
+            <legend className="mb-2 font-semibold">{t("card.color")}</legend>
+            <div className="flex flex-wrap gap-2">
+              {cardColors.map((c, i) => (
+                <label key={c} className="relative">
+                  <input type="radio" name="color" aria-label={t("card.colorN", { n: i + 1 })} checked={form.color === c} onChange={() => setForm({ ...form, color: c })} className="peer absolute inset-0 size-full cursor-pointer opacity-0" />
+                  <span aria-hidden style={{ background: c }} className="block size-11 rounded-md border-2 border-input peer-checked:outline-3 peer-checked:outline-offset-2 peer-checked:outline-foreground peer-focus-visible:outline-3 peer-focus-visible:outline-ring" />
+                </label>
+              ))}
+            </div>
+            <label className="mt-3 flex min-h-12 w-fit cursor-pointer items-center gap-3 font-semibold">
+              <input type="color" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value.toLowerCase() })} className="h-12 w-16 cursor-pointer rounded-md border-2 border-input bg-card p-1" />
+              {t("look.anyColor")}
+            </label>
+          </fieldset>
+        )}
         <p role="alert" className="font-semibold text-destructive empty:hidden">{problem && t(`card.problem.${problem}`)}</p>
         <Button type="submit" className="justify-self-start" disabled={pending}>{t("card.save")}</Button>
       </form>

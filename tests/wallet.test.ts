@@ -93,7 +93,7 @@ describe("slevy v cenách", () => {
     expect(sameStore("", "")).toBe(false);
   });
   it("k pokladně dá první obchody ze seznamu", () => {
-    const card: WalletItem = { kind: "card", id: "33333333-3333-4333-8333-333333333333", name: "Albert", codeType: "ean13", codeValue: "2000000000008", color: "#8a1550" };
+    const card: WalletItem = { kind: "card", id: "33333333-3333-4333-8333-333333333333", name: "Albert", codeType: "ean13", codeValue: "2000000000008", color: "#8a1550", image: null };
     const groups = dealsByStore([coupon(), coupon({ used: true, store: "dm" }), card], ["Albert"], today);
     expect(groups.map((g) => g.store)).toEqual(["Albert", "Planeo"]);
   });

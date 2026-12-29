@@ -105,6 +105,12 @@ describe("peněženka a hlasy", () => {
   it("nezašifrovaný text databáze odmítne", async () => {
     await expect(as(ANNA, "insert into wallet_items (id, kind, secret) values (gen_random_uuid(), 'card', '123')")).rejects.toThrow(/check constraint/);
   });
+  it("karta s obrázkem se vejde, neomezený text ne", async () => {
+    const secret = (n: number) => as(BOB, "insert into wallet_items (id, kind, secret) values (gen_random_uuid(), 'card', 'v1.' || repeat('a', $1::int))", [n]);
+    await secret(35_000);
+    await expect(secret(40_000)).rejects.toThrow(/check constraint/);
+    await as(BOB, "delete from wallet_items");
+  });
   it("cizí položku nejde převzít ani přepsat", async () => {
     expect(await as(BOB, "update wallet_items set secret = 'v1.x.y' returning id")).toEqual([]);
     await expect(as(BOB, "insert into wallet_items (id, user_id, kind, secret) values (gen_random_uuid(), $1, 'card', 'v1.a.b')", [ANNA])).rejects.toThrow(/row-level security/);
