@@ -68,6 +68,22 @@ const clean = (text, max) => {
   if (s.length > 4 && s === s.toUpperCase() && /\p{L}{4}/u.test(s)) s = s[0] + s.slice(1).toLowerCase();
   return (s[0]?.toUpperCase() ?? "") + s.slice(1, max);
 };
+/** Hodnoty na 100 g nebo ml: název v databázi, nejvyšší uvěřitelná hodnota, počet desetinných míst. Pořadí čte src/lib/facts.ts. */
+const nutrients = [["energy-kcal", 905, 0], ["proteins", 100, 1], ["carbohydrates", 100, 1], ["sugars", 100, 1], ["fat", 100, 1], ["saturated-fat", 100, 1], ["fiber", 100, 1], ["salt", 100, 2]];
+const packs = [[/plastic|:pet\b|\bpp\b|\bpe\b|polystyrene|polypropylene|plast/, 1], [/glass|\bsklo|sklenic/, 2], [/paper|cardboard|carton|papir/, 4], [/metal|alumin|\bcan\b|steel|tin\b/, 8]];
+/** Živiny, stupeň zpracování NOVA, počet přídatných látek, bio a materiály obalu. null = databáze nic z toho neví. */
+function factsOf(r) {
+  const values = nutrients.map(([name, max, digits]) => {
+    const per = r.nutrition?.find((n) => n.name === name)?.per;
+    return typeof per === "number" && per >= 0 && per <= max ? Number(per.toFixed(digits)) : null;
+  });
+  const nova = [1, 2, 3, 4].includes(r.nova_group) ? r.nova_group : null;
+  // Bez přečteného složení je nula přídatných látek jen prázdný údaj.
+  const additives = r.ingredients_n > 0 && Number.isInteger(r.additives_n) ? r.additives_n : null;
+  const tags = (r.packaging_tags ?? []).join(" ");
+  const all = [...values, nova, additives, r.organic === true ? 1 : 0, packs.reduce((sum, [pattern, bit]) => sum + (pattern.test(tags) ? bit : 0), 0)];
+  return all.some((v) => v) || additives === 0 ? all : null;
+}
 const czechShops = /albert|billa|tesco|lidl|kaufland|penny|globus|coop|makro|\bdm\b|rossmann|teta|rohlik|kosik|hruska|zabka|norma/i;
 
 const rows = readFileSync("katalog-food.json", "utf8").trim().split("\n").map((line) => JSON.parse(line));
@@ -95,7 +111,7 @@ for (const r of rows) {
   const front = ["front_cs", "front_sk", `front_${r.lang}`, "front_en"].map((k) => (r.images ?? []).find((i) => i.key === k)).find(Boolean) ?? r.images?.[0];
   const score = Math.round((Math.log2(1 + scans) * 2 + (local ? 6 : 0) + (ours ? 4 : 0) + (front ? 4 : -4) + (tags.length ? 2 : 0) + ((r.stores_tags ?? []).some((s) => czechShops.test(s)) ? 3 : 0) + (quantity ? 1 : 0) + (known.has(bare(r.code)) ? 2 : 0)) * 10) / 10;
   const grade = "abcde".includes(r.nutriscore_grade ?? "x") ? r.nutriscore_grade : null;
-  out.push({ score, type, row: [r.code, name, brand, quantity, front?.rev ? `${front.key.slice(6)}.${front.rev}` : null, type, r.allergens_tags?.length ? pack(r.allergens_tags) : null, pack(r.traces_tags), grade] });
+  out.push({ score, type, row: [r.code, name, brand, quantity, front?.rev ? `${front.key.slice(6)}.${front.rev}` : null, type, r.allergens_tags?.length ? pack(r.allergens_tags) : null, pack(r.traces_tags), grade, factsOf(r)] });
 }
 out.sort((a, b) => b.score - a.score || a.row[0].localeCompare(b.row[0]));
 const kinds = [...new Map(out.flatMap((o) => (o.type ? [[`${o.type.category} ${o.type.words}`, o.type]] : []))).values()];
@@ -113,5 +129,7 @@ if (out.length < Math.max(3000, before * 0.7)) throw new Error(`Podezřele málo
 const head = JSON.stringify({ date: new Date().toISOString().slice(0, 10), allergens: allergenIds, kinds: kinds.map((k) => [k.category, k.words]), prices });
 writeFileSync("data/katalog.json", `${head.slice(0, -1)},"products":[\n${out.map((o) => JSON.stringify(o.row)).join(",\n")}\n]}\n`);
 console.log(`S cenou ${Object.keys(prices).length} z ${known.size}`);
+const withFacts = (i) => out.filter((o) => o.row[9]?.[i] != null).length;
+console.log(`Živiny ${withFacts(0)}, bílkoviny ${withFacts(1)}, NOVA ${withFacts(8)}, přídatné látky ${withFacts(9)}`);
 console.log(`Výrobků ${out.length} z ${rows.length}, bez druhu ${out.filter((o) => !o.type).length}, bez fotky ${out.filter((o) => !o.row[4]).length}`);
 console.log("Neznámé štítky:", [...unknownTags].sort((a, b) => b[1] - a[1]).slice(0, 90).map(([t, n]) => `${t} ${n}`).join(", "));

@@ -9,7 +9,9 @@ copy (
 ) to 'katalog-ceny.json' (format json);
 copy (
   select code, lang, product_name, brands, quantity, categories_tags, allergens_tags, traces_tags, stores_tags,
-    nutriscore_grade, unique_scans_n, completeness, list_filter(images, lambda i: starts_with(i.key, 'front')) as images
+    nutriscore_grade, nova_group, additives_n, ingredients_n, packaging_tags, list_contains(labels_tags, 'en:organic') as organic,
+    list_transform(list_filter(nutriments, lambda n: n.name in ('energy-kcal', 'proteins', 'carbohydrates', 'sugars', 'fat', 'saturated-fat', 'fiber', 'salt')), lambda n: {'name': n.name, 'per': n."100g"}) as nutrition,
+    unique_scans_n, completeness, list_filter(images, lambda i: starts_with(i.key, 'front')) as images
   from read_parquet('food.parquet')
   -- Co někdo koupil za koruny, to se tu prodává, i když to v databázi chybí.
   where (list_contains(countries_tags, 'en:czech-republic') or ltrim(code, '0') in (select ltrim(code, '0') from read_json('katalog-ceny.json'))) and coalesce(obsolete, false) = false
