@@ -3,7 +3,7 @@
 import { Ban, Minus, Plus, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Plate, Tile } from "@/components/art";
 import { Button } from "@/components/ui/button";
 import { useFoodLabel } from "@/components/use-food-label";
@@ -12,6 +12,7 @@ import { dishArt } from "@/lib/art";
 import { buildShopping, type RawLine, type ShoppingLine } from "@/lib/recipes";
 import { categorySchema } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
+import { SaveRecipe } from "@/features/recipes/save-recipe";
 
 export type Plan = {
   name: string;
@@ -21,13 +22,15 @@ export type Plan = {
   /** Počet, se kterým přehled začne. */
   count: number;
   /** Kdo suroviny navrhl nebo přečetl, když to byla AI. */
-  ai?: "dish" | "page" | "photo";
+  ai?: "dish" | "page" | "photo" | "text";
   products?: boolean;
   recipe?: { url: string; host: string; servings: number | null; foreign: boolean };
+  /** Už uložený recept, znovu ho uložit nejde. */
+  saved?: boolean;
 };
 
 /** Společný přehled surovin pro jídlo, recept z webu i fotku. */
-export function ShoppingPlan({ plan, onAgain }: { plan: Plan; onAgain: () => void }) {
+export function ShoppingPlan({ plan, onAgain, againLabel, children }: { plan: Plan; onAgain: () => void; againLabel?: string; /** Co patří k receptu pod suroviny. */ children?: ReactNode }) {
   const t = useTranslations();
   const format = useFormatter();
   const food = useFoodLabel();
@@ -54,13 +57,15 @@ export function ShoppingPlan({ plan, onAgain }: { plan: Plan; onAgain: () => voi
     setAdded(chosen.length);
   };
 
+  const again = againLabel ?? t("recipe.again");
   if (added !== null) {
     return (
       <section className="grid justify-items-start gap-4">
         <h2 ref={heading} tabIndex={-1} className="outline-none">{t("shop.added", { count: added })}</h2>
         <div className="flex flex-wrap gap-3">
           <Button asChild><Link href="/seznam">{t("shop.openList")}</Link></Button>
-          <Button variant="outline" onClick={onAgain}>{t("recipe.again")}</Button>
+          {!plan.saved && plan.scale !== "none" && <SaveRecipe plan={plan} name={title} />}
+          <Button variant="outline" onClick={onAgain}>{again}</Button>
         </div>
       </section>
     );
@@ -130,7 +135,11 @@ export function ShoppingPlan({ plan, onAgain }: { plan: Plan; onAgain: () => voi
       <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] grid short:static bg-background py-3 sm:justify-items-start lg:bottom-0">
         <Button className="h-13 text-lg" disabled={chosen.length === 0} onClick={add}>{t("shop.addCount", { count: chosen.length })}</Button>
       </div>
-      <Button variant="ghost" className="h-13 justify-self-start" onClick={onAgain}>{t("recipe.again")}</Button>
+      {children}
+      <div className="flex flex-wrap gap-3">
+        {!plan.saved && plan.scale !== "none" && <SaveRecipe plan={plan} name={title} />}
+        <Button variant="ghost" className="h-13" onClick={onAgain}>{again}</Button>
+      </div>
     </section>
   );
 }

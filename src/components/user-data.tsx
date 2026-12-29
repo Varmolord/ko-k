@@ -10,6 +10,7 @@ import { guestStore } from "@/lib/guest-store";
 import { guestWallet } from "@/lib/guest-wallet";
 import { activeList } from "@/lib/active-list";
 import { purchaseLog } from "@/lib/purchase-log";
+import { recipeBook } from "@/lib/recipe-book";
 import { emptyUserData, MAX_LISTS, type Health, type Profile, type UserData, type UserList, type WalletItem } from "@/lib/schemas";
 import { itemActions, newId, storeActions, type ItemActions } from "@/lib/item-actions";
 import { purchaseHistory } from "@/lib/purchase-history";
@@ -69,6 +70,8 @@ type UserDataContext = ItemActions & {
 
 const Context = createContext<UserDataContext | null>(null);
 
+/** Co vzniká v zařízení a s účtem se dorovná: historie nákupů a recepty. */
+const syncedLogs = [purchaseLog, recipeBook];
 const noSubscription = () => () => {};
 const noList = () => null;
 
@@ -124,14 +127,16 @@ export function UserDataProvider({ account, accountsEnabled, realtime, today, ch
   const fresh = account !== null && !account.hasProfile;
   useEffect(() => {
     purchaseHistory.setViewer(userId);
-    purchaseLog.setViewer(userId);
+    for (const log of syncedLogs) log.setViewer(userId);
     if (!userId) return;
     if (fresh) {
       void purchaseHistory.adopt(userId);
-      void purchaseLog.adopt(userId);
+      for (const log of syncedLogs) void log.adopt(userId);
     }
-    void purchaseLog.sync();
-    const retry = () => purchaseLog.pending() && void purchaseLog.sync();
+    for (const log of syncedLogs) void log.sync();
+    const retry = () => {
+      for (const log of syncedLogs) if (log.pending()) void log.sync();
+    };
     window.addEventListener("online", retry);
     const timer = setInterval(retry, 60_000);
     return () => {
@@ -233,7 +238,7 @@ export function UserDataProvider({ account, accountsEnabled, realtime, today, ch
       // Volá se po převodu dat hosta do účtu.
       if (userId) {
         void purchaseHistory.adopt(userId);
-        void purchaseLog.adopt(userId).then(purchaseLog.sync);
+        for (const log of syncedLogs) void log.adopt(userId).then(log.sync);
       }
       setRemote(next);
       store?.replace(next.items, listsAvailable ? next.lists : null);

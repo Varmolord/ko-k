@@ -43,11 +43,12 @@ beforeAll(async () => {
   await as(ANNA, "insert into list_sync default values");
   await as(ANNA, "insert into lists (id, name) values ($1, 'Chata')", [CHATA]);
   await as(ANNA, `insert into purchases (id, bought_on, items) values (gen_random_uuid(), '2026-12-29', '[{"name":"Mléko"}]')`);
+  await as(ANNA, "insert into recipes (id, name, data) values (gen_random_uuid(), 'Bábovka', '{}')");
   await as(ANNA, "select invite_to_list(null, 'nikdo@example.com', null)");
   await as(ANNA, "insert into coupon_votes (coupon_id, worked) values ('feed:1', true)");
 });
 
-const tables = ["profiles", "health_profiles", "consents", "list_items", "wallet_items", "coupon_votes", "list_sync", "lists", "purchases", "list_members"];
+const tables = ["profiles", "health_profiles", "consents", "list_items", "wallet_items", "coupon_votes", "list_sync", "lists", "purchases", "list_members", "recipes"];
 
 describe("RLS", () => {
   it("je zapnuté na každé tabulce", async () => {
@@ -73,7 +74,7 @@ describe("RLS", () => {
       ...["coupon_votes", "health_profiles", "list_items"].map((t) => ({ t, g: "authenticated", p: all })),
       { t: "list_members", g: "authenticated", p: "DELETE,SELECT" },
       { t: "list_sync", g: "authenticated", p: "INSERT,SELECT,UPDATE" },
-      ...["lists", "profiles", "purchases", "wallet_items"].map((t) => ({ t, g: "authenticated", p: all })),
+      ...["lists", "profiles", "purchases", "recipes", "wallet_items"].map((t) => ({ t, g: "authenticated", p: all })),
       { t: "consents", g: "authenticated", p: "SELECT" },
     ].sort((x, y) => x.t.localeCompare(y.t)));
   });
@@ -408,7 +409,7 @@ describe("zpevňující migrace", () => {
       await fresh.exec(all);
       await fresh.exec(all);
       expect(await schema(fresh), `po ${done} migracích`).toEqual(expected);
-      expect((await fresh.query(TRIGGERS)).rows).toHaveLength(6);
+      expect((await fresh.query(TRIGGERS)).rows).toHaveLength(7);
       expect((await fresh.query("select 1 from public.list_items")).rows).toHaveLength(done ? 1 : 0);
       await fresh.close();
     }

@@ -5,6 +5,7 @@ import { emptyOutbox, isEmpty, type ListState } from "./list-sync";
 import { activeList } from "./active-list";
 import { purchaseHistory } from "./purchase-history";
 import { purchaseLog } from "./purchase-log";
+import { recipeBook } from "./recipe-book";
 import { listItemSchema, userListSchema, walletItemSchema } from "./schemas";
 
 const outboxSchema = z.object({ save: z.array(listItemSchema), remove: z.array(z.uuid()) });
@@ -57,5 +58,5 @@ export const sharedLists = {
 export async function clearDevice() {
   closed = true;
   activeList.set(null);
-  await Promise.all([accountRecord.write(null), sharedRecord.write(null), purchaseHistory.clear(), purchaseLog.clear()]);
+  await Promise.all([accountRecord.write(null), sharedRecord.write(null), purchaseHistory.clear(), purchaseLog.clear(), recipeBook.clear()]);
 }

@@ -16,6 +16,7 @@ import { guestStore } from "@/lib/guest-store";
 import { guestWallet } from "@/lib/guest-wallet";
 import { clearDevice } from "@/lib/offline-store";
 import { usePurchases } from "@/components/use-prices";
+import { recipeBook } from "@/lib/recipe-book";
 import { purchaseHistory } from "@/lib/purchase-history";
 import { hasUserData } from "@/lib/schemas";
 
@@ -64,9 +65,10 @@ export function PrivacySection() {
   const { account, data, guest, saveHealth, wallet } = useUserData();
   const history = useSyncExternalStore(purchaseHistory.subscribe, purchaseHistory.get, purchaseHistory.getServer);
   const purchases = usePurchases();
+  const recipes = useSyncExternalStore(recipeBook.subscribe, recipeBook.get, recipeBook.getServer);
   const [cleared, setCleared] = useState(false);
   const comfort = useTranslations("comfort.history");
-  const hasData = hasUserData(account ? data : guest) || wallet.length > 0 || history.length > 0 || purchases.length > 0;
+  const hasData = hasUserData(account ? data : guest) || wallet.length > 0 || history.length > 0 || purchases.length + recipes.length > 0;
   const [marketing, setMarketingState] = useState(account?.marketing ?? false);
   const [findable, setFindableState] = useState<boolean | null>(null);
   const signedIn = account !== null;
@@ -84,7 +86,7 @@ export function PrivacySection() {
   const exportData = () =>
     run(async () => {
       if (!account) {
-        download(JSON.stringify({ exportedAt: new Date().toISOString(), ...guest, wallet, purchases, frequentItems: history }, null, 2));
+        download(JSON.stringify({ exportedAt: new Date().toISOString(), ...guest, wallet, purchases, recipes, frequentItems: history }, null, 2));
         return true;
       }
       const result = await exportAccount();

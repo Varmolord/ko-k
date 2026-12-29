@@ -1,5 +1,6 @@
 import { purchaseHistory } from "./purchase-history";
 import { purchaseLog } from "./purchase-log";
+import { recipeBook } from "./recipe-book";
 import { emptyUserData, userDataSchema, type UserData } from "./schemas";
 
 /** Data hosta zůstávají jen v jeho prohlížeči, na server se neposílají. */
@@ -36,6 +37,7 @@ export const guestStore = {
     if (!data) {
       void purchaseHistory.clearGuest();
       void purchaseLog.clearGuest();
+      void recipeBook.clearGuest();
     }
     const text = data && JSON.stringify(userDataSchema.parse(data));
     memory = null;

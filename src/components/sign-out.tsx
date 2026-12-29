@@ -7,7 +7,10 @@ import { Button } from "@/components/ui/button";
 import { useUserData } from "@/components/user-data";
 import { isEmpty } from "@/lib/list-sync";
 import { purchaseLog } from "@/lib/purchase-log";
+import { recipeBook } from "@/lib/recipe-book";
 import { clearDevice } from "@/lib/offline-store";
+
+const unsaved = () => purchaseLog.pending() || recipeBook.pending();
 
 /** Odhlášení smaže ze zařízení offline kopii. Neuložené změny nejdřív zkusí odeslat. */
 export function SignOut({ variant }: { variant: "outline" | "ghost" }) {
@@ -15,10 +18,10 @@ export function SignOut({ variant }: { variant: "outline" | "ghost" }) {
   const { list } = useUserData();
   const [state, setState] = useState<"idle" | "pending" | "unsaved" | "failed">("idle");
   const click = async () => {
-    if (state !== "unsaved" && list && (!isEmpty(list.state.outbox) || purchaseLog.pending())) {
+    if (state !== "unsaved" && list && (!isEmpty(list.state.outbox) || unsaved())) {
       setState("pending");
-      await Promise.all([list.store.refresh(), purchaseLog.sync()]);
-      if (!isEmpty(list.store.get().outbox) || purchaseLog.pending()) return setState("unsaved");
+      await Promise.all([list.store.refresh(), purchaseLog.sync(), recipeBook.sync()]);
+      if (!isEmpty(list.store.get().outbox) || unsaved()) return setState("unsaved");
     }
     setState("pending");
     try {

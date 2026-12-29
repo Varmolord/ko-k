@@ -20,6 +20,7 @@ import { readCode } from "@/lib/read-code";
 import { findRecipe, parseDish, recipeIds, recipeLines } from "@/lib/recipes";
 import { shrinkImage } from "@/lib/shrink-image";
 import { normalizeText } from "@/lib/text";
+import { MyRecipesLink } from "@/features/recipes/my-recipes-link";
 import { AiNotice, AiProblemMessage, type Problem } from "./ai-messages";
 import { ShoppingPlan, type Plan } from "./shopping-plan";
 
@@ -187,6 +188,7 @@ export function DishMode({ link, photoFirst }: { link: string | null; photoFirst
 
       {!pending && (
         <section className="grid gap-3">
+          <MyRecipesLink />
           {favourites.length > 0 && (
             <>
               <h2>{t("dish.favourites")}</h2>

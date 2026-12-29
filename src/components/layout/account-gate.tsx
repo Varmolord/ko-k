@@ -12,6 +12,7 @@ import { useUserData } from "@/components/user-data";
 import { guestStore } from "@/lib/guest-store";
 import { guestWallet } from "@/lib/guest-wallet";
 import { purchaseLog } from "@/lib/purchase-log";
+import { recipeBook } from "@/lib/recipe-book";
 import { hasUserData } from "@/lib/schemas";
 
 /** Hlídá stavy, ve kterých by obsah aplikace mátl: chybějící souhlas a nedokončený převod. */
@@ -20,7 +21,8 @@ export function AccountGate({ children }: { children: ReactNode }) {
   const { account, guest, guestWalletItems, walletStatus, saveFailed } = useUserData();
   const pathname = usePathname();
   const guestPurchases = useSyncExternalStore(purchaseLog.subscribe, purchaseLog.hasGuestData, () => false);
-  const waiting = account !== null && !account.needsTerms && (hasUserData(guest) || guestPurchases || (walletStatus === "ok" && guestWalletItems.length > 0));
+  const guestRecipes = useSyncExternalStore(recipeBook.subscribe, recipeBook.hasGuestData, () => false);
+  const waiting = account !== null && !account.needsTerms && (hasUserData(guest) || guestPurchases || guestRecipes || (walletStatus === "ok" && guestWalletItems.length > 0));
 
   // Podmínky si musí jít přečíst i ten, kdo je ještě nepřijal.
   if (pathname === "/podminky" || pathname === "/soukromi") return children;

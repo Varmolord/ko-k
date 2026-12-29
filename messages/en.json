@@ -102,7 +102,8 @@
       "craving": "By craving",
       "coupons": "Coupons",
       "profile": "Profile",
-      "history": "History"
+      "history": "History",
+      "recipes": "Recipes"
     },
     "start": {
       "title": "All your shopping in one place",
@@ -982,16 +983,16 @@
     "healthText": "Your allergies and diets will be deleted. Recommendations may then include things you must not eat.",
     "export": "All your data in one JSON file.",
     "exportButton": "Download my data",
-    "delete": "Deleting your account removes your profile, allergies, lists, purchase history, wallet and consent record. This can't be undone.",
+    "delete": "Deleting your account removes your profile, allergies, lists, purchase history, recipes, wallet and consent record. This can't be undone.",
     "deleteButton": "Delete account",
     "deleteTitle": "Really delete your account?",
     "deleteText": "All account data will be deleted. This can't be undone, so download it first if you need it.",
     "deleteWord": "delete",
     "typeWord": "To confirm, type: {word}",
-    "clear": "Your profile, lists, purchase history and wallet are stored in this browser only.",
+    "clear": "Your profile, lists, purchase history, recipes and wallet are stored in this browser only.",
     "clearButton": "Delete data from device",
     "clearTitle": "Delete data from this device?",
-    "clearText": "This removes your profile, allergies, shopping lists, history, cards and deals. It can't be undone.",
+    "clearText": "This removes your profile, allergies, shopping lists, history, recipes, cards and deals. It can't be undone.",
     "cancel": "Cancel",
     "failed": "That didn't work. Try again.",
     "purchases": "Purchase history",
@@ -1038,11 +1039,11 @@
       },
       "guest": {
         "title": "Without an account",
-        "text": "Your profile, lists, purchase history and wallet stay in your browser, the history and wallet encrypted. We don't send them to the server until you create an account or sign in."
+        "text": "Your profile, lists, purchase history, recipes and wallet stay in your browser, the history, recipes and wallet encrypted. We don't send them to the server until you create an account or sign in."
       },
       "data": {
         "title": "What we store with an account",
-        "text": "E-mail, a hashed password, taste profile, shopping lists, purchase history with the prices you enter, encrypted wallet, coupon votes and a record of consents. When you sign in with Google or Apple, also the basic details they pass on, such as your name."
+        "text": "E-mail, a hashed password, taste profile, shopping lists, purchase history with the prices you enter, saved recipes, encrypted wallet, coupon votes and a record of consents. When you sign in with Google or Apple, also the basic details they pass on, such as your name."
       },
       "health": {
         "title": "Allergies and diets",
@@ -1054,7 +1055,7 @@
       },
       "ai": {
         "title": "Artificial intelligence",
-        "text": "When you ask for suggestions, we send your text through Vercel AI Gateway to the model provider (Google, OpenAI as backup), and for ideas also your goals, tastes, likes and dislikes. We never send your name, email, city, allergies or diets. To enforce a daily limit, we keep a hash of guests' network address for a day. The same applies to a photo of a dish, list or shopping, or a screenshot of a product page, when you ask us to read it, and to the text of a recipe page if the ingredients cannot be read another way. We do not store photos. Keep anything private out of them."
+        "text": "When you ask for suggestions, we send your text through Vercel AI Gateway to the model provider (Google, OpenAI as backup), and for ideas also your goals, tastes, likes and dislikes. We never send your name, email, city, allergies or diets. To enforce a daily limit, we keep a hash of guests' network address for a day. The same applies to a photo of a dish, list or shopping, or a screenshot of a product page, when you ask us to read it, and to the text of a recipe page or a recipe you paste if the ingredients cannot be read another way. We do not store photos. Keep anything private out of them."
       },
       "products": {
         "title": "Product data",
@@ -1240,11 +1241,13 @@
       "link": "Paste a store link",
       "linkHint": "Compare the price and add it to the list",
       "dish": "Ingredients for a dish",
-      "dishHint": "Pick a dish or paste a recipe link",
+      "dishHint": "Pick a dish and we'll put the ingredients on your list",
       "craving": "By craving",
       "cravingHint": "Tips based on what you like",
       "photo": "Take a photo",
-      "photoHint": "A dish, a product or a written list"
+      "photoHint": "A dish, a product or a written list",
+      "recipes": "My recipes",
+      "recipesHint": "Save a recipe from a link, photo or text"
     },
     "scan": {
       "hint": "Point at the barcode. The camera image stays on your device.",
@@ -1333,7 +1336,8 @@
     "ai": {
       "dish": "AI suggested this breakdown. Check the ingredients and amounts.",
       "page": "AI read the ingredients from the page. Compare them with the recipe.",
-      "photo": "This is an AI estimate from the photo. Check the items and amounts."
+      "photo": "This is an AI estimate from the photo. Check the items and amounts.",
+      "text": "AI read the ingredients from the text. Compare them with the recipe."
     },
     "source": "Recipe at {host}",
     "servings": "{count, plural, one {The recipe serves #, amounts are recalculated.} other {The recipe serves #, amounts are recalculated.}}",
@@ -1561,5 +1565,66 @@
     "decline": "Decline",
     "joined": "Shared with me",
     "from": "shared by {owner}"
+  },
+  "recipes": {
+    "title": "My recipes",
+    "add": "Add recipe",
+    "empty": "You don't have any recipes yet",
+    "emptyText": "Save a recipe from a link, photo or text. When you want to cook it, one tap puts the ingredients on your list.",
+    "linkHint": "Save a recipe for later",
+    "count": "{count, plural, one {# saved recipe} other {# saved recipes}}",
+    "ingredients": "{count, plural, one {# ingredient} other {# ingredients}}",
+    "search": "Search dishes or ingredients",
+    "nothing": "Nothing like that here.",
+    "forbidden": "Contains something you can't have",
+    "full": "You have 200 saved recipes, there's no room for more.",
+    "save": "Save recipe",
+    "saved": "Recipe saved.",
+    "openSaved": "Open saved recipe",
+    "edit": "Edit recipe",
+    "remove": "Delete recipe",
+    "removed": "Deleted: {name}",
+    "back": "Back to recipes",
+    "cancel": "Cancel",
+    "name": "Name",
+    "servings": "How many servings",
+    "servingsHint": "Leave this empty if you don't know. We'll count in batches.",
+    "lines": "Ingredients",
+    "removeLine": "Remove: {name}",
+    "addLine": "Add an ingredient",
+    "addLineButton": "Add",
+    "lineExample": "200 g flour",
+    "note": "Method and notes",
+    "noteExample": "Anything you want to remember about it",
+    "checkAi": "AI read the ingredients. Check them and their amounts before saving.",
+    "problem": {
+      "name": "Enter a recipe name.",
+      "servings": "Enter the servings as a number from 1 to 100.",
+      "lines": "Add at least one ingredient."
+    },
+    "way": {
+      "link": "From a link",
+      "linkHint": "We'll load the ingredients, the method stays on the original page",
+      "photo": "From a photo",
+      "photoHint": "A cookbook, a note or a finished dish",
+      "text": "From text",
+      "textHint": "Paste a copied recipe or type it in"
+    },
+    "linkLabel": "Recipe link",
+    "textLabel": "Recipe text",
+    "textExample": "Bundt cake\n4 servings\nIngredients\n250 g flour\n3 eggs\nMethod\nMix everything…",
+    "read": "Load recipe",
+    "working": "Loading",
+    "readProblem": {
+      "noRecipe": "We couldn't find any ingredients in it.",
+      "busy": "Too many in a row. Try again in a minute.",
+      "off": "Only AI can read this, and it isn't turned on yet.",
+      "limit": "Today's AI requests are used up. It will work again tomorrow, and an account gives you more.",
+      "failed": "AI didn't answer. Try again in a moment.",
+      "unreadable": "This picture can't be opened. Try another one."
+    },
+    "nextLink": "Try copying the recipe and pasting it as text, or take a photo.",
+    "nextRead": "Add the heading Ingredients with each ingredient on its own line below it. We can read that without AI.",
+    "privacy": "Only you can see your recipes. We don't keep the photo, only what we read from it."
   }
 }

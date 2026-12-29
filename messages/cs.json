@@ -102,7 +102,8 @@
       "craving": "Podle chuti",
       "coupons": "Kupóny",
       "profile": "Profil",
-      "history": "Historie"
+      "history": "Historie",
+      "recipes": "Recepty"
     },
     "start": {
       "title": "Nákupy pohromadě",
@@ -982,16 +983,16 @@
     "healthText": "Alergie a diety se smažou. Doporučení pak můžou obsahovat i to, co jíst nesmíš.",
     "export": "Všechna tvoje data v jednom souboru JSON.",
     "exportButton": "Stáhnout moje data",
-    "delete": "Smazáním účtu zmizí profil, alergie, seznamy, historie nákupů, peněženka i záznam souhlasů. Nejde to vrátit.",
+    "delete": "Smazáním účtu zmizí profil, alergie, seznamy, historie nákupů, recepty, peněženka i záznam souhlasů. Nejde to vrátit.",
     "deleteButton": "Smazat účet",
     "deleteTitle": "Opravdu smazat účet?",
     "deleteText": "Smažou se všechna data účtu. Vrátit to nepůjde, případně si je nejdřív stáhni.",
     "deleteWord": "smazat",
     "typeWord": "Pro potvrzení napiš: {word}",
-    "clear": "Profil, seznamy, historie nákupů a peněženka jsou jen v tomhle prohlížeči.",
+    "clear": "Profil, seznamy, historie nákupů, recepty a peněženka jsou jen v tomhle prohlížeči.",
     "clearButton": "Smazat data ze zařízení",
     "clearTitle": "Smazat data ze zařízení?",
-    "clearText": "Zmizí profil, alergie, nákupní seznamy, historie i karty a slevy. Nejde to vrátit.",
+    "clearText": "Zmizí profil, alergie, nákupní seznamy, historie, recepty i karty a slevy. Nejde to vrátit.",
     "cancel": "Zrušit",
     "failed": "Nepovedlo se to. Zkus to znovu.",
     "purchases": "Historie nákupů",
@@ -1038,11 +1039,11 @@
       },
       "guest": {
         "title": "Bez účtu",
-        "text": "Profil, seznamy, historie nákupů i peněženka zůstávají jen v tvém prohlížeči, historie a peněženka zašifrované. Na server je neposíláme, dokud si nezaložíš účet nebo se nepřihlásíš."
+        "text": "Profil, seznamy, historie nákupů, recepty i peněženka zůstávají jen v tvém prohlížeči, historie, recepty a peněženka zašifrované. Na server je neposíláme, dokud si nezaložíš účet nebo se nepřihlásíš."
       },
       "data": {
         "title": "Co ukládáme s účtem",
-        "text": "E-mail, zašifrovaný otisk hesla, chuťový profil, nákupní seznamy, historii nákupů s cenami, které zadáš, zašifrovanou peněženku, hlasy u kupónů a záznam souhlasů. Při přihlášení přes Google nebo Apple také základní údaje, které nám předají, například jméno."
+        "text": "E-mail, zašifrovaný otisk hesla, chuťový profil, nákupní seznamy, historii nákupů s cenami, které zadáš, uložené recepty, zašifrovanou peněženku, hlasy u kupónů a záznam souhlasů. Při přihlášení přes Google nebo Apple také základní údaje, které nám předají, například jméno."
       },
       "health": {
         "title": "Alergie a diety",
@@ -1054,7 +1055,7 @@
       },
       "ai": {
         "title": "Umělá inteligence",
-        "text": "Když si necháš poradit, pošleme přes Vercel AI Gateway poskytovateli modelu (Google, záložně OpenAI) tvůj text a u tipů také cíle, chutě a to, co máš a nemáš rád. Jméno, e-mail, město, alergie ani diety neposíláme. Kvůli dennímu limitu si u hostů na den pamatujeme otisk adresy zařízení. Stejnou cestou jde fotka jídla, seznamu, nákupu nebo snímek stránky s produktem, když je necháš přečíst, a text stránky s receptem, pokud z ní suroviny nejde přečíst jinak. Fotky neukládáme. Nefoť na ně nic soukromého."
+        "text": "Když si necháš poradit, pošleme přes Vercel AI Gateway poskytovateli modelu (Google, záložně OpenAI) tvůj text a u tipů také cíle, chutě a to, co máš a nemáš rád. Jméno, e-mail, město, alergie ani diety neposíláme. Kvůli dennímu limitu si u hostů na den pamatujeme otisk adresy zařízení. Stejnou cestou jde fotka jídla, seznamu, nákupu nebo snímek stránky s produktem, když je necháš přečíst, a text stránky s receptem nebo vložený text receptu, pokud z něj suroviny nejde přečíst jinak. Fotky neukládáme. Nefoť na ně nic soukromého."
       },
       "products": {
         "title": "Data o produktech",
@@ -1240,11 +1241,13 @@
       "link": "Vložit odkaz z obchodu",
       "linkHint": "Porovnáš cenu a přidáš na seznam",
       "dish": "Suroviny na jídlo",
-      "dishHint": "Vyber jídlo nebo vlož odkaz na recept",
+      "dishHint": "Vyber jídlo a dáme suroviny na seznam",
       "craving": "Podle chuti",
       "cravingHint": "Poradíme podle toho, co máš v oblibě",
       "photo": "Vyfotit",
-      "photoHint": "Jídlo, produkt nebo psaný seznam"
+      "photoHint": "Jídlo, produkt nebo psaný seznam",
+      "recipes": "Moje recepty",
+      "recipesHint": "Ulož recept z odkazu, fotky nebo textu"
     },
     "scan": {
       "hint": "Namiř na čárový kód. Obraz z kamery zůstává v zařízení.",
@@ -1333,7 +1336,8 @@
     "ai": {
       "dish": "Tenhle rozpis navrhla AI. Zkontroluj suroviny i množství.",
       "page": "Suroviny přečetla ze stránky AI. Porovnej je s receptem.",
-      "photo": "Tohle je odhad AI z fotky. Zkontroluj položky i množství."
+      "photo": "Tohle je odhad AI z fotky. Zkontroluj položky i množství.",
+      "text": "Suroviny přečetla z textu AI. Porovnej je s receptem."
     },
     "source": "Recept na {host}",
     "servings": "{count, plural, one {Recept je na # porci, množství jsme přepočítali.} few {Recept je na # porce, množství jsme přepočítali.} other {Recept je na # porcí, množství jsme přepočítali.}}",
@@ -1561,5 +1565,66 @@
     "decline": "Odmítnout",
     "joined": "Sdílené se mnou",
     "from": "sdílí {owner}"
+  },
+  "recipes": {
+    "title": "Moje recepty",
+    "add": "Přidat recept",
+    "empty": "Zatím tu nemáš žádný recept",
+    "emptyText": "Ulož si recept z odkazu, fotky nebo textu. Až ho budeš chtít vařit, dáš suroviny na seznam jedním ťuknutím.",
+    "linkHint": "Ulož si recept na potom",
+    "count": "{count, plural, one {# uložený recept} few {# uložené recepty} other {# uložených receptů}}",
+    "ingredients": "{count, plural, one {# surovina} few {# suroviny} other {# surovin}}",
+    "search": "Hledat jídlo nebo surovinu",
+    "nothing": "Nic takového tu nemáš.",
+    "forbidden": "Něco z něj nesmíš",
+    "full": "Máš uložených 200 receptů, víc se jich nevejde.",
+    "save": "Uložit recept",
+    "saved": "Recept je uložený.",
+    "openSaved": "Otevřít uložený recept",
+    "edit": "Upravit recept",
+    "remove": "Smazat recept",
+    "removed": "Smazáno: {name}",
+    "back": "Zpět na recepty",
+    "cancel": "Zrušit",
+    "name": "Název",
+    "servings": "Na kolik porcí je",
+    "servingsHint": "Když to nevíš, nech pole prázdné. Budeme počítat na dávky.",
+    "lines": "Suroviny",
+    "removeLine": "Odebrat: {name}",
+    "addLine": "Přidat surovinu",
+    "addLineButton": "Přidat",
+    "lineExample": "200 g mouky",
+    "note": "Postup a poznámky",
+    "noteExample": "Co si chceš k receptu pamatovat",
+    "checkAi": "Suroviny četla AI. Než recept uložíš, zkontroluj je i s množstvím.",
+    "problem": {
+      "name": "Napiš název receptu.",
+      "servings": "Počet porcí napiš číslem od 1 do 100.",
+      "lines": "Přidej aspoň jednu surovinu."
+    },
+    "way": {
+      "link": "Z odkazu",
+      "linkHint": "Suroviny načteme, postup najdeš na původní stránce",
+      "photo": "Z fotky",
+      "photoHint": "Kuchařka, papírek nebo hotové jídlo",
+      "text": "Z textu",
+      "textHint": "Vlož zkopírovaný recept, nebo ho napiš"
+    },
+    "linkLabel": "Odkaz na recept",
+    "textLabel": "Text receptu",
+    "textExample": "Bábovka\n4 porce\nSuroviny\n250 g mouky\n3 vejce\nPostup\nVšechno smíchej…",
+    "read": "Načíst recept",
+    "working": "Načítám",
+    "readProblem": {
+      "noRecipe": "Suroviny jsme v tom nenašli.",
+      "busy": "Moc rychle po sobě. Za minutu to půjde znovu.",
+      "off": "Tohle umí přečíst jen AI a ta zatím není zapnutá.",
+      "limit": "Dnešní počet dotazů na AI je vyčerpaný. Zítra to půjde znovu, s účtem jich máš víc.",
+      "failed": "AI teď neodpověděla. Zkus to za chvíli znovu.",
+      "unreadable": "Tenhle obrázek nejde otevřít. Zkus jiný."
+    },
+    "nextLink": "Zkus recept zkopírovat a vložit jako text, nebo ho vyfoť.",
+    "nextRead": "Napiš do textu nadpis Suroviny a pod něj každou surovinu na zvláštní řádek. To přečteme i bez AI.",
+    "privacy": "Recepty vidíš jen ty. Fotku neukládáme, jen to, co z ní přečteme."
   }
 }
