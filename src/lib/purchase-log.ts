@@ -40,7 +40,8 @@ async function run() {
     method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", signal: AbortSignal.timeout(12_000),
     body: JSON.stringify({ user, clear: sent.cleared, save: sent.items.filter((p) => sent.unsent.includes(p.id)), remove: sent.removed }),
   });
-  if (!response.ok) return;
+  // Nepřečtená odpověď by držela spojení otevřené.
+  if (!response.ok) return void (await response.body?.cancel());
   const { purchases } = purchaseReplySchema.parse(await response.json());
   if (record.viewer() !== user) return;
   await record.change((now) => {

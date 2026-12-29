@@ -23,6 +23,8 @@ export function listTransport(list: z.infer<typeof syncRequestSchema>["list"]): 
       method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
       body: JSON.stringify({ list, ...outbox }), signal: AbortSignal.timeout(12_000),
     });
+    // Nepřečtená odpověď by držela spojení otevřené.
+    if (!response.ok) await response.body?.cancel();
     // Výpadek serveru se chová jako výpadek sítě: změny počkají.
     if (response.status >= 500 || response.status === 429) throw new Error("nedostupné");
     if (!response.ok) return { ok: false, gone: response.status === 410 };
