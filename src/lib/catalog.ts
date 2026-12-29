@@ -46,7 +46,7 @@ export function createCatalog(input: unknown) {
       return index.flatMap(({ p, name, brand, kind }, i) => {
         // Slovo se počítá, ať je v názvu, ve značce, nebo podle druhu ("máslo" najde i "Jihočeské" od Madety).
         const score = Math.max(matchScore(q, name), matchScore(q, [...name, ...brand, ...kind]) * 0.7, matchScore(q, [...brand, ...name]) * 0.9);
-        const sameKind = q.some((w) => kind.some((k) => k === w)) ? 6 : 0;
+        const sameKind = q.some((w) => kind.includes(w)) ? 6 : q.some((w) => w.length > 2 && kind.some((k) => k.startsWith(w))) ? 3 : 0;
         return score ? [{ p, score: score + sameKind - i / products.length * 6 }] : [];
       }).sort((a, b) => b.score - a.score).slice(offset, offset + limit).map((f) => toProduct(f.p));
     },

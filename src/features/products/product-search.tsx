@@ -39,7 +39,7 @@ export function ProductSearch({ query, onAdd }: { query: string; onAdd: (name: s
   return (
     <section aria-label={t("search.label", { query: wanted })} className="grid gap-3 rounded-lg bg-card p-3 sm:p-4">
       {simple.length > 0 && (
-        <ul className="flex flex-wrap gap-2">
+        <ul className="-mx-3 flex gap-2 overflow-x-auto px-3 py-1 [scrollbar-width:none] sm:-mx-4 sm:px-4 *:shrink-0">
           {simple.map((s) => (
             <li key={s.name} className="max-w-full">
               <button type="button" aria-label={t("catalog.add", { name: s.name })} onClick={() => onAdd(s.name, s.category)} className="flex min-h-12 max-w-full items-center gap-2 rounded-full bg-secondary py-1 pr-3 pl-1.5 text-left font-semibold hover:bg-accent">

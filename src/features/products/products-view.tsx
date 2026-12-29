@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Tile } from "@/components/art";
 import { Button } from "@/components/ui/button";
-import { Choice, ChoiceGroup } from "@/components/ui/choice";
+import { Choice } from "@/components/ui/choice";
 import { Input } from "@/components/ui/input";
 import { useListSteps } from "@/components/use-list-steps";
 import { useUserData } from "@/components/user-data";
@@ -107,12 +107,13 @@ function Department({ department, kinds, onAdd }: { department: Category; kinds:
         <section className="grid gap-4">
           <h2>{t("catalog.real")}</h2>
           {kinds.length > 1 && (
-            <div className="-mx-4 overflow-x-auto px-4 py-1 [scrollbar-width:none] lg:mx-0 lg:px-0">
-              <ChoiceGroup legend={t("catalog.kind")}>
+            <fieldset className="-mx-4 min-w-0 overflow-x-auto px-4 py-1 [scrollbar-width:none]">
+              <legend className="sr-only">{t("catalog.kind")}</legend>
+              <div className="flex gap-2 *:max-w-none *:shrink-0 lg:flex-wrap">
                 <Choice type="radio" name="druh" checked={kind === null} onChange={() => setKind(null)}>{t("catalog.any")}</Choice>
                 {[...kinds].sort((a, b) => b.count - a.count).map((k) => <Choice key={k.id} type="radio" name="druh" checked={kind === k.id} onChange={() => setKind(k.id)}>{k.name.charAt(0).toUpperCase() + k.name.slice(1).replace("/", ", ")}</Choice>)}
-              </ChoiceGroup>
-            </div>
+              </div>
+            </fieldset>
           )}
           <p role="status" className="empty:hidden">{products.length ? "" : t(status === "loading" ? "search.loading" : status === "failed" ? "catalog.failed" : "catalog.none")}</p>
           <CatalogList products={products} grid onAdd={onAdd} />
