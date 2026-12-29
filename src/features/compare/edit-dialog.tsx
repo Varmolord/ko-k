@@ -11,6 +11,8 @@ import { compareItemSchema, durabilityUnits, type CompareItem } from "@/lib/sche
 
 const text = (n: number | null | undefined) => (n == null ? "" : String(n).replace(".", ","));
 
+const MATERIAL = "Materiál";
+
 /** Doplnění a oprava údajů. Co uživatel změní, se v tabulce označí jako zadané ručně. */
 export function EditDialog({ item, isNew, note, onSave, onClose }: {
   item: CompareItem; isNew?: boolean; /** Upozornění místo běžné nápovědy. */ note?: string; onSave: (item: CompareItem) => void; onClose: () => void;
@@ -20,7 +22,7 @@ export function EditDialog({ item, isNew, note, onSave, onClose }: {
   const [form, setForm] = useState({
     name: item.name, store: item.store ?? "", price: text(item.price), amount: text(item.amount?.value), unit: item.amount?.unit ?? "g",
     stars: item.quality === null ? "" : text(Math.round(item.quality / 2) / 10), nutriscore: item.nutriscore ?? "",
-    durability: text(item.durability?.value), durabilityUnit: item.durability?.unit ?? "hours", warranty: text(item.warranty),
+    durability: text(item.durability?.value), durabilityUnit: item.durability?.unit ?? "hours", warranty: text(item.warranty), material: item.extra.find((e) => e.name === MATERIAL)?.value ?? "",
   });
   const [error, setError] = useState(false);
   const field = (key: keyof typeof form) => ({
@@ -42,6 +44,7 @@ export function EditDialog({ item, isNew, note, onSave, onClose }: {
       nutriscore: form.nutriscore || null,
       durability: durability === null ? null : { value: durability, unit: form.durabilityUnit },
       warranty: positive(form.warranty),
+      extra: [...(form.material.trim() ? [{ name: MATERIAL, value: form.material.trim().slice(0, 100) }] : []), ...item.extra.filter((e) => e.name !== MATERIAL)].slice(0, 40),
     };
     const parsed = compareItemSchema.safeParse(next);
     if (!parsed.success) return setError(true);
@@ -69,6 +72,7 @@ export function EditDialog({ item, isNew, note, onSave, onClose }: {
         <form onSubmit={save} noValidate className="grid gap-4">
           <label className={row}>{t("edit.name")}<Input {...field("name")} maxLength={120} className="font-normal" /></label>
           <label className={row}>{t("edit.store")}<Input {...field("store")} maxLength={60} className="font-normal" /><span className="font-normal text-muted-foreground">{t("edit.storeHint")}</span></label>
+          {!item.facts && item.source !== "off" && <label className={row}>{t("material")}<Input {...field("material")} maxLength={100} placeholder={t("edit.materialExample")} className="font-normal" /></label>}
           <div className="grid grid-cols-2 gap-4">
             <label className={row}>{t("edit.price")}<Input {...field("price")} inputMode="decimal" className="font-normal" /></label>
             <label className={row}>{t("edit.stars")}<Input {...field("stars")} inputMode="decimal" className="font-normal" /></label>

@@ -4,6 +4,7 @@ import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { MaterialAdvice } from "@/components/material-advice";
 import { Tile } from "@/components/art";
 import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/ui/choice";
@@ -68,6 +69,7 @@ function Results({ query, onAdd }: { query: string; onAdd: (name: string, catego
   const { products, more, status, loadMore } = useCatalog({ q: query });
   return (
     <div className="grid gap-3">
+      <MaterialAdvice query={query} compare />
       <p role="status" className="empty:hidden">{products.length ? "" : t(status === "loading" ? "search.loading" : status === "failed" ? "catalog.failed" : "catalog.none")}</p>
       <CatalogList products={products} layout="grid" onAdd={onAdd} />
       {more && <Button variant="outline" className="justify-self-start" onClick={loadMore}>{t("catalog.more")}</Button>}

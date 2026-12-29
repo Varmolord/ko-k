@@ -54,10 +54,10 @@ export function HomeView() {
         <JoinedLists />
         <ListDeals />
         <ExpiringDeals />
-        {!profile.onboardedAt && (
-          <Link href="/pruvodce" className="flex items-center gap-4 rounded-lg bg-card p-4 hover:bg-accent">
+        {(!profile.onboardedAt || !profile.goals.length) && (
+          <Link href={profile.onboardedAt ? "/pruvodce?sekce=goals" : "/pruvodce"} className="flex items-center gap-4 rounded-lg bg-card p-4 hover:bg-accent">
             <Sparkles className="size-7 shrink-0 text-primary" aria-hidden />
-            <span className="min-w-0 flex-1"><strong className="block">{t("tastes")}</strong><span className="text-muted-foreground">{t("tastesHint")}</span></span>
+            <span className="min-w-0 flex-1"><strong className="block">{t("goal")}</strong><span className="text-muted-foreground">{t("goalHint")}</span></span>
             <ChevronRight className="size-6 shrink-0 text-primary" aria-hidden />
           </Link>
         )}

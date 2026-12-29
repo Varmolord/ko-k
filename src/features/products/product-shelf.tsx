@@ -2,13 +2,14 @@
 
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Tile } from "@/components/art";
 import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/ui/choice";
 import { useListSteps } from "@/components/use-list-steps";
 import { useUserData } from "@/components/user-data";
+import { isFoodGoal } from "@/lib/goals";
 import { shelves } from "@/lib/shelves";
 import { CatalogList } from "./catalog-list";
 import { SourceNote } from "./source-note";
@@ -28,7 +29,11 @@ const onCalm = (notify: () => void) => {
  */
 export function ProductShelf() {
   const t = useTranslations("product.shelf");
-  const steps = useListSteps(useUserData());
+  const user = useUserData();
+  const steps = useListSteps(user);
+  const goalName = useTranslations("profile.goal");
+  const format = useFormatter();
+  const goals = user.data.profile.goals.filter(isFoodGoal);
   const still = useSyncExternalStore(onCalm, () => window.matchMedia(calm).matches, () => true);
   const [at, setAt] = useState(0);
   /** null = člověk si zatím nevybral. */
@@ -75,7 +80,7 @@ export function ProductShelf() {
       onFocus={() => setFocused(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}
     >
       <div className="flex items-center justify-between gap-3">
-        <h2>{t("title")}</h2>
+        <div className="min-w-0"><h2>{t("title")}</h2>{goals.length > 0 && <p className="text-muted-foreground">{t("byGoal", { list: format.list(goals.map((g) => goalName(g))) })}</p>}</div>
         <div className="flex gap-1">
           <Button variant="ghost" size="icon" aria-label={t(runs ? "pause" : "play")} onClick={() => setPlaying(!runs)}>{runs ? <Pause aria-hidden /> : <Play aria-hidden />}</Button>
           <Button variant="ghost" size="icon" className="max-lg:hidden" aria-label={t("back")} onClick={() => slide(-1)}><ChevronLeft aria-hidden /></Button>

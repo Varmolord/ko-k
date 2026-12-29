@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { findSimilar } from "@/app/porovnavac/actions";
 import { Button } from "@/components/ui/button";
-import { toCompared } from "@/lib/compare-item";
+import { useUserData } from "@/components/user-data";
+import { byGoal, toCompared } from "@/lib/compare-item";
 import { useDeals } from "@/components/use-deals";
 import type { CompareItem } from "@/lib/schemas";
 import { findAlternatives } from "@/lib/scoring";
@@ -18,21 +19,24 @@ export function Alternatives({ base, others, onAdd }: { base: CompareItem; other
   const cells = useItemFormat();
   const { withDeal } = useDeals();
   const conflictsOf = useConflicts();
-  const { category } = base;
-  const [similar, setSimilar] = useState<CompareItem[] | null | "loading">(category ? "loading" : []);
+  const { data: { profile: { goals: chosen } } } = useUserData();
+  const { category, key } = base;
+  const findable = category !== null || base.source === "off";
+  const [similar, setSimilar] = useState<CompareItem[] | null | "loading">(findable ? "loading" : []);
 
   useEffect(() => {
-    if (!category) return;
+    if (!findable) return;
     let active = true;
-    findSimilar(category).catch(() => null).then((found) => active && setSimilar(found));
+    findSimilar(category, key, chosen).catch(() => null).then((found) => active && setSimilar(found));
     return () => {
       active = false;
     };
-  }, [category]);
+  }, [category, key, findable, chosen]);
 
   const pool = [...others, ...(Array.isArray(similar) ? similar : [])].filter((i, index, all) => i.key !== base.key && all.findIndex((x) => x.key === i.key) === index);
   const safe = pool.filter((i) => conflictsOf(i).length === 0);
-  const found = findAlternatives([base, ...safe].map(withDeal).map(toCompared), base.key);
+  const goals = byGoal([base, ...safe], chosen) ? chosen : null;
+  const found = findAlternatives([base, ...safe].map(withDeal).map((i) => toCompared(i, goals)), base.key);
   const noPrice = base.price === null;
 
   return (
@@ -41,7 +45,7 @@ export function Alternatives({ base, others, onAdd }: { base: CompareItem; other
       <div role="status" className="max-w-prose empty:hidden">
         {similar === "loading" && t("alt.loading")}
         {similar === null && t("alt.failed")}
-        {!category && others.length === 0 && t("alt.onlyFood")}
+        {!findable && others.length === 0 && t("alt.onlyFood")}
         {safe.length < pool.length && <p className="font-semibold text-destructive">{t("alt.hidden", { count: pool.length - safe.length })}</p>}
       </div>
       <dl className="rounded-lg bg-card px-5">
@@ -58,7 +62,7 @@ export function Alternatives({ base, others, onAdd }: { base: CompareItem; other
                   <p className="font-display text-xl font-bold break-words">{item.name}</p>
                   <p>
                     {[item.brand, item.price !== null && cells.price(item), item.price !== null && item.amount && cells.unit(item),
-                      found.by && toCompared(item)[found.by] !== null && cells[found.by](item)].filter(Boolean).join(", ")}
+                      found.by && toCompared(item, goals)[found.by] !== null && (found.by === "composition" ? cells.composition(item, goals) : cells.quality(item))].filter(Boolean).join(", ")}
                   </p>
                   {original && item.price !== original.price && <p className="font-semibold text-positive">{t("dealApplied", { price: cells.price(original) })}</p>}
                   {item.inStock === false && <p className="font-semibold text-destructive">{t("soldOut")}</p>}

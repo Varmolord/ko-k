@@ -3,6 +3,7 @@
 import { Search, Scale } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { foodDetails } from "@/app/porovnavac/actions";
 import { ModeNav } from "@/components/mode-nav";
 import { Button } from "@/components/ui/button";
 import { useUserData } from "@/components/user-data";
@@ -24,8 +25,13 @@ export function CompareView({ mode, shared }: { mode: "compare" | "better"; shar
     title: t(`mode.${key}`), hint: t(`mode.${key}Hint`),
   }));
 
-  const add = (added: CompareItem[]) =>
+  const add = (added: CompareItem[]) => {
     setItems((all) => [...all, ...added.filter((a) => !all.some((i) => i.key === a.key))].slice(0, MAX));
+    // Úplné složení a živiny má až detail. Než dorazí, porovnává se s tím, co už víme.
+    for (const { key } of added.filter((a) => a.source === "off")) {
+      void foodDetails(key).catch(() => null).then((d) => d && setItems((all) => all.map((i) => (i.key === key ? { ...i, ...d, category: d.category ?? i.category, nutriscore: i.manual.includes("composition") ? i.nutriscore : d.nutriscore } : i))));
+    }
+  };
   const missing = mode === "compare" ? 2 - items.length : 1 - items.length;
 
   return (

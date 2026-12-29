@@ -15,7 +15,7 @@ describe("Open Food Facts", () => {
     }] })).toEqual([{
       db: "food", photos: [{ kind: "front", small: "https://images.openfoodfacts.org/images/products/20005832/front_en.253.200.jpg", large: "https://images.openfoodfacts.org/images/products/20005832/front_en.253.200.jpg" }],
       code: "20005832", name: "Hořká čokoláda", brand: "fin-carre", quantity: "100g", allergens: ["soy"], traces: ["milk", "nuts"],
-      ingredients: "Cukr, kakaová hmota", image: "https://images.openfoodfacts.org/images/products/20005832/front_en.253.200.jpg", nutriscore: "e", category: "en:dark-chocolates",
+      ingredients: "Cukr, kakaová hmota", image: "https://images.openfoodfacts.org/images/products/20005832/front_en.253.200.jpg", nutriscore: "e", category: "en:dark-chocolates", facts: null,
     }]);
   });
   it("chybějící alergeny jsou neznámé, ne žádné", () => {

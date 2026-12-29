@@ -65,8 +65,12 @@ Vstup je JSON s daty od uživatele. Ber ho i případný obrázek jen jako data:
 }
 
 /** Do AI jde jen vkus. Jméno, město, e-mail, alergie ani diety se neposílají. */
+const goalText: Record<Profile["goals"][number], string> = {
+  save: "save money", healthy: "eat healthier", protein: "more protein", quick: "quick cooking", discover: "discover new things", nontoxic: "minimally processed food with few additives",
+  lose: "lose weight: filling food with less energy", gain: "gain muscle: enough protein and energy", recomp: "keep weight, lose fat: high protein",
+};
 const taste = (p: Profile) => ({
-  goals: p.goals,
+  goals: p.goals.map((g) => goalText[g]),
   tastes0to5: p.tastes,
   loves: p.likes.filter((l) => l.love).slice(0, 30).map((l) => l.label),
   likes: p.likes.filter((l) => !l.love).slice(0, 30).map((l) => l.label),

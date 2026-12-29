@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEven
 import { addProduct, readProductShot, type AddResult } from "@/app/porovnavac/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useUserData } from "@/components/user-data";
 import { findLink } from "@/lib/find-link";
 import { FileButton } from "@/features/wallet/file-button";
 import { emptyItem } from "@/lib/compare-item";
@@ -31,6 +32,7 @@ export function AddProduct({ label, taken, shared, onAdd }: {
 }) {
   const t = useTranslations("compare");
   const product = useTranslations("product");
+  const { data } = useUserData();
   const id = useId();
   const [text, setText] = useState(shared ?? "");
   const [pasteFailed, setPasteFailed] = useState(false);
@@ -55,7 +57,7 @@ export function AddProduct({ label, taken, shared, onAdd }: {
     setPending(true);
     setResult(null);
     setShot("idle");
-    const answer = await addProduct(text).catch((): AddResult => ({ type: "problem", problem: "unreachable" }));
+    const answer = await addProduct(text, data.profile.goals).catch((): AddResult => ({ type: "problem", problem: "unreachable" }));
     setPending(false);
     if (answer.type === "item") done(answer.item);
     else setResult(answer);

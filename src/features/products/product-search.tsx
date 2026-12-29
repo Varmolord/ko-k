@@ -7,6 +7,8 @@ import { useState, useSyncExternalStore } from "react";
 import { Tile } from "@/components/art";
 import { Button } from "@/components/ui/button";
 import { useUserData } from "@/components/user-data";
+import { MaterialAdvice } from "@/components/material-advice";
+import { brandFor } from "@/lib/goals";
 import { categoryFor } from "@/lib/art";
 import { healthConflicts, isDisliked } from "@/lib/frequent";
 import { purchaseHistory } from "@/lib/purchase-history";
@@ -35,9 +37,13 @@ export function ProductSearch({ query, onAdd }: { query: string; onAdd: (name: s
     const { allergens, diets } = healthConflicts(name, health);
     return allergens.length + diets.length === 0 && !isDisliked(name, profile.dislikes);
   };
-  const simple = suggestGoods(wanted, locale, history, 10).filter(allowed).slice(0, 4);
+  const simple = suggestGoods(wanted, locale, history, 10).filter(allowed).slice(0, 4).flatMap((s) => {
+    const brand = brandFor(s.name, profile.brands);
+    return brand ? [{ ...s, name: `${s.name}, ${brand}`.slice(0, 80) }, s] : [s];
+  });
   return (
     <section aria-label={t("search.label", { query: wanted })} className="grid gap-3 rounded-lg bg-card p-3 sm:p-4">
+      <MaterialAdvice query={wanted} compare />
       {simple.length > 0 && (
         <ul className="-mx-3 flex gap-2 overflow-x-auto px-3 py-1 [scrollbar-width:none] sm:-mx-4 sm:px-4 *:shrink-0">
           {simple.map((s) => (

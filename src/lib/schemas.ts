@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { factsSchema } from "./facts";
 
 export const tasteSchema = z.enum(["sweet", "salty", "sour", "bitter", "umami", "spicy"]);
 export type Taste = z.infer<typeof tasteSchema>;
@@ -46,8 +47,13 @@ export const foodIdeaSchema = z.object({
 });
 export type FoodIdea = z.infer<typeof foodIdeaSchema>;
 
-export const goalSchema = z.enum(["save", "healthy", "protein", "quick", "discover"]);
+export const goalSchema = z.enum(["save", "healthy", "protein", "quick", "discover", "nontoxic", "lose", "gain", "recomp"]);
 export type Goal = z.infer<typeof goalSchema>;
+
+/** "Hrášek" od "Bonduelle". */
+export const brandChoiceSchema = z.object({ item: z.string().trim().min(1).max(40), brand: z.string().trim().min(1).max(40) });
+export type BrandChoice = z.infer<typeof brandChoiceSchema>;
+export const MAX_BRANDS = 50;
 
 /** Věc z "mám rád" nebo "nemám rád". U jídla nese i hlavní surovinu, kterou uživatel potvrdil. */
 export const foodEntrySchema = z.object({
@@ -66,7 +72,8 @@ export const profileSchema = z.object({
   nickname: z.string().trim().max(60).nullable(),
   language: z.enum(["cs", "en"]).nullable(),
   city: z.string().trim().max(80).nullable(),
-  goals: z.array(goalSchema).max(5),
+  goals: z.array(goalSchema).max(9),
+  brands: z.array(brandChoiceSchema).max(MAX_BRANDS).default([]),
   /** Chuť bez hodnocení v záznamu chybí, nedoplňuje se střední hodnotou. */
   tastes: z.partialRecord(tasteSchema, tasteLevel),
   likes: z.array(foodEntrySchema).max(100),
@@ -81,7 +88,7 @@ export const profileSchema = z.object({
 export type Profile = z.infer<typeof profileSchema>;
 
 export const emptyProfile: Profile = {
-  nickname: null, language: null, city: null, goals: [], tastes: {}, likes: [], dislikes: [],
+  nickname: null, language: null, city: null, goals: [], brands: [], tastes: {}, likes: [], dislikes: [],
   monthlyBudget: null, householdSize: null, stores: [], loyaltyCards: false, dealAlerts: false, onboardedAt: null,
 };
 
@@ -133,6 +140,8 @@ export const compareItemSchema = z.object({
   durability: z.object({ value: z.number().positive().max(100_000), unit: z.enum(["hours", "days", "years"]) }).nullable(),
   warranty: z.number().positive().max(600).nullable(),
   extra: z.array(z.object({ name: z.string().max(40), value: z.string().max(100) })).max(40),
+  /** Živiny a složení potraviny. null = neuvedeno, nebo to potravina není. */
+  facts: factsSchema.nullable().default(null),
   allergens: z.array(allergenSchema).nullable(),
   traces: z.array(allergenSchema),
   ingredients: z.string().max(1500).nullable(),

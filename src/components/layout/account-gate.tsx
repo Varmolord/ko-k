@@ -9,6 +9,7 @@ import { SignOut } from "@/components/sign-out";
 import { Button } from "@/components/ui/button";
 import { CheckRow } from "@/components/ui/check-row";
 import { useUserData } from "@/components/user-data";
+import { guidedSections } from "@/components/layout/nav-items";
 import { guestStore } from "@/lib/guest-store";
 import { guestWallet } from "@/lib/guest-wallet";
 import { purchaseLog } from "@/lib/purchase-log";
@@ -18,16 +19,24 @@ import { hasUserData } from "@/lib/schemas";
 /** Hlídá stavy, ve kterých by obsah aplikace mátl: chybějící souhlas a nedokončený převod. */
 export function AccountGate({ children }: { children: ReactNode }) {
   const t = useTranslations("account");
-  const { account, guest, guestWalletItems, walletStatus, saveFailed } = useUserData();
+  const { account, data, guest, guestWalletItems, walletStatus, saveFailed } = useUserData();
   const pathname = usePathname();
   const guestPurchases = useSyncExternalStore(purchaseLog.subscribe, purchaseLog.hasGuestData, () => false);
   const guestRecipes = useSyncExternalStore(recipeBook.subscribe, recipeBook.hasGuestData, () => false);
   const waiting = account !== null && !account.needsTerms && (hasUserData(guest) || guestPurchases || guestRecipes || (walletStatus === "ok" && guestWalletItems.length > 0));
 
+  /** Bez průvodce aplikace neví, co člověku nabízet. Profil zůstává přístupný, ať jde účet spravovat i smazat. */
+  const router = useRouter();
+  const unguided = account !== null && !account.needsTerms && !waiting && !data.profile.onboardedAt && guidedSections.some((s) => (s === "/" ? pathname === s : pathname.startsWith(s)));
+  useEffect(() => {
+    if (unguided) router.replace("/pruvodce");
+  }, [unguided, router]);
+
   // Podmínky si musí jít přečíst i ten, kdo je ještě nepřijal.
   if (pathname === "/podminky" || pathname === "/soukromi") return children;
   if (account?.needsTerms) return <TermsForm />;
   if (waiting && !account.hasProfile) return <AutoTransfer />;
+  if (unguided) return null;
   return (
     <>
       {saveFailed && (

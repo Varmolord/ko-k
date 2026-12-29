@@ -6,6 +6,8 @@ import { useState, type Ref } from "react";
 import { useMoney } from "@/components/use-money";
 import { useUserData } from "@/components/user-data";
 import { usePrices } from "@/components/use-prices";
+import { useFactsFormat } from "@/components/use-facts-format";
+import { goalReasons, isChosenBrand } from "@/lib/goals";
 import { categoryFor } from "@/lib/art";
 import type { CatalogProduct } from "@/lib/catalog";
 import type { Category } from "@/lib/schemas";
@@ -26,8 +28,9 @@ export function CatalogList({ products, limit, layout = "rows", ref, onAdd }: {
   const t = useTranslations();
   const format = useFormatter();
   const check = useCheck();
-  const { data: { items, health } } = useUserData();
+  const { data: { items, health, profile } } = useUserData();
   const money = useMoney();
+  const facts = useFactsFormat();
   const paid = usePrices();
   /** Vlastní cena je spolehlivější než opsaná někým jiným. Obojí je minulost, proto se to u ní píše. */
   const priceOf = (p: CatalogProduct) => {
@@ -60,6 +63,8 @@ export function CatalogList({ products, limit, layout = "rows", ref, onAdd }: {
           const label = productLabel(p);
           const onList = items.some((i) => !i.done && i.name === label);
           const price = priceOf(p);
+          const reasons = goalReasons(p, profile.goals).map(facts.reason);
+          const chosen = isChosenBrand(p, profile.brands);
           const about = [p.brand, p.quantity].filter(Boolean).join(", ");
           return (
             <li key={p.code} className={shelf ? "relative w-40 shrink-0 snap-start sm:w-44" : cn("flex items-center gap-2", layout === "grid" ? "rounded-lg bg-card py-2 pr-2 pl-3" : "py-1.5")}>
@@ -68,6 +73,8 @@ export function CatalogList({ products, limit, layout = "rows", ref, onAdd }: {
                 <span className="min-w-0 flex-1 leading-snug">
                   <strong className="line-clamp-2 font-semibold break-words">{p.name}</strong>
                   {about && <span className="block truncate text-[0.9375rem] text-muted-foreground">{about}</span>}
+                  {chosen && <span className="block text-sm font-bold text-primary">{t("product.catalog.yourBrand")}</span>}
+                  {reasons.length > 0 && <span className="block text-sm font-semibold text-positive">{reasons.join(", ")}</span>}
                   {price && <span className="block text-[0.9375rem]"><strong className="font-display">{price.value}</strong> <span className="text-muted-foreground">{price.from}</span></span>}
                   {careful && p.allergens === null && <span className="block text-sm font-semibold text-destructive">{t("product.catalog.unverified")}</span>}
                   {disliked.length > 0 && <span className="block text-sm font-semibold text-destructive">{t("rec.disliked", { list: format.list(disliked) })}</span>}

@@ -12,7 +12,10 @@ import { Choice, ChoiceGroup } from "@/components/ui/choice";
 import { Input } from "@/components/ui/input";
 import { useUserData } from "@/components/user-data";
 import { locales, type Locale } from "@/i18n/config";
-import { allergenSchema, dietSchema, goalSchema, tasteSchema, type Profile, type UserData } from "@/lib/schemas";
+import { allergenSchema, dietSchema, tasteSchema, type Profile, type UserData } from "@/lib/schemas";
+import { BrandEditor } from "./brand-editor";
+import { GoalPicker } from "./goal-picker";
+import { Tour } from "./tour";
 import { PreferenceEditor } from "./preference-editor";
 import { flow, type SectionId } from "./sections";
 
@@ -61,6 +64,8 @@ function Section({ section, step, data }: { section: SectionId; step: number | n
     dishes: () => ({ likes: draft.likes, dislikes: draft.dislikes }),
     tastes: () => ({ tastes: draft.tastes }),
     goals: () => ({ goals: draft.goals }),
+    brands: () => ({ brands: draft.brands }),
+    tour: () => ({}),
     about: () => ({ nickname: draft.nickname, city: draft.city, language }),
     shopping: () => ({ monthlyBudget: integer(budget, 0, 1_000_000), householdSize: integer(household, 1, 20), stores: draft.stores }),
     deals: () => ({ loyaltyCards: draft.loyaltyCards, dealAlerts: draft.dealAlerts }),
@@ -74,9 +79,8 @@ function Section({ section, step, data }: { section: SectionId; step: number | n
     let ok = true;
     if (section === "health") {
       if (anyHealth || data.health) ok = await saveHealth(anyHealth ? { allergies, diets } : null);
-      if (ok && last) ok = await saveProfile(finished());
     } else {
-      ok = await saveProfile(patches[section]());
+      ok = await saveProfile({ ...patches[section](), ...finished() });
     }
     if (ok && section === "about" && language !== locale) {
       await setLocale(language);
@@ -112,15 +116,9 @@ function Section({ section, step, data }: { section: SectionId; step: number | n
         </label>
       </div>
     ),
-    goals: (
-      <ChoiceGroup legend={t("goalsLegend")}>
-        {goalSchema.options.map((g) => (
-          <Choice key={g} type="checkbox" checked={draft.goals.includes(g)} onChange={() => set({ goals: toggle(draft.goals, g) })}>
-            {all(`profile.goal.${g}`)}
-          </Choice>
-        ))}
-      </ChoiceGroup>
-    ),
+    goals: <GoalPicker value={draft.goals} onChange={(goals) => set({ goals })} />,
+    brands: <BrandEditor value={draft.brands} onChange={(brands) => set({ brands })} />,
+    tour: <Tour />,
     tastes: (
       <div className="grid gap-5 lg:grid-cols-2 lg:gap-x-12">
         {tasteSchema.options.map((taste) => (
@@ -231,7 +229,7 @@ function Section({ section, step, data }: { section: SectionId; step: number | n
         <h1>{t(`${section}.title`)}</h1>
         <p className="max-w-prose text-lg">{t(`${section}.why`)}</p>
       </div>
-      {section === "ingredients" || section === "dishes" ? bodies[section] : <div className="rounded-xl bg-card p-5 sm:p-6">{bodies[section]}</div>}
+      {["ingredients", "dishes", "tour"].includes(section) ? bodies[section] : <div className="rounded-xl bg-card p-5 sm:p-6">{bodies[section]}</div>}
       <div role="alert" className="empty:hidden">
         {error && <p className="font-semibold text-destructive">{t(error === "save" ? "saveError" : "consentError")}</p>}
       </div>
@@ -239,8 +237,8 @@ function Section({ section, step, data }: { section: SectionId; step: number | n
         <Button className="h-13 text-lg" disabled={pending} onClick={save}>{t(step === null ? "save" : last ? "finish" : "next")}</Button>
         {step === null ? (
           <Button asChild variant="ghost" className="h-13"><Link href="/profil">{t("cancel")}</Link></Button>
-        ) : (
-          <Button disabled={pending} variant="ghost" className="h-13" onClick={skip}>{t("skip")}</Button>
+        ) : error === "save" && (
+          <Button disabled={pending} variant="outline" className="h-13" onClick={skip}>{t("goOn")}</Button>
         )}
         {step !== null && step > 1 && (
           <Button asChild variant="ghost" className="h-13"><Link href={`/pruvodce?krok=${step - 1}`}>{t("back")}</Link></Button>

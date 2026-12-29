@@ -86,7 +86,6 @@
     "add": "What do you need to buy?",
     "deals": "Deals for your list",
     "tastes": "Set your tastes and allergies",
-    "tastesHint": "We then never offer what you must avoid.",
     "buttons": {
       "title": "My buttons",
       "edit": "Edit",
@@ -123,7 +122,9 @@
       "tastes": "Set what I like",
       "signIn": "Sign in",
       "install": "Add Košík to home screen"
-    }
+    },
+    "goal": "Set your goal",
+    "goalHint": "We pick and compare products by it."
   },
   "rec": {
     "hidden": "{count, plural, one {# product hidden} other {# products hidden}} because of your allergy or diet: {reasons}",
@@ -241,7 +242,8 @@
       "save": "Save details",
       "add": "Add product",
       "store": "Shop",
-      "storeHint": "We use it to find your discount."
+      "storeHint": "We use it to find your discount.",
+      "materialExample": "Such as steel and plastic"
     },
     "amount": {
       "g": "{value} g",
@@ -306,7 +308,11 @@
       "reading": "Reading the screenshot",
       "nothing": "We couldn't find a product in the picture. Capture the part of the page with the name and price.",
       "check": "AI read these details from the picture. Check the price in particular."
-    }
+    },
+    "fit": "{value} out of 100",
+    "goalFit": "By your goal",
+    "material": "Material",
+    "materialNote": "We read the material from the shop's name, parameters and description. “Not stated” doesn't mean the product has no plastic or PFAS."
   },
   "list": {
     "title": "Shopping list",
@@ -619,7 +625,11 @@
       "healthy": "eat healthier",
       "protein": "more protein",
       "quick": "quick cooking",
-      "discover": "discover new things"
+      "discover": "discover new things",
+      "nontoxic": "fewer chemicals (non-toxic)",
+      "lose": "lose weight",
+      "gain": "build muscle",
+      "recomp": "recomp: keep weight, lose fat"
     },
     "dislikesNote": "They aren't preselected in shopping and come last in ideas.",
     "allergies": "Allergies",
@@ -639,7 +649,8 @@
     "dislikesDish": "Dishes I don't like",
     "lovesDish": "Favourite dishes",
     "lovesFood": "Favourite ingredients",
-    "install": "Add to your home screen"
+    "install": "Add to your home screen",
+    "brands": "Favourite brands"
   },
   "diets": {
     "vegetarian": "vegetarian",
@@ -731,17 +742,31 @@
     "progress": "Step {step} of {total}",
     "next": "Continue",
     "finish": "Done, let's shop",
-    "skip": "Skip",
     "back": "Back",
-    "saveError": "Saving failed. Check your connection and try again.",
-    "consentError": "Allergies and diets can't be saved without consent. Tick the consent, or skip this step.",
+    "saveError": "Saving failed. Try again, or continue and fill it in later in your profile.",
+    "consentError": "Allergies and diets can't be saved without consent. Tick the consent, or clear your selection.",
     "about": {
       "title": "About you",
       "why": "Everything is optional. People you share a list with will recognise you by your nickname."
     },
     "goals": {
-      "title": "What are you after?",
-      "why": "AI uses your goal to pick better ideas."
+      "title": "What's your goal?",
+      "why": "We order products across the app by your goal and show the values that matter when comparing.",
+      "body": "Body",
+      "bodyNone": "Not a concern",
+      "other": "What else matters",
+      "note": "You can change your goal in your profile any time. We don't count calories or replace a doctor, we just help you choose.",
+      "effect": {
+        "nontoxic": "Food with few additives and less processing comes first. For cookware and appliances, watch the material: steel, glass and wood before plastic and non-stick coating.",
+        "healthy": "Products with a better Nutri-Score and less processing come first.",
+        "lose": "Products with fewer calories per 100 g that fill you up with protein and fibre come first.",
+        "gain": "Products with plenty of protein and enough energy come first.",
+        "recomp": "Products that get the most energy from protein come first.",
+        "protein": "Products with more protein per 100 g come first.",
+        "save": "We focus on price in comparisons and on your list.",
+        "quick": "Quick meals come first in tips.",
+        "discover": "Tips will more often include things you haven't liked yet."
+      }
     },
     "tastes": {
       "title": "Which tastes do you enjoy?",
@@ -762,7 +787,6 @@
     "nickname": "Name or nickname",
     "city": "City or postcode",
     "cityWhy": "Used to pick discounts near you. We don't need your exact address.",
-    "goalsLegend": "Pick one or more goals",
     "own": "Anything missing?",
     "ownPlaceholder": "Try aubergine",
     "add": "Add",
@@ -799,7 +823,34 @@
     "whySave": "Save the ingredient too",
     "whyNothing": "Nothing specific",
     "loveColumn": "I love it",
-    "loveItem": "I love: {name}"
+    "loveItem": "I love: {name}",
+    "brands": {
+      "title": "Any favourite brands?",
+      "why": "Choose one for each thing. When you search for it, that brand comes first.",
+      "item": "Thing",
+      "itemExample": "Such as peas",
+      "brand": "Brand",
+      "brandExample": "Such as Bonduelle",
+      "add": "Add brand",
+      "remove": "Remove brand: {name}"
+    },
+    "tour": {
+      "title": "This is how we'll choose for you",
+      "why": "These are real products matching your settings. Tap plus to put the ones you like on your list.",
+      "list": {
+        "title": "Shopping list",
+        "text": "Write what's missing and tick it off in the shop. You can share it."
+      },
+      "compare": {
+        "title": "Compare",
+        "text": "Enter names or links to see price, composition and material side by side."
+      },
+      "wallet": {
+        "title": "Wallet",
+        "text": "Loyalty cards and discounts ready at the till."
+      }
+    },
+    "goOn": "Continue without saving"
   },
   "account": {
     "title": "Account",
@@ -948,7 +999,7 @@
       },
       "data": {
         "title": "What we store with an account",
-        "text": "E-mail, a hashed password, taste profile, shopping lists, purchase history with the prices you enter, saved recipes, encrypted wallet, coupon votes and a record of consents. When you sign in with Google or Apple, also the basic details they pass on, such as your name."
+        "text": "E-mail, a hashed password, taste profile with goals and favourite brands, shopping lists, purchase history with the prices you enter, saved recipes, encrypted wallet, coupon votes and a record of consents. When you sign in with Google or Apple, also the basic details they pass on, such as your name."
       },
       "health": {
         "title": "Allergies and diets",
@@ -1369,7 +1420,8 @@
       "add": "Add: {name}",
       "have": "Already on your list: {name}",
       "unverified": "Allergens unknown",
-      "paid": "your last price"
+      "paid": "your last price",
+      "yourBrand": "Your brand"
     },
     "shelf": {
       "title": "On the shelves",
@@ -1389,7 +1441,8 @@
         "bakery": "Bakery",
         "pantry": "Pantry",
         "frozen": "Frozen"
-      }
+      },
+      "byGoal": "By goal: {list}"
     }
   },
   "lists": {
@@ -1735,6 +1788,95 @@
       "tooOld": "The receipt is more than 60 days old, so its prices won't help others.",
       "unknownStore": "Only prices from known chains can be shared.",
       "guest": "With an account you can also share prices with others."
+    }
+  },
+  "facts": {
+    "title": "Composition per 100 g or 100 ml",
+    "per100": "{name} per 100 g",
+    "kcal": "Energy",
+    "protein": "Protein",
+    "carbs": "Carbohydrates",
+    "sugars": "Sugars",
+    "fat": "Fat",
+    "saturated": "Saturated fat",
+    "fiber": "Fibre",
+    "salt": "Salt",
+    "additives": "Additives",
+    "nova": "Processing",
+    "packaging": "Packaging",
+    "none": "none",
+    "inKcal": "{value} kcal",
+    "inGrams": "{value} g",
+    "novaLevel": {
+      "1": "unprocessed",
+      "2": "cooking ingredient",
+      "3": "processed",
+      "4": "ultra-processed"
+    },
+    "pack": {
+      "plastic": "plastic",
+      "glass": "glass",
+      "paper": "paper",
+      "metal": "metal"
+    },
+    "reason": {
+      "noAdditives": "No additives",
+      "additives": "{value, plural, one {# additive} other {# additives}}",
+      "organic": "Organic",
+      "protein": "{value, number} g protein/100 g",
+      "kcal": "{value, number} kcal/100 g",
+      "nutriscore": "Nutri-Score {value}"
+    }
+  },
+  "materials": {
+    "name": {
+      "steel": "stainless steel",
+      "glass": "glass",
+      "castIron": "cast iron",
+      "ceramic": "ceramic",
+      "wood": "wood",
+      "titanium": "titanium",
+      "copper": "copper or brass",
+      "silicone": "silicone",
+      "aluminium": "aluminium",
+      "plastic": "plastic",
+      "nonstick": "non-stick coating"
+    },
+    "claim": {
+      "pfasFree": "PFAS-free according to the shop",
+      "bpaFree": "BPA-free according to the shop",
+      "plasticFree": "plastic-free according to the shop"
+    },
+    "compare": "Compare specific products",
+    "advice": {
+      "coffee": {
+        "look": "For a coffee machine, look for steel, glass or brass where hot water flows.",
+        "watch": "A steel look isn't enough: the tank, tubes and inside of the handle are often plastic. Ask the maker."
+      },
+      "kettle": {
+        "look": "For a kettle, look for an all-steel or glass inside.",
+        "watch": "Check the lid, filter and water gauge, often plastic even on steel ones."
+      },
+      "pan": {
+        "look": "For a pan or pot, look for stainless steel, cast iron or uncoated steel.",
+        "watch": "Non-stick coating is often PTFE (Teflon), which is a PFAS. “PFOA-free” doesn't mean PFAS-free."
+      },
+      "spoon": {
+        "look": "For spoons and ladles, look for wood or stainless steel.",
+        "watch": "Black utensils are often nylon or other plastic."
+      },
+      "bottle": {
+        "look": "For a bottle, look for steel or glass.",
+        "watch": "Check the cap and straw too, often plastic."
+      },
+      "box": {
+        "look": "For food boxes, look for glass or steel.",
+        "watch": "The lid is often plastic, but hot food needn't touch it."
+      },
+      "board": {
+        "look": "For a chopping board, look for a single piece of wood.",
+        "watch": "With glued and bamboo boards, ask about the glue."
+      }
     }
   }
 }

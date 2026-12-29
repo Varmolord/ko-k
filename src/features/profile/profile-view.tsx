@@ -54,6 +54,7 @@ function TasteSection() {
   const rows: { label: string; value: string; note?: string; section: SectionId }[] = [
     { label: t("guide.city"), value: p.city ?? unknown, section: "about" },
     { label: t("profile.goals"), value: words(p.goals.map((g) => t(`profile.goal.${g}`))), section: "goals" },
+    { label: t("profile.brands"), value: words(p.brands.map((b) => `${b.item}: ${b.brand}`)), section: "brands" },
     { label: t("profile.lovesDish"), value: words(p.likes.filter((e) => e.love && !isIngredient(e)).map(food.entry)), section: "dishes" },
     ...(lovedFood.length ? [{ label: t("profile.lovesFood"), value: words(lovedFood.map(food.entry)), section: "ingredients" as const }] : []),
     { label: t("profile.likesFood"), value: words(p.likes.filter((e) => !e.love && isIngredient(e)).map(food.entry)), section: "ingredients" },

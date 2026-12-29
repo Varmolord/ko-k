@@ -25,5 +25,6 @@ async function collect(run: (p: ProductProvider) => Promise<Candidate[] | null> 
   const found = results.flatMap((r) => r ?? []);
   return !found.length && results.includes(null) ? null : found;
 }
-export const searchByName = (query: string) => collect((p) => p.search?.(query));
+/** `noFood`: potraviny už máme z katalogu, zbývají nabídky partnerů. */
+export const searchByName = (query: string, noFood = false) => collect((p) => (noFood && p === openFoodFactsProvider ? undefined : p.search?.(query)));
 export const searchSimilar = (category: string) => collect((p) => p.similar?.(category));

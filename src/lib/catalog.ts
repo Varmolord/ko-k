@@ -4,7 +4,9 @@ import path from "node:path";
 import { z } from "zod";
 import { daysBetween, todayInPrague } from "./dates";
 import type { OffProduct } from "./open-food-facts";
-import { allergenSchema, categorySchema, type Category } from "./schemas";
+import { packedFacts, unpackFacts } from "./facts";
+import { foodFit } from "./goals";
+import { allergenSchema, categorySchema, type Category, type Goal } from "./schemas";
 import { matchScore, wordsOf } from "./word-match";
 
 /**
@@ -15,6 +17,7 @@ const row = z.tuple([
   z.string(), z.string(), z.string().nullable(), z.string().nullable(),
   /** Fotka jako "jazyk.revize". */
   z.string().nullable(), z.number().int().nullable(), z.array(z.number().int()).nullable(), z.array(z.number().int()), z.enum(["a", "b", "c", "d", "e"]).nullable(),
+  packedFacts.nullable().optional(),
 ]);
 const fileSchema = z.object({ date: z.iso.date(), allergens: z.array(allergenSchema), kinds: z.array(z.tuple([categorySchema, z.string()])), products: z.array(row),
   /** Poslední cena opsaná z obchodu: částka, datum, obchod, za kilogram, ve slevě. */
@@ -25,7 +28,7 @@ type Row = z.infer<typeof row>;
 export type CatalogPrice = { price: number; date: string; store: string | null; perKg: boolean; discounted: boolean };
 /** Cena sdílená z účtenek uživatelů. `reports`: kolik lidí ji potvrdilo. */
 export type SharedPrice = { code: string; price: number; store: string; branch: string | null; date: string; discounted: boolean; reports: number };
-export type CatalogProduct = OffProduct & { department: Category | null; price: CatalogPrice | null };
+export type CatalogProduct = OffProduct & { department: Category | null; /** Druh zboží, třeba "jogurt". */ kind: string | null; price: CatalogPrice | null };
 /** Starší cena už nic neříká. */
 const PRICE_DAYS = 180;
 export type CatalogKind = { id: number; category: Category; name: string; count: number };
@@ -53,7 +56,8 @@ export function createCatalog(input: unknown) {
     const [price, date, store, perKg, discounted] = prices[code] ?? [];
     return price && date && daysBetween(date, todayInPrague()) <= PRICE_DAYS ? { price, date, store: store ?? null, perKg: perKg === true, discounted: discounted === true } : null;
   };
-  const toProduct = ([code, name, brand, quantity, image, kind, contains, traces, nutriscore]: Row): CatalogProduct => ({
+  const toProduct = ([code, name, brand, quantity, image, kind, contains, traces, nutriscore, facts]: Row): CatalogProduct => ({
+    facts: facts ? unpackFacts(facts) : null, kind: kind === null ? null : (kinds[kind]?.[1] ?? null),
     db: "food", code, name, brand, quantity, nutriscore, ingredients: null, category: null, department: kind === null ? null : (kinds[kind]?.[0] ?? null),
     price: priceOf(code),
     allergens: contains && named(contains), traces: named(traces),
@@ -61,21 +65,47 @@ export function createCatalog(input: unknown) {
     photos: image ? [{ kind: "front", small: photo(code, image, 200), large: photo(code, image, 400) }] : [],
   });
   const index = products.map((p) => ({ p, name: wordsOf(p[1]), brand: wordsOf(p[2] ?? ""), kind: p[5] === null ? [] : wordsOf(kinds[p[5]]?.[1] ?? "") }));
+  /** Neznámé složení řadíme spíš dozadu, ale úplně ho neschováme. */
+  const UNKNOWN = 15;
+  const fits = new Map<string, number[]>();
+  /** Jak výrobky sedí k cílům, podle pořadí v souboru. Kombinací cílů je pár, proto se výsledek drží. */
+  const fitOf = (goals: readonly Goal[]): number[] | null => {
+    if (!goals.length) return null;
+    const key = [...goals].sort().join();
+    const known = fits.get(key) ?? products.map((p) => foodFit({ facts: p[9] ? unpackFacts(p[9]) : null, nutriscore: p[8] }, goals) ?? UNKNOWN);
+    if (!fits.has(key) && fits.size < 40) fits.set(key, known);
+    return known;
+  };
+  /** Vedle cíle se počítá i oblíbenost, ať nahoře nejsou věci, které skoro nikde nemají. */
+  const ranked = (rows: { p: Row; i: number }[], goals: readonly Goal[]) => {
+    const fit = fitOf(goals);
+    if (!fit) return rows.map((r) => r.p);
+    const score = ({ p, i }: { p: Row; i: number }, place: number) => fit[i]! + (1 - place / rows.length) * 45 + (p[4] ? 5 : 0);
+    return rows.map((r, place) => ({ p: r.p, score: score(r, place) })).sort((a, b) => b.score - a.score).map((r) => r.p);
+  };
+  const withPlace = products.map((p, i) => ({ p, i }));
   const byCode = new Map(products.map((p) => [p[0].replace(/^0+/, ""), p]));
 
   return {
     /** Soubor je seřazený podle oblíbenosti, stejně dobré shody ji proto drží. */
-    search(query: string, limit: number, offset = 0): CatalogProduct[] {
+    search(query: string, limit: number, offset = 0, goals: readonly Goal[] = []): CatalogProduct[] {
       const q = wordsOf(query).slice(0, 8);
+      const fit = fitOf(goals);
       return index.flatMap(({ p, name, brand, kind }, i) => {
         // Slovo se počítá, ať je v názvu, ve značce, nebo podle druhu ("máslo" najde i "Jihočeské" od Madety).
         const score = Math.max(matchScore(q, name), matchScore(q, [...name, ...brand, ...kind]) * 0.7, matchScore(q, [...brand, ...name]) * 0.9);
         const sameKind = q.some((w) => kind.includes(w)) ? 6 : q.some((w) => w.length > 2 && kind.some((k) => k.startsWith(w))) ? 3 : 0;
-        return score ? [{ p, score: score + sameKind - i / products.length * 6 }] : [];
+        return score ? [{ p, score: score + sameKind - i / products.length * 6 + (fit ? fit[i]! / 12 : 0) }] : [];
       }).sort((a, b) => b.score - a.score).slice(offset, offset + limit).map((f) => toProduct(f.p));
     },
-    browse: (category: Category, kind: number | null, limit: number, offset = 0): CatalogProduct[] =>
-      products.filter((p) => p[5] !== null && (kind === null ? kinds[p[5]]?.[0] === category : p[5] === kind)).slice(offset, offset + limit).map(toProduct),
+    browse: (category: Category, kind: number | null, limit: number, offset = 0, goals: readonly Goal[] = []): CatalogProduct[] =>
+      ranked(withPlace.filter(({ p }) => p[5] !== null && (kind === null ? kinds[p[5]]?.[0] === category : p[5] === kind)), goals).slice(offset, offset + limit).map(toProduct),
+    /** Stejný druh zboží, napřed to, co lépe sedí k cílům. null = výrobek v katalogu není nebo druh neznáme. */
+    similar(code: string, limit: number, goals: readonly Goal[] = []): CatalogProduct[] | null {
+      const own = byCode.get(code.replace(/^0+/, ""));
+      if (!own || own[5] === null) return null;
+      return ranked(withPlace.filter(({ p }) => p[5] === own[5] && p !== own), goals).slice(0, limit).map(toProduct);
+    },
     kinds: (): CatalogKind[] => kinds.map(([category, name], id) => ({ id, category, name, count: products.filter((p) => p[5] === id).length })),
     /** Výrobky, které můžou být řádkem z účtenky. `sure`: sedí všechna slova i velikost, dá se předvybrat. */
     forReceipt(name: string, store: string | null, limit = 4): { products: CatalogProduct[]; sure: boolean } {
@@ -100,9 +130,9 @@ export function createCatalog(input: unknown) {
     /**
      * Pestrý výběr do regálu: z každého druhu střídavě jeden, jen oblíbené a s fotkou. Podle `seed` je každý den jiný.
      */
-    shelf(names: readonly string[], seed: string, limit: number): CatalogProduct[] {
+    shelf(names: readonly string[], seed: string, limit: number, goals: readonly Goal[] = []): CatalogProduct[] {
       const mix = (text: string) => [...text].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16_777_619) >>> 0, 2_166_136_261);
-      const rows = names.map((name) => products.filter((p) => p[4] !== null && p[5] !== null && kinds[p[5]]?.[1] === name).slice(0, 40)
+      const rows = names.map((name) => ranked(withPlace.filter(({ p }) => p[4] !== null && p[5] !== null && kinds[p[5]]?.[1] === name).slice(0, goals.length ? 150 : 40), goals).slice(0, 40)
         .sort((a, b) => mix(seed + a[0]) - mix(seed + b[0])));
       const taken = Array.from({ length: limit }, (_, round) => rows.flatMap((row) => (row[round] ? [row[round]] : []))).flat();
       return taken.slice(0, limit).map(toProduct);

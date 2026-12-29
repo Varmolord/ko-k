@@ -9,8 +9,11 @@ import { Choice, ChoiceGroup } from "@/components/ui/choice";
 import { useDeals } from "@/components/use-deals";
 import { useUserData } from "@/components/user-data";
 import type { AiProblem } from "@/lib/ai";
-import { toCompared } from "@/lib/compare-item";
-import { prioritySchema, type CompareItem, type Priority } from "@/lib/schemas";
+import { nutrientKeys, type Nutrient } from "@/lib/facts";
+import { MaterialAdvice } from "@/components/material-advice";
+import { useFactsFormat } from "@/components/use-facts-format";
+import { byGoal, toCompared } from "@/lib/compare-item";
+import { prioritySchema, type CompareItem, type Goal, type Priority } from "@/lib/schemas";
 import { compare, criterionValues, prosAndCons } from "@/lib/scoring";
 import { useConflicts, useItemFormat } from "./use-item-format";
 
@@ -28,20 +31,22 @@ export function Results({ items: original }: { items: CompareItem[] }) {
   const [chosen, setChosen] = useState<Priority[] | null>(null);
 
   // Produkt, který uživatel jíst nesmí, nemůže vyhrát.
+  const { data: { profile } } = useUserData();
+  const goals = byGoal(items, profile.goals) ? profile.goals : null;
   const eligible = items.filter((i) => conflictsOf(i).length === 0);
-  const products = eligible.map(toCompared);
+  const products = eligible.map((i) => toCompared(i, goals));
   const complete = priorities.filter((p) => products.length > 0 && criterionValues(products, p).every((v) => v !== null));
   const wanted = chosen ?? complete;
   const result = compare(products, wanted);
   const winners = eligible.filter((i) => result.winners.includes(i.key));
   const score = winners[0] ? result.scores[eligible.indexOf(winners[0])] : null;
-  const list = (all: Priority[]) => format.list(all.map((p) => t(p).toLowerCase()));
+  const list = (all: Priority[]) => format.list(all.map((p) => t(goals && p === "composition" ? "goalFit" : p).toLowerCase()));
 
   const facts = (): ExplanationFacts => ({
     priorities: result.counted, notCounted: result.skipped, winner: winners.map((w) => w.name),
     products: eligible.map((i) => ({
       name: i.name, ...(before(i).price !== i.price && { priceBeforeDiscount: cells.price(before(i)) }), score: result.scores[eligible.indexOf(i)] ?? null, price: cells.price(i), unitPrice: cells.unit(i),
-      rating: cells.quality(i), composition: cells.composition(i), durability: cells.durability(i), warranty: cells.warranty(i), availability: cells.stock(i),
+      rating: cells.quality(i), composition: cells.composition(i, goals), durability: cells.durability(i), warranty: cells.warranty(i), availability: cells.stock(i),
     })),
   });
 
@@ -50,7 +55,7 @@ export function Results({ items: original }: { items: CompareItem[] }) {
       <ChoiceGroup legend={t("priorities")} hint={t("prioritiesHint")}>
         {priorities.map((p) => (
           <Choice key={p} type="checkbox" checked={wanted.includes(p)} onChange={() => setChosen(wanted.includes(p) ? wanted.filter((x) => x !== p) : [...wanted, p])}>
-            {t(p)}
+            {t(goals && p === "composition" ? "goalFit" : p)}
           </Choice>
         ))}
       </ChoiceGroup>
@@ -77,11 +82,12 @@ export function Results({ items: original }: { items: CompareItem[] }) {
 
       {winners.length > 0 && <WinnerActions key={JSON.stringify(facts())} winners={winners} facts={facts} />}
 
-      <Table items={items} original={original} />
+      <Table items={items} original={original} goals={goals} />
+      {items[0] && <MaterialAdvice query={items[0].name} />}
 
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((i) => {
-          const { pros, cons } = prosAndCons(items.map(toCompared), i.key, priorities);
+          const { pros, cons } = prosAndCons(items.map((i) => toCompared(i, goals)), i.key, priorities);
           return (
             <li key={i.key} className="min-w-0 rounded-lg bg-card p-4">
               <h3 className="break-words">{i.name}</h3>
@@ -132,10 +138,19 @@ export function AddToList({ item }: { item: CompareItem }) {
   );
 }
 
-function Table({ items, original }: { items: CompareItem[]; original: CompareItem[] }) {
+/** U kterého cíle je u které hodnoty lepší méně (low) nebo více. */
+const directions: { key: Nutrient | "additives" | "nova"; low: boolean; goals: Goal[] }[] = [
+  { key: "kcal", low: true, goals: ["lose"] }, { key: "protein", low: false, goals: ["lose", "gain", "recomp", "protein"] }, { key: "fiber", low: false, goals: ["lose", "healthy"] },
+  { key: "sugars", low: true, goals: ["lose", "healthy", "recomp"] }, { key: "saturated", low: true, goals: ["healthy"] }, { key: "salt", low: true, goals: ["healthy"] },
+  { key: "additives", low: true, goals: ["nontoxic"] }, { key: "nova", low: true, goals: ["nontoxic", "healthy"] },
+];
+
+function Table({ items, original, goals }: { items: CompareItem[]; original: CompareItem[]; goals: readonly Goal[] | null }) {
   const t = useTranslations("compare");
+  const facts = useTranslations("facts");
   const cells = useItemFormat();
-  const products = items.map(toCompared);
+  const factCells = useFactsFormat();
+  const products = items.map((i) => toCompared(i, goals));
   /** Aspoň jeden produkt má slevu, u které jde ověřit, že platí. */
   const reduced = items.some((i) => i.price !== original.find((o) => o.key === i.key)!.price);
   const hasUnits = items.some((i) => i.price !== null && i.amount !== null);
@@ -146,18 +161,36 @@ function Table({ items, original }: { items: CompareItem[]; original: CompareIte
     return new Set(known).size > 1 && values[index] === (priority === "price" ? Math.min(...known) : Math.max(...known));
   };
   const values = (priority: Priority) => criterionValues(products, priority);
-  type Row = { label: string; cell: (i: CompareItem) => string; best?: Priority; bar?: Priority; manual?: CompareItem["manual"][number] };
+  type Row = { label: string; cell: (i: CompareItem) => string; best?: Priority; bar?: Priority; /** Hodnota živiny a jestli je podle cíle lepší menší. */ fact?: { of: (i: CompareItem) => number | null; low: boolean }; manual?: CompareItem["manual"][number] };
   const optional = (["quality", "composition", "durability", "warranty"] as const).filter((k) => products.some((p) => p[k] !== null));
   // Parametry od obchodu mají smysl jen tam, kde je uvádějí aspoň dva produkty.
   const extraNames = [...new Set(items.flatMap((i) => i.extra.map((e) => e.name)))]
     .filter((name) => items.filter((i) => i.extra.some((e) => e.name === name)).length > 1).slice(0, 12);
+  const things = items.some((i) => !i.facts && !i.nutriscore);
+  /** Bez cíle neříkáme, že je méně nebo více něčeho lepší. */
+  const better = (key: Nutrient | "additives" | "nova", of: (i: CompareItem) => number | null) => {
+    const low = directions.find((d) => d.key === key && d.goals.some((g) => goals?.includes(g)))?.low;
+    return low === undefined ? undefined : { of, low };
+  };
+  const isBestFact = (fact: NonNullable<Row["fact"]>, item: CompareItem) => {
+    const known = items.map(fact.of).filter((v) => v !== null);
+    return new Set(known).size > 1 && fact.of(item) === (fact.low ? Math.min(...known) : Math.max(...known));
+  };
   const rows: Row[] = [
     ...(reduced ? [{ label: t("priceBefore"), cell: (i: CompareItem) => cells.price(original.find((o) => o.key === i.key)!), manual: "price" as const }] : []),
     { label: t(reduced ? "priceAfter" : "price"), cell: cells.price, best: hasUnits ? undefined : "price", manual: reduced ? undefined : "price" },
     ...(items.some((i) => i.amount) ? [{ label: t("size"), cell: cells.amount, manual: "amount" as const }] : []),
     ...(hasUnits ? [{ label: t("unitPrice"), cell: cells.unit, best: "price" as const }] : []),
     ...(items.some((i) => i.inStock !== null) ? [{ label: t("stock"), cell: cells.stock }] : []),
-    ...optional.map((k) => ({ label: t(k), cell: cells[k], best: k, bar: k, manual: k })),
+    ...optional.map((k) => ({ label: t(goals && k === "composition" ? "goalFit" : k), cell: k === "composition" ? (i: CompareItem) => cells.composition(i, goals) : cells[k], best: k, bar: k, manual: k })),
+    ...(goals && items.some((i) => i.nutriscore) ? [{ label: "Nutri-Score", cell: cells.nutriscore }] : []),
+    ...(items.some((i) => i.facts) ? [
+      ...nutrientKeys.filter((k) => items.some((i) => i.facts?.[k] != null)).map((k) => ({ label: facts("per100", { name: facts(k) }), cell: (i: CompareItem) => factCells.nutrient(i.facts, k), fact: better(k, (i) => i.facts?.[k] ?? null) })),
+      { label: facts("additives"), cell: (i: CompareItem) => factCells.additives(i.facts), fact: better("additives", (i) => i.facts?.additives ?? null) },
+      { label: facts("nova"), cell: (i: CompareItem) => factCells.nova(i.facts), fact: better("nova", (i) => i.facts?.nova ?? null) },
+      { label: facts("packaging"), cell: (i: CompareItem) => factCells.packaging(i.facts) },
+    ] : []),
+    ...(things ? [{ label: t("material"), cell: cells.materials }] : []),
     ...extraNames.map((name) => ({ label: name, cell: (i: CompareItem) => i.extra.find((e) => e.name === name)?.value ?? t("unknown") })),
     { label: t("sourceLabel"), cell: cells.source },
     { label: t("loaded"), cell: cells.loaded },
@@ -178,7 +211,7 @@ function Table({ items, original }: { items: CompareItem[]; original: CompareIte
             <tr key={row.label} className="border-b align-top last:border-b-0">
               <th scope="row" className="py-2.5 pr-4 font-normal text-muted-foreground">{row.label}</th>
               {items.map((item, index) => {
-                const best = row.best !== undefined && isBest(row.best, index);
+                const best = row.fact ? isBestFact(row.fact, item) : row.best !== undefined && isBest(row.best, index);
                 return (
                   <td key={item.key} className="px-3 py-2.5">
                     {best ? <strong>{row.cell(item)}</strong> : row.cell(item)}
@@ -194,6 +227,7 @@ function Table({ items, original }: { items: CompareItem[]; original: CompareIte
           ))}
         </tbody>
       </table>
+      {things && <p className="py-3 text-muted-foreground">{t("materialNote")}</p>}
     </div>
   );
 }

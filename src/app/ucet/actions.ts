@@ -5,7 +5,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { LOCALE_COOKIE } from "@/i18n/config";
-import { healthRow, loadAccount, loadWallet, profileRow, walletCrypto } from "@/lib/account";
+import { healthRow, loadAccount, loadWallet, oldProfileRow, profileRow, walletCrypto } from "@/lib/account";
 import { withinRate } from "@/lib/rate-limit";
 import { cardProblem, isPaymentCard } from "@/lib/cards";
 import { HEALTH_CONSENT_VERSION, TERMS_VERSION } from "@/lib/consents";
@@ -195,7 +195,13 @@ export async function setSharesPrices(granted: unknown): Promise<Result> {
 
 export async function saveProfile(input: unknown): Promise<Result> {
   return write(async ({ supabase, userId }) => {
-    check(await supabase.from("profiles").upsert({ user_id: userId, ...profileRow(profileSchema.parse(input)) }));
+    const profile = profileSchema.parse(input);
+    const { error } = await supabase.from("profiles").upsert({ user_id: userId, ...profileRow(profile) });
+    if (!error) return;
+    // Bez migrace uložíme aspoň zbytek. Když se tím něco ztratí, musí se to člověk dozvědět.
+    const old = oldProfileRow(profile);
+    check(await supabase.from("profiles").upsert({ user_id: userId, ...old }));
+    if (profile.brands.length || old.goals.length < profile.goals.length) check({ error });
   });
 }
 
@@ -391,7 +397,8 @@ export async function importGuest(input: unknown, walletItems: unknown): Promise
     }
     // Profil až nakonec: dokud chybí, převod se po chybě zopakuje sám.
     if (!current.hasProfile) {
-      check(await supabase.from("profiles").upsert({ user_id: userId, ...profileRow(guest.profile) }));
+      const { error } = await supabase.from("profiles").upsert({ user_id: userId, ...profileRow(guest.profile) });
+      if (error) check(await supabase.from("profiles").upsert({ user_id: userId, ...oldProfileRow(guest.profile) }));
     }
   });
   if (!result.ok) return { ok: false };

@@ -1,5 +1,5 @@
-/** Nastavení po registraci: jen to, bez čeho aplikace nedává smysl. */
-export const flow = ["ingredients", "dishes", "health"] as const;
+/** Průvodce po prvním přihlášení. Účet jím musí projít, bez něj aplikace neví, co nabízet. */
+export const flow = ["goals", "ingredients", "dishes", "health", "brands", "tour"] as const;
 /** Ostatní jde doplnit kdykoliv z profilu. */
-export const sectionIds = [...flow, "tastes", "goals", "about", "shopping", "deals"] as const;
+export const sectionIds = [...flow, "tastes", "about", "shopping", "deals"] as const;
 export type SectionId = (typeof sectionIds)[number];

@@ -1,4 +1,5 @@
 import { asciiLower, cut, openTags, replaceTags } from "./html";
+import { materialsIn } from "./materials";
 import type { Amount } from "./schemas";
 
 export type PageProduct = {
@@ -133,6 +134,15 @@ function fromJsonLd(html: string): PageProduct | null {
     const unit = clean(p.unitText, 12);
     return label && value ? [{ name: label, value: unit ? `${value} ${unit}` : value }] : [];
   }).slice(0, 40);
+
+  // Materiál mívá vlastní pole, jinak o něm mluví popis. Bereme z něj jen větu s materiálem.
+  const material = list(product.material).map((m) => clean(isObject(m) ? m.name : m, 100)).filter(Boolean).join(", ").slice(0, 100);
+  if (material) extra.unshift({ name: "Materiál", value: material });
+  else if (!extra.some((e) => /materi/i.test(e.name))) {
+    const { has, claims } = materialsIn(clean(product.description, 5000) ?? "");
+    const said = (clean(product.description, 5000) ?? "").split(/(?<=[.!?;])\s+/).filter((s) => { const m = materialsIn(s); return m.has.length + m.claims.length > 0; }).join(" ");
+    if (has.length + claims.length && said) extra.unshift({ name: "Materiál podle popisu", value: said.slice(0, 100) });
+  }
 
   const promise = first(offer?.hasWarrantyPromise ?? offer?.warranty ?? product.hasWarrantyPromise);
   const duration = isObject(promise) ? first(promise.durationOfWarranty) : null;

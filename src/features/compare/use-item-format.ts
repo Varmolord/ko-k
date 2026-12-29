@@ -6,7 +6,9 @@ import { unitPrice } from "@/lib/pricing";
 import type { ProductStart } from "@/features/products/product-detail";
 import { productDbs, productDbIds } from "@/lib/product-db";
 import type { Candidate } from "@/lib/providers/types";
-import type { CompareItem } from "@/lib/schemas";
+import { goalFit } from "@/lib/goals";
+import { materialsOf } from "@/lib/materials";
+import type { CompareItem, Goal } from "@/lib/schemas";
 
 const databaseName = (url: string | null) => productDbs[productDbIds.find((db) => url?.includes(`.${productDbs[db].site}/`)) ?? "food"].name;
 
@@ -28,7 +30,18 @@ export function useItemFormat() {
       p.quality === null ? unknown : p.ratingCount
         ? t("compare.ratingCount", { value: p.quality, count: p.ratingCount })
         : t("compare.rating", { value: p.quality }),
-    composition: (p: CompareItem) => (p.nutriscore ? t("compare.nutriscore", { grade: p.nutriscore.toUpperCase() }) : unknown),
+    /** S cíli shoda s nimi, bez nich Nutri-Score. */
+    composition: (p: CompareItem, goals: readonly Goal[] | null = null) => {
+      if (!goals) return p.nutriscore ? t("compare.nutriscore", { grade: p.nutriscore.toUpperCase() }) : unknown;
+      const fit = goalFit(p, goals);
+      return fit === null ? unknown : t("compare.fit", { value: fit });
+    },
+    nutriscore: (p: CompareItem) => (p.nutriscore ? t("compare.nutriscore", { grade: p.nutriscore.toUpperCase() }) : unknown),
+    materials: (p: CompareItem) => {
+      const { has, claims } = materialsOf(p);
+      const all = [...has.map((m) => t(`materials.name.${m}`)), ...claims.map((c) => t(`materials.claim.${c}`))];
+      return all.length ? format.list(all) : unknown;
+    },
     durability: (p: CompareItem) => (p.durability ? t(`compare.duration.${p.durability.unit}`, { value: p.durability.value }) : unknown),
     stock: (p: CompareItem) => (p.inStock === null ? unknown : t(p.inStock ? "compare.inStock" : "compare.soldOut")),
     warranty: (p: CompareItem) => (p.warranty === null ? unknown : t("compare.months", { value: p.warranty })),
@@ -57,6 +70,6 @@ export function useConflicts() {
 
 /** Co o výrobku z databáze víme už z porovnávače, zbytek načte detail. */
 export const startOf = (p: Candidate): ProductStart => ({
-  code: p.key.replace(/^off-/, ""), name: p.name, brand: p.brand, allergens: p.allergens, traces: p.traces, ingredients: p.ingredients, nutriscore: p.nutriscore,
+  code: p.key.replace(/^off-/, ""), name: p.name, brand: p.brand, allergens: p.allergens, traces: p.traces, ingredients: p.ingredients, nutriscore: p.nutriscore, facts: p.facts,
   quantity: p.amount && `${p.amount.value} ${p.amount.unit}`, photos: p.image ? [{ kind: "front", small: p.image, large: p.image }] : [],
 });

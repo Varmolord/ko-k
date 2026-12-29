@@ -12,3 +12,6 @@ export const navItems = [
 
 export const isActive = (item: { href: string; also: readonly string[] }, pathname: string) =>
   pathname === item.href || item.also.includes(pathname);
+
+/** Části, kam účet bez dokončeného průvodce nepustíme. */
+export const guidedSections = ["/", "/seznam", "/pridat", "/produkty", "/porovnavac", "/nakoupit", "/recepty", "/historie", "/uctenka", "/penezenka"];

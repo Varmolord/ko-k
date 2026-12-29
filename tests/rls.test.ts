@@ -327,6 +327,7 @@ describe("omezení a smazání účtu", () => {
     await expect(as(ANNA, "update list_items set uses = '{}'")).rejects.toThrow(/check constraint/);
     await expect(as(BOB, "insert into profiles (household_size) values (0)")).rejects.toThrow(/check constraint/);
     await expect(as(BOB, "insert into profiles (goals) values ('{hack}')")).rejects.toThrow(/check constraint/);
+    await expect(as(BOB, "insert into profiles (brands) values ('{}')")).rejects.toThrow(/check constraint/);
   });
   it("počet řádků na účet má strop i při přímém volání databáze", async () => {
     const fill = (n: number) => as(BOB, "insert into list_items (id, name, category) select gen_random_uuid(), 'x', 'other' from generate_series(1, $1::int)", [n]);

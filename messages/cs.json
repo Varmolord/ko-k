@@ -86,7 +86,6 @@
     "add": "Co potřebuješ koupit?",
     "deals": "Slevy na věci ze seznamu",
     "tastes": "Nastav chutě a alergie",
-    "tastesHint": "Co nesmíš, ti pak nenabídneme.",
     "buttons": {
       "title": "Moje tlačítka",
       "edit": "Upravit",
@@ -123,7 +122,9 @@
       "tastes": "Nastavit, co mi chutná",
       "signIn": "Přihlásit se",
       "install": "Přidat Košík na plochu"
-    }
+    },
+    "goal": "Nastav si cíl",
+    "goalHint": "Podle něj vybíráme a porovnáváme výrobky."
   },
   "rec": {
     "hidden": "{count, plural, one {Skrytý # produkt} few {Skryté # produkty} other {Skryto # produktů}} kvůli alergii nebo dietě: {reasons}",
@@ -241,7 +242,8 @@
       "save": "Uložit údaje",
       "add": "Přidat produkt",
       "store": "Obchod",
-      "storeHint": "Podle něj najdeme tvoji slevu."
+      "storeHint": "Podle něj najdeme tvoji slevu.",
+      "materialExample": "Třeba nerez a plast"
     },
     "amount": {
       "g": "{value} g",
@@ -306,7 +308,11 @@
       "reading": "Čtu snímek",
       "nothing": "Na snímku jsme nenašli výrobek. Vyfoť část stránky s názvem a cenou.",
       "check": "Údaje přečetla AI ze snímku. Zkontroluj hlavně cenu."
-    }
+    },
+    "fit": "{value} ze 100",
+    "goalFit": "Podle tvého cíle",
+    "material": "Materiál",
+    "materialNote": "Materiál čteme z názvu, parametrů a popisu obchodu. „Neuvedeno“ neznamená, že plast nebo PFAS ve výrobku není."
   },
   "list": {
     "title": "Nákupní seznam",
@@ -619,7 +625,11 @@
       "healthy": "jíst zdravěji",
       "protein": "víc bílkovin",
       "quick": "rychlé vaření",
-      "discover": "objevovat nové"
+      "discover": "objevovat nové",
+      "nontoxic": "bez zbytečné chemie (non-toxic)",
+      "lose": "zhubnout",
+      "gain": "nabrat svaly",
+      "recomp": "recomp: držet váhu, ubrat tuk"
     },
     "dislikesNote": "V nákupu se samy nevyberou, v tipech půjdou na konec.",
     "allergies": "Alergie",
@@ -639,7 +649,8 @@
     "dislikesDish": "Jídla, která nemám rád",
     "lovesDish": "Nejoblíbenější jídla",
     "lovesFood": "Nejoblíbenější suroviny",
-    "install": "Přidat na plochu telefonu"
+    "install": "Přidat na plochu telefonu",
+    "brands": "Oblíbené značky"
   },
   "diets": {
     "vegetarian": "vegetariánská",
@@ -731,17 +742,31 @@
     "progress": "Krok {step} z {total}",
     "next": "Pokračovat",
     "finish": "Hotovo, jdeme nakupovat",
-    "skip": "Přeskočit",
     "back": "Zpět",
-    "saveError": "Uložení se nepovedlo. Zkontroluj připojení a zkus to znovu.",
-    "consentError": "Bez souhlasu alergie ani diety neuložím. Zaškrtni souhlas, nebo krok přeskoč.",
+    "saveError": "Uložení se nepovedlo. Zkus to znovu, nebo pokračuj a doplň to později v profilu.",
+    "consentError": "Bez souhlasu alergie ani diety neuložím. Zaškrtni souhlas, nebo výběr zruš.",
     "about": {
       "title": "Něco o tobě",
       "why": "Všechno je nepovinné. Podle přezdívky tě poznají lidé, se kterými sdílíš seznam."
     },
     "goals": {
-      "title": "O co ti jde?",
-      "why": "Podle cíle ti AI vybere vhodnější tipy."
+      "title": "Jaký máš cíl?",
+      "why": "Podle cíle řadíme výrobky v celé aplikaci a v porovnání ukážeme hodnoty, na kterých záleží.",
+      "body": "Postava",
+      "bodyNone": "Neřeším",
+      "other": "Na čem ještě záleží",
+      "note": "Cíl můžeš kdykoliv změnit v profilu. Kalorie ti nepočítáme a lékaře nenahradíme, jen pomáháme vybírat.",
+      "effect": {
+        "nontoxic": "Napřed potraviny s málo přídatnými látkami a méně zpracované. U nádobí a spotřebičů sleduješ materiál: nerez, sklo a dřevo před plastem a nepřilnavým povrchem.",
+        "healthy": "Napřed výrobky s lepším Nutri-Score a méně zpracované.",
+        "lose": "Napřed výrobky s méně kaloriemi na 100 g, které zasytí bílkovinami a vlákninou.",
+        "gain": "Napřed výrobky s hodně bílkovinami a dost energie.",
+        "recomp": "Napřed výrobky, kde z bílkovin pochází co nejvíc energie.",
+        "protein": "Napřed výrobky s více bílkovinami na 100 g.",
+        "save": "V porovnání a na seznamu hlídáme hlavně cenu.",
+        "quick": "V tipech dostanou přednost rychlá jídla.",
+        "discover": "V tipech se častěji objeví věci, které ještě nemáš v oblibě."
+      }
     },
     "tastes": {
       "title": "Jaké chutě máš v oblibě?",
@@ -762,7 +787,6 @@
     "nickname": "Jméno nebo přezdívka",
     "city": "Město nebo PSČ",
     "cityWhy": "Poslouží k výběru slev v okolí. Přesnou adresu nepotřebujeme.",
-    "goalsLegend": "Vyber jeden nebo víc cílů",
     "own": "Chybí tu něco?",
     "ownPlaceholder": "Třeba lilek",
     "add": "Přidat",
@@ -799,7 +823,34 @@
     "whySave": "Uložit i surovinu",
     "whyNothing": "Nic konkrétního",
     "loveColumn": "Miluju to",
-    "loveItem": "Miluju: {name}"
+    "loveItem": "Miluju: {name}",
+    "brands": {
+      "title": "Máš oblíbené značky?",
+      "why": "Ke každé věci si vyber svou. Až ji budeš hledat, bude tahle značka první.",
+      "item": "Věc",
+      "itemExample": "Třeba hrášek",
+      "brand": "Značka",
+      "brandExample": "Třeba Bonduelle",
+      "add": "Přidat značku",
+      "remove": "Odebrat značku: {name}"
+    },
+    "tour": {
+      "title": "Takhle ti teď budeme vybírat",
+      "why": "Tohle jsou skutečné výrobky podle tvého nastavení. Co se ti líbí, přidej tlačítkem plus rovnou na seznam.",
+      "list": {
+        "title": "Nákupní seznam",
+        "text": "Napiš, co chybí, a v obchodě odškrtávej. Můžeš ho sdílet."
+      },
+      "compare": {
+        "title": "Porovnat",
+        "text": "Vlož názvy nebo odkazy a uvidíš cenu, složení i materiál vedle sebe."
+      },
+      "wallet": {
+        "title": "Peněženka",
+        "text": "Věrnostní karty a slevy máš u pokladny po ruce."
+      }
+    },
+    "goOn": "Pokračovat bez uložení"
   },
   "account": {
     "title": "Účet",
@@ -948,7 +999,7 @@
       },
       "data": {
         "title": "Co ukládáme s účtem",
-        "text": "E-mail, zašifrovaný otisk hesla, chuťový profil, nákupní seznamy, historii nákupů s cenami, které zadáš, uložené recepty, zašifrovanou peněženku, hlasy u kupónů a záznam souhlasů. Při přihlášení přes Google nebo Apple také základní údaje, které nám předají, například jméno."
+        "text": "E-mail, zašifrovaný otisk hesla, chuťový profil s cíli a oblíbenými značkami, nákupní seznamy, historii nákupů s cenami, které zadáš, uložené recepty, zašifrovanou peněženku, hlasy u kupónů a záznam souhlasů. Při přihlášení přes Google nebo Apple také základní údaje, které nám předají, například jméno."
       },
       "health": {
         "title": "Alergie a diety",
@@ -1369,7 +1420,8 @@
       "add": "Přidat: {name}",
       "have": "Už je na seznamu: {name}",
       "unverified": "Alergeny neznáme",
-      "paid": "tvoje poslední cena"
+      "paid": "tvoje poslední cena",
+      "yourBrand": "Tvoje značka"
     },
     "shelf": {
       "title": "Z regálů",
@@ -1389,7 +1441,8 @@
         "bakery": "Pečivo",
         "pantry": "Do spíže",
         "frozen": "Mražené"
-      }
+      },
+      "byGoal": "Podle cíle: {list}"
     }
   },
   "lists": {
@@ -1735,6 +1788,95 @@
       "tooOld": "Účtenka je starší než 60 dní, její ceny už ostatním nepomůžou.",
       "unknownStore": "Sdílet jde jen ceny ze známých řetězců.",
       "guest": "S účtem můžeš ceny sdílet i s ostatními."
+    }
+  },
+  "facts": {
+    "title": "Složení na 100 g nebo 100 ml",
+    "per100": "{name} na 100 g",
+    "kcal": "Energie",
+    "protein": "Bílkoviny",
+    "carbs": "Sacharidy",
+    "sugars": "Cukry",
+    "fat": "Tuky",
+    "saturated": "Nasycené tuky",
+    "fiber": "Vláknina",
+    "salt": "Sůl",
+    "additives": "Přídatné látky",
+    "nova": "Zpracování",
+    "packaging": "Obal",
+    "none": "žádné",
+    "inKcal": "{value} kcal",
+    "inGrams": "{value} g",
+    "novaLevel": {
+      "1": "nezpracované",
+      "2": "kuchyňská surovina",
+      "3": "zpracované",
+      "4": "vysoce zpracované"
+    },
+    "pack": {
+      "plastic": "plast",
+      "glass": "sklo",
+      "paper": "papír",
+      "metal": "kov"
+    },
+    "reason": {
+      "noAdditives": "Bez přídatných látek",
+      "additives": "{value, plural, one {# přídatná látka} few {# přídatné látky} other {# přídatných látek}}",
+      "organic": "Bio",
+      "protein": "{value, number} g bílkovin/100 g",
+      "kcal": "{value, number} kcal/100 g",
+      "nutriscore": "Nutri-Score {value}"
+    }
+  },
+  "materials": {
+    "name": {
+      "steel": "nerez",
+      "glass": "sklo",
+      "castIron": "litina",
+      "ceramic": "keramika",
+      "wood": "dřevo",
+      "titanium": "titan",
+      "copper": "měď nebo mosaz",
+      "silicone": "silikon",
+      "aluminium": "hliník",
+      "plastic": "plast",
+      "nonstick": "nepřilnavý povrch"
+    },
+    "claim": {
+      "pfasFree": "podle obchodu bez PFAS",
+      "bpaFree": "podle obchodu bez BPA",
+      "plasticFree": "podle obchodu bez plastu"
+    },
+    "compare": "Porovnat konkrétní výrobky",
+    "advice": {
+      "coffee": {
+        "look": "U kávovaru hledej nerez, sklo nebo mosaz tam, kudy teče horká voda.",
+        "watch": "Nerezový vzhled nestačí: nádržka, hadičky a vnitřek páky bývají plastové. Zeptej se výrobce."
+      },
+      "kettle": {
+        "look": "U konvice hledej celonerezový nebo skleněný vnitřek.",
+        "watch": "Zkontroluj víko, sítko a vodoznak, ty bývají plastové i u nerezových."
+      },
+      "pan": {
+        "look": "U pánve a hrnce hledej nerez, litinu nebo ocel bez povrchu.",
+        "watch": "Nepřilnavý povrch bývá PTFE (teflon), který patří mezi PFAS. „Bez PFOA“ neznamená bez PFAS."
+      },
+      "spoon": {
+        "look": "U vařečky a naběračky hledej dřevo nebo nerez.",
+        "watch": "Černé náčiní bývá z nylonu a jiných plastů."
+      },
+      "bottle": {
+        "look": "U lahve hledej nerez nebo sklo.",
+        "watch": "Zkontroluj i víčko a brčko, bývají plastové."
+      },
+      "box": {
+        "look": "U dózy hledej sklo nebo nerez.",
+        "watch": "Víko bývá plastové, horké jídlo se ho nemusí dotýkat."
+      },
+      "board": {
+        "look": "U prkénka hledej dřevo z jednoho kusu.",
+        "watch": "U lepených a bambusových prkének se ptej na lepidlo."
+      }
     }
   }
 }

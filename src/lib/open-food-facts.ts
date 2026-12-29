@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
+import { factsSchema, readFacts } from "./facts";
 import { allowedImage, dbOfRedirect, productDbIds, productDbs, type ProductDb } from "./product-db";
 import { serverSlot } from "./rate-limit";
 import { allergenSchema, type Allergen } from "./schemas";
@@ -45,6 +46,8 @@ export const offProductSchema = z.object({
   photos: z.array(photoSchema),
   nutriscore: z.enum(["a", "b", "c", "d", "e"]).nullable(),
   category: z.string().nullable(),
+  /** Živiny a složení na 100 g. Hledání je nevrací, jen katalog a detail. */
+  facts: factsSchema.nullable(),
 });
 export type OffProduct = z.infer<typeof offProductSchema>;
 
@@ -90,6 +93,7 @@ export function parseHits(json: unknown): OffProduct[] {
       photos: image ? [{ kind: "front" as const, small: image, large: large ?? image }] : [],
       nutriscore: offProductSchema.shape.nutriscore.catch(null).parse(hit.nutriscore_grade),
       category: hit.compared_to_category && CATEGORY.test(hit.compared_to_category) ? hit.compared_to_category : null,
+      facts: readFacts(raw as Record<string, unknown>),
     }];
   });
 }
@@ -163,7 +167,7 @@ export function parseDetail(json: unknown, code: string, db: ProductDb = "food")
 
 const detailFields = [
   "product_type", "product_name", "product_name_cs", "quantity", "brands", "allergens_tags", "traces_tags", "ingredients_text", "ingredients_text_cs", "selected_images",
-  ...photoKinds.flatMap((kind) => [`image_${kind}_url`, `image_${kind}_small_url`]), "nutriscore_grade", "compared_to_category",
+  ...photoKinds.flatMap((kind) => [`image_${kind}_url`, `image_${kind}_small_url`]), "nutriscore_grade", "compared_to_category", "nutriments", "nova_group", "additives_tags", "ingredients_n", "labels_tags", "packaging_tags",
 ].join(",");
 
 /**

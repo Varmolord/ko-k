@@ -3,6 +3,7 @@
 import { Check, Plus, ShieldAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { FactsTable } from "@/components/facts-table";
 import { useMoney } from "@/components/use-money";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -19,7 +20,7 @@ import { SourceNote } from "./source-note";
 import { useCheck } from "./use-check";
 
 /** Co o výrobku víme už před načtením detailu. */
-export type ProductStart = Pick<OffProduct, "code" | "name" | "brand" | "quantity" | "allergens" | "traces" | "ingredients" | "nutriscore"> & Partial<Pick<OffProduct, "db" | "photos">>;
+export type ProductStart = Pick<OffProduct, "code" | "name" | "brand" | "quantity" | "allergens" | "traces" | "ingredients" | "nutriscore"> & Partial<Pick<OffProduct, "db" | "photos" | "facts">>;
 
 export const productLabel = (p: Pick<OffProduct, "name" | "brand">) => [p.name, p.brand].filter(Boolean).join(", ").slice(0, 80);
 
@@ -103,6 +104,7 @@ export function ProductDetail({ start, category, onAdd, onClose }: {
               {p.traces.length > 0 && <p>{t("shop.real.traces", { list: names(p.traces) })}</p>}
               <p className="break-words whitespace-pre-line text-muted-foreground">{p.ingredients ?? t("product.noIngredients")}</p>
             </section>
+            <FactsTable facts={p.facts ?? start.facts ?? null} />
             <SourceNote db={db} prices />
           </div>
         </div>
