@@ -1,3 +1,4 @@
+import { asciiLower, cut, openTags, replaceTags } from "./html";
 import type { Amount } from "./schemas";
 
 export type PageProduct = {
@@ -33,7 +34,7 @@ function decode(text: string): string {
 }
 const clean = (v: unknown, max: number): string | null => {
   if (typeof v !== "string" && typeof v !== "number") return null;
-  return decode(String(v)).replace(/<[^>]{0,500}>/g, " ").replace(/\s+/g, " ").trim().slice(0, max) || null;
+  return replaceTags(decode(String(v).slice(0, 5000)), " ", 500).replace(/\s+/g, " ").trim().slice(0, max) || null;
 };
 
 /** "1 290,50", "1.290,50", 1290.5 → 1290.5. Nečitelná hodnota zůstává neuvedená. */
@@ -108,9 +109,10 @@ function readStock(value: unknown): boolean | null {
 
 function fromJsonLd(html: string): PageProduct | null {
   const nodes: Json[] = [];
-  for (const match of html.matchAll(/<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script\s*>/gi)) {
+  for (const { head, body } of cut(html, ["script"]).inside) {
+    if (!/type\s*=\s*["']?application\/ld\+json/.test(head)) continue;
     try {
-      nodes.push(...walk(JSON.parse(match[1]!.trim().replace(/^<!--|-->$/g, "").replace(/[\u0000-\u001f]+/g, " "))));
+      for (const node of walk(JSON.parse(body.trim().replace(/^<!--|-->$/g, "").replace(/[\u0000-\u001f]+/g, " ")))) nodes.push(node);
     } catch {
       // Poškozený blok přeskočíme, na stránce jich bývá víc.
     }
@@ -162,7 +164,9 @@ function fromJsonLd(html: string): PageProduct | null {
 
 function fromOpenGraph(html: string): PageProduct | null {
   const meta = new Map<string, string>();
-  for (const [tag] of html.matchAll(/<meta\b[^>]{1,2000}>/gi)) {
+  for (const { start, end } of openTags(asciiLower(html), ["meta"])) {
+    if (end - start > 2000) continue;
+    const tag = html.slice(start, end);
     const key = /\b(?:property|name|itemprop)\s*=\s*["']([^"']{1,60})["']/i.exec(tag)?.[1]?.toLowerCase();
     const content = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(tag);
     if (key && content && !meta.has(key)) meta.set(key, content[1] ?? content[2] ?? "");

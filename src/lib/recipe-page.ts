@@ -1,3 +1,4 @@
+import { asciiLower, cut, openTags, replaceTags } from "./html";
 import { normalizeText } from "./text";
 
 export type PageRecipe = { name: string; servings: number | null; lines: string[]; foreign: boolean };
@@ -18,26 +19,8 @@ function decode(text: string): string {
 }
 const clean = (v: unknown, max: number): string =>
   typeof v === "string" || typeof v === "number"
-    ? decode(decode(String(v).slice(0, 5000))).replace(/<[^>]{0,500}>/g, " ").replace(/\s+/g, " ").trim().slice(0, max)
+    ? replaceTags(decode(decode(String(v).slice(0, 5000))), " ", 500).replace(/\s+/g, " ").trim().slice(0, max)
     : "";
-
-/** Vyřízne prvky i s obsahem. Jde textem jednou, takže ho nezpomalí ani schválně rozbitá stránka. */
-function cut(html: string, tags: string): { rest: string; inside: { head: string; body: string }[] } {
-  const lower = html.toLowerCase();
-  const open = new RegExp(`<(${tags})(?=[\\s>/])[^>]{0,2000}>`, "g");
-  const inside: { head: string; body: string }[] = [];
-  let rest = "";
-  let from = 0;
-  for (let match = open.exec(lower); match; match = open.exec(lower)) {
-    const end = lower.indexOf(`</${match[1]}`, open.lastIndex);
-    rest += `${html.slice(from, match.index)} `;
-    if (end < 0) return { rest, inside };
-    inside.push({ head: match[0], body: html.slice(open.lastIndex, end) });
-    from = end;
-    open.lastIndex = end;
-  }
-  return { rest: rest + html.slice(from), inside };
-}
 
 function* walk(node: unknown, depth = 0): Generator<Json> {
   if (depth > 8) return;
@@ -72,9 +55,17 @@ const known = /^(cs|sk|en)\b/i;
 const languageOf = (html: string) => /<html\b[^>]{0,500}\blang\s*=\s*["']?([a-z-]{2,10})/i.exec(html.slice(0, 20_000))?.[1];
 
 function titleOf(html: string): string {
-  const og = /<meta\b[^>]{0,300}property\s*=\s*["']og:title["'][^>]{0,500}>/i.exec(html)?.[0];
-  const title = og && /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(og);
-  return clean(title?.[1] ?? title?.[2] ?? /<title\b[^>]{0,200}>([^<]{1,300})/i.exec(html)?.[1], 200).split(/\s[|–—-]\s/)[0]!.slice(0, 60);
+  const lower = asciiLower(html);
+  let og = "";
+  for (const { start, end } of openTags(lower, ["meta"])) {
+    if (end - start < 2000 && /property\s*=\s*["']og:title["']/.test(lower.slice(start, end))) {
+      og = html.slice(start, end);
+      break;
+    }
+  }
+  const title = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(og);
+  const tag = openTags(lower, ["title"]).next().value;
+  return clean(title?.[1] ?? title?.[2] ?? (tag ? /^[^<]{0,300}/.exec(html.slice(tag.end, tag.end + 300))![0] : ""), 200).split(/\s[|–—-]\s/)[0]!.slice(0, 60);
 }
 
 /** Recept ze schema.org: JSON-LD, pak microdata. Postup nečteme, bereme jen název, porce a suroviny. */
@@ -83,7 +74,7 @@ export function parseRecipePage(html: string): PageRecipe | null {
     const code = (typeof language === "string" && language) || languageOf(html);
     return Boolean(code) && !known.test(code!);
   };
-  for (const { head, body } of cut(html, "script").inside) {
+  for (const { head, body } of cut(html, ["script"]).inside) {
     if (!/application\/ld\+json/.test(head)) continue;
     let data: unknown;
     try {
@@ -106,8 +97,8 @@ export function parseRecipePage(html: string): PageRecipe | null {
 const TEXT_MAX = 9000;
 /** Viditelný text stránky pro AI, přednostně kolem slova "suroviny". */
 export function pageText(html: string): { title: string; text: string; foreign: boolean } {
-  const body = cut(html, "script|style|noscript|svg|template|nav|header|footer|iframe|select").rest.replace(/<!--|-->/g, " ");
-  const text = decode(body.replace(/<[^>]{0,2000}>/g, "\n")).replace(/[ \t\u00a0]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
+  const body = cut(html, ["script", "style", "noscript", "svg", "template", "nav", "header", "footer", "iframe", "select"]).rest.replace(/<!--|-->/g, " ");
+  const text = decode(replaceTags(body, "\n", 2000)).replace(/[^\S\n]+/g, " ").replace(/ ?\n[ \n]*/g, "\n").trim();
   const at = text.search(/suroviny|ingredience|budeme potřebovat|ingredients/i);
   const from = Math.max(0, at - 1500);
   return { title: titleOf(html), text: text.slice(from, from + TEXT_MAX), foreign: !known.test(languageOf(html) ?? "cs") };
