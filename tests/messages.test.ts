@@ -50,8 +50,8 @@ describe("překlady", () => {
 
   it("správně skloňují česky", () => {
     const t = createTranslator({ locale: "cs", messages: cs, namespace: "home" });
-    expect(t("listLeft", { count: 1 })).toBe("Na seznamu zbývá 1 položka.");
-    expect(t("listLeft", { count: 3 })).toBe("Na seznamu zbývají 3 položky.");
-    expect(t("listLeft", { count: 5 })).toBe("Na seznamu zbývá 5 položek.");
+    expect(t("left", { count: 1 })).toBe("Zbývá 1");
+    expect(t("left", { count: 3 })).toBe("Zbývají 3");
+    expect(t("left", { count: 5 })).toBe("Zbývá 5");
   });
 });

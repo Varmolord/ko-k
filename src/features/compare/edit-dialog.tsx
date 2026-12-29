@@ -60,9 +60,9 @@ export function EditDialog({ item, isNew, onSave, onClose }: {
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent closeLabel={common("close")} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
-        <DialogHeader className="pr-10 text-left">
-          <DialogTitle className="font-label text-3xl font-bold">{t(isNew ? "edit.new" : "edit.title")}</DialogTitle>
+      <DialogContent closeLabel={common("close")}>
+        <DialogHeader className="pr-14 text-left">
+          <DialogTitle className="text-2xl font-bold">{t(isNew ? "edit.new" : "edit.title")}</DialogTitle>
           <DialogDescription className="text-base text-foreground">{t("edit.hint")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={save} noValidate className="grid gap-4">

@@ -8,10 +8,12 @@ type Library = Pick<typeof import("bwip-js/browser"), "toSVG">;
 const lazy = () => import("bwip-js/browser").then((m): Library => m.default);
 
 /** Vykreslí kód z uloženého typu a hodnoty. Knihovna se stáhne až při otevření karty. */
-export function CardCode({ codeType, codeValue, store, load = lazy }: {
+export function CardCode({ codeType, codeValue, store, load = lazy, awake = true }: {
   codeType: CodeType; codeValue: string; store: string;
   /** Offline stránka má knihovnu přibalenou, bez internetu ji není odkud stáhnout. */
   load?: () => Promise<Library>;
+  /** Nechat displej svítit, dokud je kód vidět. */
+  awake?: boolean;
 }) {
   const t = useTranslations("wallet");
   const [src, setSrc] = useState<string | null>(null);
@@ -32,6 +34,7 @@ export function CardCode({ codeType, codeValue, store, load = lazy }: {
 
   // Displej u pokladny nezhasne. Zámek se po návratu do aplikace musí vzít znovu.
   useEffect(() => {
+    if (!awake) return;
     let lock: WakeLockSentinel | null = null;
     let active = true;
     const keepAwake = async () => {
@@ -47,11 +50,11 @@ export function CardCode({ codeType, codeValue, store, load = lazy }: {
       document.removeEventListener("visibilitychange", keepAwake);
       void lock?.release();
     };
-  }, []);
+  }, [awake]);
 
   return (
-    <div className="grid justify-items-center gap-4 rounded-md bg-white px-4 py-8 text-[#10272e]">
-      <div className="flex h-52 w-full items-center justify-center">
+    <div className="grid justify-items-center gap-3 rounded-lg bg-white px-4 py-6 text-[#14204a]">
+      <div className="flex h-44 w-full items-center justify-center">
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element -- SVG vzniká v prohlížeči, optimalizace nemá co dělat
           <img src={src} alt={t("codeAlt", { store })} className="h-full min-h-0 w-full object-contain" />

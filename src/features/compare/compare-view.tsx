@@ -51,7 +51,7 @@ export function CompareView({ mode, shared }: { mode: "compare" | "better"; shar
                 <h2>{t("items", { count: items.length })}</h2>
                 <Button variant="ghost" onClick={() => setItems([])}>{t("clear")}</Button>
               </div>
-              <ul className="border-t-4 border-rail">
+              <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {items.map((item, i) => (
                   <ItemCard
                     key={item.key} item={item} note={mode === "better" && i === 0 && items.length > 1 ? t("baseNote") : undefined}

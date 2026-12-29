@@ -6,7 +6,7 @@ export function CheckRow({ children, note, ...props }: Omit<ComponentProps<"inpu
 }) {
   return (
     <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2">
-      <input type="checkbox" className="size-6 shrink-0 accent-primary" {...props} />
+      <input type="checkbox" className="tick" {...props} />
       <span>
         {children}
         {note && <span className="block text-muted-foreground">{note}</span>}

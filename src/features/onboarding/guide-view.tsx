@@ -223,7 +223,7 @@ function Section({ section, step, data }: { section: SectionId; step: number | n
         <div className="grid gap-3">
           <p>{t("progress", { step, total: flow.length })}</p>
           <div aria-hidden className="flex max-w-xl gap-1">
-            {flow.map((key, i) => <span key={key} className={`h-1.5 flex-1 rounded-full ${i < step ? "bg-primary" : "bg-rail"}`} />)}
+            {flow.map((key, i) => <span key={key} className={`h-1.5 flex-1 rounded-full ${i < step ? "bg-primary" : "bg-secondary"}`} />)}
           </div>
         </div>
       )}

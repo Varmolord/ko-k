@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Image as ImageIcon, Keyboard, Plus, ScanBarcode } from "lucide-react";
+import { Camera, Image as ImageIcon, Keyboard, Maximize2, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import type { WalletCard } from "@/lib/deals";
 import { readCode } from "@/lib/read-code";
 import { cardColors, codeTypeSchema, type CodeType } from "@/lib/schemas";
 import { CardCode } from "./card-code";
+import { CardTiles } from "./show-code";
 import { ChoiceBody, choiceClass, FileButton } from "./file-button";
 import { RemoveButton } from "./remove-button";
 import { Scanner } from "./scanner";
@@ -28,12 +29,13 @@ export function Cards({ open: initial }: { open: string | null }) {
   const [draft, setDraft] = useState<Draft | "choose" | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const card = cards.find((c) => c.id === shown);
+  const first = cards[0];
 
   return (
     <div className="grid gap-6">
       <div role="status" className="empty:hidden">
         {saved && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-secondary px-4 py-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-secondary px-5 py-3">
             <p className="font-semibold">{t("card.saved", { name: saved })}</p>
             {!profile.loyaltyCards && <Button size="sm" variant="outline" className="h-11" onClick={() => saveProfile({ loyaltyCards: true })}>{t("card.remind")}</Button>}
           </div>
@@ -45,28 +47,25 @@ export function Cards({ open: initial }: { open: string | null }) {
           <p className="max-w-prose">{t("card.empty")}</p>
         </div>
       )}
-      <Button className="h-13 justify-self-start text-lg" onClick={() => { setSaved(null); setDraft("choose"); }}><Plus aria-hidden />{t("card.add")}</Button>
-      {cards.length > 0 && (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {cards.map((c) => (
-            <li key={c.id}>
-              <button
-                type="button" style={{ background: c.color }} onClick={() => setShown(c.id)}
-                className="flex h-44 w-full cursor-pointer flex-col justify-between rounded-lg p-5 text-left text-white"
-              >
-                <span className="font-label line-clamp-2 text-4xl leading-none font-bold break-words">{c.name}</span>
-                <span className="flex items-center gap-2 font-semibold"><ScanBarcode className="size-6" aria-hidden />{t("show")}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+      {first && (
+        <div className="grid gap-4 lg:grid-cols-[1fr_1fr] lg:items-start">
+          <section className="grid gap-1 rounded-xl bg-white p-3 text-[#14204a]">
+            <div className="flex items-center justify-between gap-3 pt-1 pl-3">
+              <h2 className="min-w-0 text-2xl break-words">{first.name}</h2>
+              <button type="button" onClick={() => setShown(first.id)} aria-label={t("showCard", { name: first.name })} className="grid size-11 shrink-0 place-items-center rounded-full bg-[#dbe6ff] text-[#1e3a9e] outline-[#1e3a9e]!"><Maximize2 className="size-5" aria-hidden /></button>
+            </div>
+            <CardCode codeType={first.codeType} codeValue={first.codeValue} store={first.name} awake={false} />
+          </section>
+          {cards.length > 1 && <CardTiles cards={cards.slice(1)} onPick={(c) => setShown(c.id)} />}
+        </div>
       )}
+      <Button className="h-13 justify-self-start text-lg" onClick={() => { setSaved(null); setDraft("choose"); }}><Plus aria-hidden />{t("card.add")}</Button>
 
       {card && (
         <Dialog open onOpenChange={(open) => !open && setShown(null)}>
-          <DialogContent closeLabel={t("close")} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
-            <DialogHeader className="pr-10 text-left">
-              <DialogTitle className="font-label text-4xl font-bold break-words">{card.name}</DialogTitle>
+          <DialogContent closeLabel={t("close")}>
+            <DialogHeader className="pr-14 text-left">
+              <DialogTitle className="text-2xl font-bold break-words">{card.name}</DialogTitle>
               <DialogDescription className="text-base">{t("codeHint")}</DialogDescription>
             </DialogHeader>
             <CardCode codeType={card.codeType} codeValue={card.codeValue} store={card.name} />
@@ -79,7 +78,7 @@ export function Cards({ open: initial }: { open: string | null }) {
       )}
       {draft && (
         <Dialog open onOpenChange={(open) => !open && setDraft(null)}>
-          <DialogContent closeLabel={t("close")} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+          <DialogContent closeLabel={t("close")}>
             {draft === "choose"
               ? <ChooseWay onDraft={setDraft} />
               : <CardForm draft={draft} onSaved={(name) => { setDraft(null); setSaved(name); }} />}
@@ -112,8 +111,8 @@ function ChooseWay({ onDraft }: { onDraft: (draft: Draft) => void }) {
 
   return (
     <>
-      <DialogHeader className="pr-10 text-left">
-        <DialogTitle className="font-label text-4xl font-bold">{t("title")}</DialogTitle>
+      <DialogHeader className="pr-14 text-left">
+        <DialogTitle className="text-2xl font-bold">{t("title")}</DialogTitle>
         <DialogDescription className="text-base">{t("private")}</DialogDescription>
       </DialogHeader>
       {scanning && <Scanner onCode={found} />}
@@ -163,8 +162,8 @@ function CardForm({ draft, onSaved }: { draft: Draft; onSaved: (name: string) =>
 
   return (
     <>
-      <DialogHeader className="pr-10 text-left">
-        <DialogTitle className="font-label text-4xl font-bold">{t(draft.id ? "card.editTitle" : "card.formTitle")}</DialogTitle>
+      <DialogHeader className="pr-14 text-left">
+        <DialogTitle className="text-2xl font-bold">{t(draft.id ? "card.editTitle" : "card.formTitle")}</DialogTitle>
         <DialogDescription className="text-base">{t(draft.typed ? "card.typeIt" : "card.found")}</DialogDescription>
       </DialogHeader>
       <form onSubmit={submit} noValidate className="grid gap-5">

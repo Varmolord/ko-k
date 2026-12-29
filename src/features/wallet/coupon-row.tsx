@@ -15,12 +15,12 @@ export function CouponRow({ coupon, muted, badge, facts, children }: {
 }) {
   const discountText = useDiscountText();
   return (
-    <li className="grid gap-x-6 gap-y-4 border-b py-6 sm:grid-cols-[9rem_1fr]">
+    <li className="grid content-start gap-4 rounded-lg bg-card p-5">
       <p
         className={cn(
-          "font-label max-w-full justify-self-start self-start rounded-sm px-3 pt-2 pb-1 leading-none font-extrabold break-words",
-          coupon.discount.type === "other" ? "text-3xl" : "text-5xl",
-          muted ? "bg-muted text-muted-foreground" : "bg-paper-sale text-paper-ink",
+          "font-display max-w-full justify-self-start self-start rounded-md px-4 py-2.5 leading-none font-extrabold break-words",
+          coupon.discount.type === "other" ? "text-2xl" : "text-3xl",
+          muted ? "bg-muted text-muted-foreground" : "bg-deal text-deal-foreground",
         )}
       >
         {discountText(coupon.discount)}
@@ -28,7 +28,7 @@ export function CouponRow({ coupon, muted, badge, facts, children }: {
       <div className="grid min-w-0 gap-4">
         <div>
           {badge && <p className="font-semibold text-muted-foreground">{badge}</p>}
-          <h3 className="text-[1.75rem] break-words">{coupon.store}</h3>
+          <h3 className="text-xl break-words">{coupon.store}</h3>
         </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
           {facts.map(([label, value]) => (

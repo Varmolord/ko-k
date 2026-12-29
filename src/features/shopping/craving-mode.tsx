@@ -134,7 +134,7 @@ export function CravingMode({ craving: initial }: { craving: Craving | null }) {
       <div role="status" className="grid gap-3 empty:hidden">
         {state !== "idle" && state !== "pending" && <AiProblemMessage problem={state} kind="craving" />}
         {change && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-secondary px-4 py-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-secondary px-5 py-3">
             <p>{t(`shop.change.${change.kind}`, { name: change.name })}</p>
             {change.kind !== "undone" && (
               <Button size="sm" variant="outline" onClick={() => { void saveProfile(change.before); setChange({ ...change, kind: "undone" }); }}>
@@ -161,7 +161,7 @@ export function CravingMode({ craving: initial }: { craving: Craving | null }) {
       ) : (
         <section className="grid gap-3">
           <h2>{t(ai ? "shop.craving.aiResults" : "shop.craving.results")}</h2>
-          <ul className="border-t-4 border-rail">
+          <ul className="grid gap-3 xl:grid-cols-2">
             {items.map((r) => {
               const texts = textsOf(r.idea);
               return (
@@ -193,10 +193,10 @@ function Idea({ item, texts, dealStores, liked, disliked, onRate }: {
   const toggle = "h-11 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground";
 
   return (
-    <li className="grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-4 border-b py-6 sm:grid-cols-[6rem_1fr] sm:gap-x-6">
-      <Package pack={idea.pack} className="mx-auto h-24 w-auto self-start sm:h-28" />
+    <li className="grid grid-cols-[4.5rem_1fr] content-start gap-4 rounded-lg bg-card p-4 sm:p-5">
+      <Package pack={idea.pack} className="mx-auto h-22 w-auto self-start" />
       <div className="grid content-start gap-1.5">
-        <h3 className="text-[1.75rem]">{texts.name}</h3>
+        <h3 className="text-xl">{texts.name}</h3>
         <p className="max-w-prose">{texts.description}</p>
         {(item.liked.length > 0 || item.tastes.length > 0) && (
           <p className="font-semibold text-positive">
@@ -218,7 +218,7 @@ function Idea({ item, texts, dealStores, liked, disliked, onRate }: {
           </p>
         )}
       </div>
-      <div className="col-span-full flex flex-wrap gap-2 sm:col-start-2">
+      <div className="col-span-full flex flex-wrap gap-2 ">
         <Button disabled={onList} onClick={() => addItem({ name: texts.name, category: idea.category, quantity: 1, store: null })}>
           {onList ? <Check aria-hidden /> : <Plus aria-hidden />}
           {t(onList ? "rec.added" : "rec.add")}
@@ -229,7 +229,7 @@ function Idea({ item, texts, dealStores, liked, disliked, onRate }: {
         <Button variant="outline" className={toggle} aria-pressed={disliked} onClick={() => onRate("dislike")}><ThumbsDown aria-hidden />{t("rec.dislike")}</Button>
         <Button variant="ghost" onClick={() => onRate("never")}><Ban aria-hidden />{t("rec.never")}</Button>
       </div>
-      {open && <div className="col-span-full sm:col-start-2"><RealProducts query={texts.search} category={idea.category} /></div>}
+      {open && <div className="col-span-full"><RealProducts query={texts.search} category={idea.category} /></div>}
     </li>
   );
 }

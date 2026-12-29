@@ -6,7 +6,8 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useDiscountText } from "@/components/discount-value";
 import { useUserData } from "@/components/user-data";
 import { couponStatus } from "@/lib/coupons";
-import { dealsByStore, type WalletCoupon } from "@/lib/deals";
+import { Tile } from "@/components/art";
+import { dealsByStore, dealsForItems, type WalletCoupon } from "@/lib/deals";
 
 const MAX = 5;
 
@@ -23,10 +24,10 @@ export function StoreDeals() {
     .map((g) => ({ ...g, coupons: g.coupons.filter((c) => !c.category || open.some((i) => i.category === c.category)) }))
     .filter((g) => g.cards.length + g.coupons.length > 0);
   if (open.length === 0 || groups.length === 0) return null;
-  const link = "inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4 outline-paper-ink!";
+  const link = "inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4 outline-deal-foreground!";
   return (
-    <section className="rounded-sm bg-paper-sale px-4 py-3 text-paper-ink">
-      <h2 className="text-2xl">{t("deals")}</h2>
+    <section className="rounded-lg bg-deal px-5 py-4 text-deal-foreground">
+      <h2>{t("deals")}</h2>
       <ul>
         {groups.slice(0, MAX).map((g) => (
           <li key={g.store} className="flex flex-wrap items-center gap-x-5">
@@ -43,18 +44,46 @@ export function StoreDeals() {
   );
 }
 
+/** Slevy, které se hodí k něčemu na seznamu. */
+export function ListDeals() {
+  const t = useTranslations("home");
+  const discountText = useDiscountText();
+  const { wallet, today, data: { items, profile } } = useUserData();
+  const deals = profile.dealAlerts ? dealsForItems(items, wallet, today) : [];
+  if (deals.length === 0) return null;
+  return (
+    <section className="grid gap-2.5">
+      <h2>{t("deals")}</h2>
+      <ul className="grid grid-cols-2 gap-3">
+        {deals.slice(0, 4).map(({ coupon, item }) => (
+          <li key={coupon.id}>
+            <Link href="/penezenka?cast=slevy" className="flex h-full min-h-25 items-end justify-between gap-2 rounded-lg bg-deal p-4 text-deal-foreground outline-deal-foreground!">
+              <span className="grid min-w-0 gap-1 self-stretch content-between">
+                <strong className="font-display text-2xl leading-none font-extrabold break-words">{discountText(coupon.discount)}</strong>
+                <span className="text-[0.9375rem] leading-tight font-semibold break-words">{coupon.store}<span className="sr-only">: {item.name}</span></span>
+              </span>
+              <Tile name={item.name} category={item.category} className="size-12 bg-card/60" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** Slevy, kterým končí platnost do 3 dnů. */
 export function ExpiringDeals() {
   const t = useTranslations("home");
   const format = useFormatter();
   const discountText = useDiscountText();
-  const { wallet, today, data: { profile } } = useUserData();
-  const soon = wallet.filter((i): i is WalletCoupon => i.kind === "coupon" && couponStatus(i, today) === "expiring");
+  const { wallet, today, data: { profile, items } } = useUserData();
+  const shown = dealsForItems(items, wallet, today).slice(0, 4).map((d) => d.coupon.id);
+  const soon = wallet.filter((i): i is WalletCoupon => i.kind === "coupon" && couponStatus(i, today) === "expiring" && !shown.includes(i.id));
   if (!profile.dealAlerts || soon.length === 0) return null;
   return (
-    <p className="flex flex-wrap items-center gap-x-4 rounded-sm bg-paper-sale px-4 py-2 text-lg text-paper-ink">
+    <p className="flex flex-wrap items-center gap-x-4 rounded-lg bg-deal px-5 py-2 text-deal-foreground">
       <span><strong>{t("expiring")}</strong> {format.list(soon.slice(0, 3).map((c) => `${c.store} ${discountText(c.discount)}`))}</span>
-      <Link href="/penezenka?cast=slevy" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 outline-paper-ink!">{t("openDeals")}</Link>
+      <Link href="/penezenka?cast=slevy" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 outline-deal-foreground!">{t("openDeals")}</Link>
     </p>
   );
 }

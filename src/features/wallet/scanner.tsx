@@ -65,9 +65,9 @@ export function Scanner({ onCode }: { onCode: (code: ScannedCode) => void }) {
   if (problem) return <p role="alert" className="font-semibold text-destructive">{t(problem)}</p>;
   return (
     <div className="grid gap-3">
-      <div className="relative overflow-hidden rounded-md bg-black">
+      <div className="relative overflow-hidden rounded-lg bg-black">
         <video ref={video} muted playsInline aria-label={t("camera")} className="aspect-[4/3] w-full object-cover" />
-        <span aria-hidden className="absolute inset-x-6 top-1/2 h-0.5 bg-paper-sale" />
+        <span aria-hidden className="absolute inset-x-6 top-1/2 h-0.5 bg-deal" />
       </div>
       <p role="status">{t("aim")}</p>
     </div>

@@ -3,6 +3,7 @@
 import { Pencil, ShieldAlert, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
+import { Tile } from "@/components/art";
 import { Button } from "@/components/ui/button";
 import { useDiscountText } from "@/components/discount-value";
 import { useDeals } from "@/components/use-deals";
@@ -29,11 +30,12 @@ export function ItemCard({ item, note, onChange, onRemove }: {
   const watched = (health?.allergies.length ?? 0) + (health?.diets.length ?? 0) > 0;
 
   return (
-    <li className="grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-2 border-b py-4">
+    <li className="grid grid-cols-[auto_1fr_auto] content-start items-start gap-x-4 gap-y-3 rounded-lg bg-card p-4">
+      <Tile name={item.name} className="size-16" />
       <div className="min-w-0">
         {note && <p className="text-sm font-semibold text-primary">{note}</p>}
-        <h3 className="text-[1.75rem] break-words">{item.name}</h3>
-        <p className="mt-1">{item.price === null && !item.foreignCurrency ? t("common.priceUnknown") : cells.price(item)}{item.amount && `, ${cells.amount(item)}`}</p>
+        <h3 className="text-xl break-words">{item.name}</h3>
+        <p className="mt-1 font-display text-xl font-extrabold">{item.price === null && !item.foreignCurrency ? t("common.priceUnknown") : cells.price(item)}{item.amount && `, ${cells.amount(item)}`}</p>
         <p className="text-muted-foreground">
           {item.url ? (
             <a href={item.url} target="_blank" rel="noreferrer nofollow" className="underline underline-offset-4">{cells.source(item)}</a>
@@ -59,7 +61,7 @@ export function ItemCard({ item, note, onChange, onRemove }: {
         )}
       </div>
       <Button variant="ghost" size="icon" aria-label={t("compare.remove", { name: item.name })} onClick={onRemove}><X aria-hidden /></Button>
-      <Button variant="outline" size="sm" className="col-span-2 h-11 justify-self-start" onClick={() => setEditing(true)}>
+      <Button variant="outline" size="sm" className="col-span-3 justify-self-start" onClick={() => setEditing(true)}>
         <Pencil aria-hidden />
         {t(item.price === null ? "compare.edit.fill" : "compare.edit.change")}
         <span className="sr-only">: {item.name}</span>

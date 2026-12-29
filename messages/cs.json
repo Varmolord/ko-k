@@ -12,7 +12,8 @@
     "listLong": "Nákupní seznam",
     "wallet": "Peněženka",
     "profile": "Můj profil",
-    "shop": "Nakoupit"
+    "shop": "Nakoupit",
+    "add": "Přidat"
   },
   "common": {
     "unknown": "neuvedeno",
@@ -71,39 +72,57 @@
     "other": "Ostatní"
   },
   "home": {
-    "title": "Co potřebuješ?",
-    "titleName": "Co potřebuješ, {name}?",
-    "startTitle": "Řekni, co ti chutná. Nákup připravíme podle toho.",
-    "startText": "Vybereš, co máš a nemáš rád, a aplikace ti poskládá nákupní seznam na jídlo, na které máš chuť.",
-    "startButton": "Nastavit, co mi chutná",
-    "startSkip": "Přeskočit a rovnou nakoupit",
-    "step1": {
-      "title": "Nastav chutě",
-      "text": "Suroviny, jídla a alergie. Zabere to asi 2 minuty."
-    },
-    "step2": {
-      "title": "Vyber jídlo nebo chuť",
-      "text": "Dostaneš seznam surovin i s množstvím."
-    },
-    "step3": {
-      "title": "Odškrtávej v obchodě",
-      "text": "Seznam máš v telefonu po ruce."
-    },
-    "shop": {
-      "title": "Nakoupit",
-      "text": "Připrav si seznam podle jídla nebo chuti"
-    },
-    "compare": {
-      "title": "Porovnat produkty",
-      "text": "Zjisti, který se ti víc vyplatí"
-    },
-    "listLeft": "{count, plural, one {Na seznamu zbývá # položka.} few {Na seznamu zbývají # položky.} other {Na seznamu zbývá # položek.}}",
-    "listDone": "Všechno ze seznamu je koupené.",
-    "listEmpty": "Nákupní seznam je zatím prázdný.",
-    "openList": "Otevřít seznam",
     "expiring": "Brzy vyprší:",
     "openDeals": "Otevřít slevy",
-    "install": "Přidat Košík na plochu"
+    "install": "Přidat Košík na plochu",
+    "hello": "Ahoj",
+    "helloName": "Ahoj, {name}",
+    "list": "Nákupní seznam",
+    "left": "{count, plural, one {Zbývá #} few {Zbývají #} other {Zbývá #}}",
+    "allDone": "Všechno máš",
+    "nothing": "Zatím prázdný",
+    "more": "{count, plural, one {a # další} few {a # další} other {a # dalších}}",
+    "go": "Jdu nakupovat",
+    "openList": "Otevřít seznam",
+    "fill": "Napsat, co chybí",
+    "add": "Co potřebuješ koupit?",
+    "deals": "Slevy na věci ze seznamu",
+    "tastes": "Nastav chutě a alergie",
+    "tastesHint": "Co nesmíš, ti pak nenabídneme.",
+    "buttons": {
+      "title": "Moje tlačítka",
+      "edit": "Upravit",
+      "done": "Hotovo",
+      "hint": "Ťuknutím tlačítko přidáš nebo schováš. Uloží se v tomhle zařízení.",
+      "cards": "Karty",
+      "compare": "Porovnat",
+      "deals": "Slevy",
+      "cook": "Na jídlo",
+      "scan": "Skenovat",
+      "craving": "Podle chuti",
+      "coupons": "Kupóny",
+      "profile": "Profil"
+    },
+    "start": {
+      "title": "Nákupy pohromadě",
+      "text": "Seznam, věrnostní karty i slevy máš v telefonu a u pokladny po ruce.",
+      "button": "Začít seznam",
+      "seznam": {
+        "title": "Napiš, co chybí",
+        "text": "Seznam se sám srovná podle oddělení."
+      },
+      "karty": {
+        "title": "Nahraj karty a slevy",
+        "text": "Kód ukážeš u pokladny z displeje."
+      },
+      "porovnat": {
+        "title": "Porovnej, než koupíš",
+        "text": "Vlož odkazy a uvidíš, co se vyplatí víc."
+      },
+      "tastes": "Nastavit, co mi chutná",
+      "signIn": "Přihlásit se",
+      "install": "Přidat Košík na plochu"
+    }
   },
   "rec": {
     "hidden": "{count, plural, one {Skrytý # produkt} few {Skryté # produkty} other {Skryto # produktů}} kvůli alergii nebo dietě: {reasons}",
@@ -285,8 +304,8 @@
   "list": {
     "title": "Nákupní seznam",
     "newItem": "Nová položka",
-    "placeholder": "Co koupit",
-    "category": "Kategorie",
+    "placeholder": "Přidat další věc",
+    "category": "Oddělení",
     "add": "Přidat",
     "left": "{done} z {total} v košíku",
     "less": "Ubrat: {name}",
@@ -294,8 +313,8 @@
     "remove": "Odebrat: {name}",
     "clear": "Odebrat koupené",
     "empty": "Seznam je prázdný",
-    "emptyText": "Napiš první položku nahoře, nebo si nech poradit.",
-    "suggest": "Zobrazit doporučení",
+    "emptyText": "Napiš nahoře, co chybí, nebo přidej věci ťuknutím.",
+    "suggest": "Přidat věci",
     "deal": "sleva {discount}",
     "openWallet": "Otevřít peněženku",
     "quantity": "{count}×",
@@ -330,7 +349,8 @@
       "keep": "Nechat zapnuté",
       "stopText": "Odkaz přestane hned fungovat všem, kdo ho mají.",
       "stopped": "Sdílení je zrušené, starý odkaz už neplatí.",
-      "failed": "Nepovedlo se to. Zkus to znovu."
+      "failed": "Nepovedlo se to. Zkus to znovu.",
+      "close": "Zavřít"
     },
     "removeUses": {
       "title": "Co chceš odebrat?",
@@ -340,7 +360,16 @@
       "choose": "Vyber, co odebrat",
       "confirm": "Odebrat {amount}",
       "close": "Zavřít"
-    }
+    },
+    "store": "Obchod",
+    "allStores": "Vše",
+    "go": "Jdu nakupovat",
+    "inStore": "V obchodě",
+    "allDone": "Všechno máš v košíku",
+    "endShopping": "Zpět na seznam",
+    "payCard": "Karta k pokladně",
+    "finish": "Hotovo, uklidit",
+    "itemDeal": "{store}: sleva {discount}"
   },
   "wallet": {
     "title": "Peněženka",
@@ -506,7 +535,11 @@
     "goToStore": "Přejít do obchodu",
     "toMine": "Uložit do mých slev",
     "inMine": "V mých slevách",
-    "more": "Zobrazit další"
+    "more": "Zobrazit další",
+    "otherCard": "Jiná karta",
+    "pickCard": "Kterou kartu?",
+    "pickHint": "Ťukni na kartu a ukážeme kód.",
+    "showCard": "Zvětšit a upravit: {name}"
   },
   "profile": {
     "title": "Můj profil",
@@ -1004,7 +1037,7 @@
     }
   },
   "shop": {
-    "title": "Co chceš nakoupit?",
+    "title": "Suroviny na jídlo",
     "modes": "Jak vybrat nákup",
     "noProfile": "Neznám tvoje alergie ani vkus, takže nic nehlídám.",
     "setUp": "Nastavit, co mi chutná",
@@ -1141,6 +1174,52 @@
       "step2": "V horní liště otevři Soubor a vyber Přidat do Docku.",
       "step3": "Potvrď Přidat.",
       "note": "Funguje od macOS Sonoma."
+    }
+  },
+  "add": {
+    "title": "Co potřebuješ koupit?",
+    "label": "Napiš položku",
+    "placeholder": "Mléko, žárovka, dárek…",
+    "submit": "Přidat",
+    "addedOne": "{name} je na seznamu.",
+    "addedMany": "{count, plural, few {Na seznamu přibyly # položky.} other {Na seznamu přibylo # položek.}}",
+    "openList": "Otevřít seznam",
+    "have": "už je na seznamu",
+    "basicsTitle": "Časté nákupy",
+    "addCount": "{count, plural, one {Přidat # položku} few {Přidat # položky} other {Přidat # položek}}",
+    "other": "Nebo jinak",
+    "close": "Zavřít",
+    "ways": {
+      "scan": "Naskenovat produkt",
+      "scanHint": "Čárový kód z obalu potraviny",
+      "link": "Vložit odkaz z obchodu",
+      "linkHint": "Porovnáš cenu a přidáš na seznam",
+      "dish": "Suroviny na jídlo",
+      "dishHint": "Vybereš jídlo, seznam doplníme",
+      "craving": "Podle chuti",
+      "cravingHint": "Poradíme podle toho, co máš v oblibě"
+    },
+    "scan": {
+      "hint": "Namiř na čárový kód. Obraz z kamery zůstává v zařízení.",
+      "loading": "Hledám výrobek",
+      "unknown": "Tenhle kód databáze potravin nezná. Napiš název ručně.",
+      "failed": "Databáze potravin teď neodpovídá. Zkus to znovu, nebo napiš název.",
+      "busy": "Moc skenů rychle po sobě. Za minutu to půjde znovu.",
+      "again": "Naskenovat znovu"
+    },
+    "basics": {
+      "bread": "Chléb",
+      "milk": "Mléko",
+      "eggs": "Vejce",
+      "yogurt": "Jogurt",
+      "butter": "Máslo",
+      "apples": "Jablka",
+      "coffee": "Káva",
+      "water": "Voda",
+      "paper": "Toaletní papír",
+      "laundry": "Prací gel",
+      "shampoo": "Šampon",
+      "pasta": "Těstoviny"
     }
   }
 }

@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import "@fontsource-variable/sofia-sans/wght.css";
-import "@fontsource-variable/sofia-sans-extra-condensed/wght.css";
+import "@fontsource-variable/bricolage-grotesque/wght.css";
+import "@fontsource-variable/figtree/wght.css";
 import "./globals.css";
 import { AccountGate, AccountUnavailable } from "@/components/layout/account-gate";
 import { AppShell } from "@/components/layout/app-shell";
@@ -26,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e8eff1" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f2229" },
+    { media: "(prefers-color-scheme: light)", color: "#eaf0f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1422" },
   ],
 };
 

@@ -6,6 +6,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("list"))("title") };
 }
 
-export default function Page() {
-  return <ListView />;
+export default async function Page({ searchParams }: PageProps<"/seznam">) {
+  return <ListView shopping={(await searchParams).nakup === "1"} />;
 }

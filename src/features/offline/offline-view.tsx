@@ -69,20 +69,20 @@ export function OfflineView() {
 
   return (
     <div className="grid gap-12">
-      <div className="grid justify-items-start gap-3 rounded-sm bg-paper-sale px-5 py-4 text-paper-ink">
+      <div className="grid justify-items-start gap-3 rounded-xl bg-hero px-6 py-5 text-hero-foreground">
         <h1>{t(state === "online" ? "onlineTitle" : "title")}</h1>
         <p role="status" className="max-w-prose">{t(state === "online" ? "online" : "text")}</p>
         {saved.account && state !== "online" && <p>{t("savedAt", { time: format.dateTime(new Date(saved.account.savedAt), { dateStyle: "short", timeStyle: "short" }) })}</p>}
         {state === "online"
-          ? <Button onClick={back}>{t("back")}</Button>
-          : <Button disabled={state === "checking"} onClick={check}>{t(state === "checking" ? "checking" : "retry")}</Button>}
+          ? <Button variant="action" onClick={back}>{t("back")}</Button>
+          : <Button variant="action" disabled={state === "checking"} onClick={check}>{t(state === "checking" ? "checking" : "retry")}</Button>}
       </div>
 
       <Codes wallet={wallet} />
 
       {saved.own
         ? <OfflineList title={list("title")} store={saved.own} onChange={(s) => offlineAccount.write({ ...saved.account!, items: s.items, outbox: s.outbox })} />
-        : <ListBody level={2} title={list("title")} items={user.data.items} actions={{ addItem, addDish, updateItem, removeItems, removeUses }} empty={empty} />}
+        : <ListBody load={bundled} level={2} title={list("title")} items={user.data.items} actions={{ addItem, addDish, updateItem, removeItems, removeUses }} empty={empty} />}
       {saved.shared.map(({ token, store }, i) => (
         <OfflineList key={token} title={saved.shared.length > 1 ? list("sharedN", { n: i + 1 }) : list("shared")} store={store} onChange={(s) => sharedLists.save(token, s)} />
       ))}
@@ -95,7 +95,7 @@ function OfflineList({ title, store, onChange }: { title: string; store: ListSto
   const state = useSyncExternalStore(store.subscribe, store.get, store.get);
   useEffect(() => store.subscribe(() => void onChange(store.get())));
   if (state.status === "gone") return <p>{t("gone")}</p>;
-  return <ListBody level={2} title={title} items={state.items} state={state} actions={storeActions(store)} empty={<p className="text-lg">{t("empty")}</p>} />;
+  return <ListBody load={bundled} level={2} title={title} items={state.items} state={state} actions={storeActions(store)} empty={<p className="text-lg">{t("empty")}</p>} />;
 }
 
 /** Karty a platné slevy s kódem, jen k ukázání. */
@@ -106,7 +106,7 @@ function Codes({ wallet }: { wallet: WalletItem[] }) {
   const today = todayInPrague();
   const codes = wallet.flatMap((i) => {
     if (i.kind === "card") return [{ id: i.id, name: i.name, value: i.codeValue, type: i.codeType, color: i.color as string }];
-    return i.code && !["used", "expired"].includes(couponStatus(i, today)) ? [{ id: i.id, name: i.store, value: i.code, type: i.codeType, color: "#10272e" }] : [];
+    return i.code && !["used", "expired"].includes(couponStatus(i, today)) ? [{ id: i.id, name: i.store, value: i.code, type: i.codeType, color: "#14204a" }] : [];
   });
   const code = codes.find((c) => c.id === shown);
   if (codes.length === 0) return null;
@@ -116,18 +116,18 @@ function Codes({ wallet }: { wallet: WalletItem[] }) {
       <ul className="flex flex-wrap gap-3">
         {codes.map((c) => (
           <li key={c.id}>
-            <button type="button" style={{ background: c.color }} onClick={() => setShown(c.id)} className="font-label min-h-16 max-w-full cursor-pointer rounded-md border border-white/40 px-5 text-3xl font-bold break-words text-white">{c.name}</button>
+            <button type="button" style={{ background: c.color }} onClick={() => setShown(c.id)} className="min-h-16 max-w-full rounded-lg px-5 text-lg font-bold break-words text-white">{c.name}</button>
           </li>
         ))}
       </ul>
       {code && (
         <Dialog open onOpenChange={(open) => !open && setShown(null)}>
-          <DialogContent closeLabel={shared("close")} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
-            <DialogHeader className="pr-10 text-left">
-              <DialogTitle className="font-label text-4xl font-bold break-words">{code.name}</DialogTitle>
+          <DialogContent closeLabel={shared("close")}>
+            <DialogHeader className="pr-14 text-left">
+              <DialogTitle className="text-2xl font-bold break-words">{code.name}</DialogTitle>
               <DialogDescription className="text-base">{shared("codeHint")}</DialogDescription>
             </DialogHeader>
-            {code.type ? <CardCode codeType={code.type} codeValue={code.value} store={code.name} load={bundled} /> : <p className="rounded-md bg-white p-6 text-center text-3xl font-bold break-all text-[#10272e]">{code.value}</p>}
+            {code.type ? <CardCode codeType={code.type} codeValue={code.value} store={code.name} load={bundled} /> : <p className="rounded-lg bg-white p-6 text-center text-3xl font-bold break-all text-[#14204a]">{code.value}</p>}
           </DialogContent>
         </Dialog>
       )}

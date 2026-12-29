@@ -39,7 +39,7 @@ export function RealProducts({ query, category }: { query: string; category: Cat
   const hidden = checked.length - safe.length;
 
   return (
-    <div className="grid gap-3 rounded-md border bg-card p-4">
+    <div className="grid gap-3 rounded-md bg-background p-4">
       {hidden > 0 && <p className="font-semibold text-destructive">{t("shop.real.hidden", { count: hidden })}</p>}
       {safe.length === 0 && <p>{t("shop.real.none")}</p>}
       <ul className="divide-y">

@@ -8,21 +8,21 @@ type Option = { key: string; href: string; icon: LucideIcon; title: string; hint
 export function ModeNav({ label, current, options }: { label: string; current: string; options: Option[] }) {
   return (
     <nav aria-label={label}>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid grid-cols-2 gap-1 rounded-xl bg-card p-1.5 sm:max-w-2xl">
         {options.map(({ key, href, icon: Icon, title, hint }) => (
           <li key={key}>
             <Link
               href={href}
               aria-current={current === key ? "true" : undefined}
               className={cn(
-                "flex h-full items-center gap-4 rounded-lg border-2 p-4",
-                current === key ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card hover:bg-accent",
+                "flex h-full min-h-13 items-center gap-3 rounded-[22px] px-4 py-2.5",
+                current === key ? "bg-primary text-primary-foreground" : "hover:bg-accent",
               )}
             >
-              <Icon className="size-8 shrink-0" aria-hidden />
+              <Icon className="size-6 shrink-0" aria-hidden />
               <span>
-                <span className="font-label block text-3xl leading-none font-bold">{title}</span>
-                <span className="mt-1 block">{hint}</span>
+                <span className="block leading-tight font-bold">{title}</span>
+                <span className="mt-0.5 hidden text-[0.9375rem] sm:block">{hint}</span>
               </span>
             </Link>
           </li>

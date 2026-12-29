@@ -74,3 +74,20 @@ export function dealsByStore(wallet: WalletItem[], listStores: string[], today: 
   const ends = (g: StoreDeals) => g.coupons.map((c) => c.validUntil ?? "9999").sort()[0] ?? "99999";
   return groups.sort((a, b) => wanted(a) - wanted(b) || ends(a).localeCompare(ends(b)));
 }
+
+/** Slevy, které se týkají něčeho na seznamu: stejný obchod, nebo stejné oddělení. */
+export function dealsForItems<T extends { store: string | null; category: string; done: boolean }>(
+  items: T[], wallet: WalletItem[], today: string,
+): { coupon: WalletCoupon; item: T }[] {
+  return wallet.flatMap((coupon) => {
+    if (coupon.kind !== "coupon" || !["active", "expiring"].includes(couponStatus(coupon, today))) return [];
+    const item = items.find((i) => !i.done && couponFits(coupon, i));
+    return item ? [{ coupon, item }] : [];
+  });
+}
+
+/** Sleva jiného obchodu, než kde se má věc koupit, se nehodí nikdy. Jinak musí sedět oddělení nebo obchod. */
+export function couponFits(coupon: Pick<WalletCoupon, "store" | "category">, item: { store: string | null; category: string }): boolean {
+  if (item.store && !sameStore(item.store, coupon.store)) return false;
+  return coupon.category ? coupon.category === item.category : item.store !== null;
+}

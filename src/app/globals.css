@@ -5,31 +5,43 @@
 :root {
   color-scheme: light dark;
 
-  --background: light-dark(#e8eff1, #0f2229);
-  --foreground: light-dark(#10272e, #e8f0f1);
-  --card: light-dark(#ffffff, #18323b);
+  /* Světlý Porcelán, tmavý Večer. */
+  --background: light-dark(#eaf0f9, #1b1422);
+  --foreground: light-dark(#14204a, #f6effa);
+  --card: light-dark(#ffffff, #281e32);
   --card-foreground: var(--foreground);
-  --popover: var(--card);
+  --popover: light-dark(#ffffff, #33283f);
   --popover-foreground: var(--foreground);
-  --primary: light-dark(#8a1550, #ff9fc6);
-  --primary-foreground: light-dark(#ffffff, #3d0522);
-  --secondary: light-dark(#d6e2e5, #24434d);
+  --primary: light-dark(#1e3a9e, #ffc04a);
+  --primary-foreground: light-dark(#ffffff, #1b1422);
+  --secondary: light-dark(#dbe6ff, #3b2f48);
   --secondary-foreground: var(--foreground);
-  --muted: light-dark(#d6e2e5, #24434d);
-  --muted-foreground: light-dark(#435a62, #abbfc5);
-  --accent: light-dark(#d6e2e5, #24434d);
+  --muted: light-dark(#dbe6ff, #3b2f48);
+  --muted-foreground: light-dark(#4a5680, #cbbdd8);
+  --accent: light-dark(#dbe6ff, #3b2f48);
   --accent-foreground: var(--foreground);
-  --destructive: light-dark(#a8211a, #ffb3a9);
-  --positive: light-dark(#1b613c, #86d8a8);
-  --border: light-dark(#c3d1d5, #2f4d57);
-  --input: light-dark(#728a92, #7d969e);
-  --ring: light-dark(#8a1550, #ff9fc6);
-  --rail: light-dark(#a9bbc1, #3d5d68);
+  --destructive: light-dark(#a8211a, #ff9db3);
+  --positive: light-dark(#176038, #7fe0b5);
+  --border: light-dark(#d3ddf2, #41334f);
+  --input: light-dark(#6f7fb0, #8d7ca0);
+  --ring: light-dark(#1e3a9e, #ffc04a);
 
-  /* Papírová cenovka vypadá stejně ve dne i v noci. */
-  --paper: #ffffff;
-  --paper-sale: #ffd62e;
-  --paper-ink: #10272e;
+  /* Hlavní karta na stránce a hlavní tlačítko na ní. */
+  --hero: light-dark(#1e3a9e, #33283f);
+  --hero-foreground: light-dark(#ffffff, #f6effa);
+  --hero-soft: light-dark(#d5e0ff, #d9cde4);
+  --hero-track: light-dark(#3d58ba, #4a3b59);
+  --action: light-dark(#ffa24a, #ffc04a);
+  --action-foreground: light-dark(#14204a, #1b1422);
+  /* Podklad pod obrázkem zboží. */
+  --tile: light-dark(#d3e0fa, #43354f);
+  /* Slevy. */
+  --deal: light-dark(#ffd9b0, #7fe0b5);
+  --deal-foreground: light-dark(#14204a, #1b1422);
+  /* Talíř pod jídlem. */
+  --plate: light-dark(#ffffff, #3a2c48);
+  --plate-rim: light-dark(#1e3a9e, #6b5583);
+  --plate-inner: light-dark(#f3f7ff, #241a2e);
 }
 [data-theme="light"] { color-scheme: light; }
 [data-theme="dark"] { color-scheme: dark; }
@@ -56,29 +68,50 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-rail: var(--rail);
-  --color-paper: var(--paper);
-  --color-paper-sale: var(--paper-sale);
-  --color-paper-ink: var(--paper-ink);
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-soft: var(--hero-soft);
+  --color-hero-track: var(--hero-track);
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-foreground);
+  --color-tile: var(--tile);
+  --color-deal: var(--deal);
+  --color-deal-foreground: var(--deal-foreground);
 
-  --font-sans: "Sofia Sans Variable", system-ui, sans-serif;
-  --font-label: "Sofia Sans Extra Condensed Variable", "Arial Narrow", sans-serif;
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif;
 
-  --radius-sm: 3px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
 }
 
 @layer base {
   * { @apply border-border outline-ring/50; }
   html { -webkit-text-size-adjust: 100%; }
   body { @apply bg-background text-foreground font-sans text-[1.0625rem] leading-normal antialiased; }
-  h1, h2, h3 { @apply font-label font-bold text-balance; line-height: 1; }
-  h1 { font-size: clamp(2.75rem, 9vw, 4.75rem); letter-spacing: -0.01em; }
-  h2 { font-size: 2rem; }
-  h3 { font-size: 1.5rem; }
+  h1, h2, h3 { @apply font-display text-balance; letter-spacing: -0.02em; line-height: 1.15; }
+  h1 { font-size: clamp(1.875rem, 5vw, 2.5rem); font-weight: 800; line-height: 1.1; }
+  h2 { font-size: 1.375rem; font-weight: 700; }
+  h3 { font-size: 1.1875rem; font-weight: 700; }
   button:not(:disabled), [role="button"], select, summary { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+}
+
+@layer components {
+  /* Kulaté odškrtávání. Pořád je to nativní checkbox. */
+  .tick {
+    @apply grid size-7 shrink-0 cursor-pointer appearance-none place-items-center rounded-full border-2 border-input bg-card;
+  }
+  .tick::before {
+    content: ""; width: 62%; height: 62%; background: var(--primary-foreground); opacity: 0;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5.5 5.5L20 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .tick:checked { @apply border-primary bg-primary; }
+  .tick:checked::before { opacity: 1; }
+  .tick-square { border-radius: 9px; }
+  @media (forced-colors: active) { .tick { appearance: auto; } .tick::before { content: none; } }
 }
 
 @media (prefers-reduced-motion: reduce) {

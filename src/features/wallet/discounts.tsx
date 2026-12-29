@@ -49,7 +49,7 @@ export function MyDiscounts() {
     <div className="grid gap-6">
       <div role="status" className="empty:hidden">
         {saved > 0 && !editing && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-secondary px-4 py-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-secondary px-5 py-3">
             <p className="font-semibold">{t("coupon.saved", { count: saved })}</p>
             {!profile.dealAlerts && <Button size="sm" variant="outline" className="h-11" onClick={() => saveProfile({ dealAlerts: true })}>{t("coupon.remind")}</Button>}
           </div>
@@ -72,7 +72,7 @@ export function MyDiscounts() {
             ))}
           </ChoiceGroup>
           {rows.length === 0 && <p className="py-6">{t("none")}</p>}
-          <ul>
+          <ul className="mt-4 grid gap-3 lg:grid-cols-2">
             {rows.map(({ coupon, status }) => {
               const over = status === "used" || status === "expired";
               return (
@@ -98,9 +98,9 @@ export function MyDiscounts() {
 
       {shown?.code && shown.codeType && (
         <Dialog open onOpenChange={(open) => !open && setShown(null)}>
-          <DialogContent closeLabel={t("close")} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
-            <DialogHeader className="pr-10 text-left">
-              <DialogTitle className="font-label text-4xl font-bold break-words">{shown.store}</DialogTitle>
+          <DialogContent closeLabel={t("close")}>
+            <DialogHeader className="pr-14 text-left">
+              <DialogTitle className="text-2xl font-bold break-words">{shown.store}</DialogTitle>
               <DialogDescription className="text-base">{t("codeHint")}</DialogDescription>
             </DialogHeader>
             <CardCode codeType={shown.codeType} codeValue={shown.code} store={shown.store} />
@@ -109,7 +109,7 @@ export function MyDiscounts() {
       )}
       {(adding || editing) && (
         <Dialog open onOpenChange={(open) => { if (!open) { setAdding(false); setEditing(null); } }}>
-          <DialogContent closeLabel={t("close")} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+          <DialogContent closeLabel={t("close")}>
             {editing
               ? <CouponForm key={editing.index} draft={editing.drafts[editing.index]!} original={editing.saved} position={[editing.index + 1, editing.drafts.length]} onDone={next} />
               : <AddWay onDrafts={(drafts) => { setAdding(false); setEditing({ drafts, index: 0, saved: null }); }} />}
@@ -163,8 +163,8 @@ function AddWay({ onDrafts }: { onDrafts: (drafts: CouponDraft[]) => void }) {
 
   return (
     <>
-      <DialogHeader className="pr-10 text-left">
-        <DialogTitle className="font-label text-4xl font-bold">{t("add")}</DialogTitle>
+      <DialogHeader className="pr-14 text-left">
+        <DialogTitle className="text-2xl font-bold">{t("add")}</DialogTitle>
         <DialogDescription className="text-base">{t("addHint")}</DialogDescription>
       </DialogHeader>
       {mode === "choose" ? (

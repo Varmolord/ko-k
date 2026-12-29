@@ -19,7 +19,7 @@ export function FileButton({ icon, title, hint, disabled, onFile }: { icon: Reac
   );
 }
 
-export const choiceClass = "flex min-h-16 w-full items-center gap-4 rounded-md border-2 border-input bg-card px-4 py-3 text-left hover:border-primary";
+export const choiceClass = "flex min-h-16 w-full items-center gap-4 rounded-lg border-2 border-border bg-card px-4 py-3 text-left hover:border-primary";
 
 export function ChoiceBody({ icon, title, hint }: { icon: ReactNode; title: string; hint: string }) {
   return (

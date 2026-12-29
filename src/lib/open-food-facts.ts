@@ -67,6 +67,8 @@ export function parseHits(json: unknown): OffProduct[] {
 
 const BASE = process.env.OFF_BASE_URL || "https://search.openfoodfacts.org";
 
+const headers = { "User-Agent": `Kosik/0.4 (${process.env.OPERATOR_EMAIL || "https://github.com/Varmolord/ko-k"})` };
+
 async function query(search: string, extra: Record<string, string> = {}): Promise<OffProduct[] | null> {
   const params = new URLSearchParams({
     q: `${search} countries:"en:czech-republic"`, langs: "cs,en", page_size: "12",
@@ -74,7 +76,7 @@ async function query(search: string, extra: Record<string, string> = {}): Promis
   });
   try {
     const response = await fetch(`${BASE}/search?${params}`, {
-      headers: { "User-Agent": `Kosik/0.4 (${process.env.OPERATOR_EMAIL || "https://github.com/Varmolord/ko-k"})` },
+      headers,
       signal: AbortSignal.timeout(8000),
       redirect: "error",
       next: { revalidate: 86_400 },
@@ -96,4 +98,32 @@ export async function searchProducts(input: string): Promise<OffProduct[] | null
 /** Nejznámější výrobky ze stejné kategorie. */
 export async function similarProducts(category: string): Promise<OffProduct[] | null> {
   return CATEGORY.test(category) ? query(`categories:"${category}"`, { sort_by: "-unique_scans_n", page_size: "24" }) : [];
+}
+
+/** Detail podle kódu má jiné názvy polí než vyhledávač. */
+const detailSchema = z.object({
+  product: z.object({ brands: text, allergens_tags: tags, traces_tags: tags }).loose().nullish(),
+});
+
+export function parseDetail(json: unknown, code: string): OffProduct | undefined {
+  const { product } = detailSchema.parse(json);
+  if (!product) return undefined;
+  const { brands, allergens_tags, traces_tags, ...rest } = product;
+  return parseHits({ hits: [{ ...rest, code, brands: brands ? brands.split(",").map((b) => b.trim()) : null, allergens: allergens_tags, traces: traces_tags }] })[0];
+}
+
+/** undefined = databáze kód nezná, null = neodpověděla. */
+export async function productByCode(code: string): Promise<OffProduct | null | undefined> {
+  const fields = "product_name,product_name_cs,quantity,brands,allergens_tags,traces_tags,ingredients_text,ingredients_text_cs,image_front_small_url,nutriscore_grade,compared_to_category";
+  try {
+    const response = await fetch(`${process.env.OFF_BASE_URL || "https://world.openfoodfacts.org"}/api/v2/product/${code}.json?fields=${fields}`, {
+      headers, signal: AbortSignal.timeout(8000), redirect: "error", next: { revalidate: 86_400 },
+    });
+    if (response.status === 404) return undefined;
+    if (!response.ok) throw new Error(String(response.status));
+    return parseDetail(await response.json(), code);
+  } catch (error) {
+    console.error("Open Food Facts neodpovídá:", error instanceof Error ? error.message : "chyba");
+    return null;
+  }
 }

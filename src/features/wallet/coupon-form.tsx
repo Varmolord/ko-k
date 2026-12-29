@@ -76,8 +76,8 @@ export function CouponForm({ draft, original, position: [index, total], onDone }
 
   return (
     <>
-      <DialogHeader className="pr-10 text-left">
-        <DialogTitle className="font-label text-4xl font-bold">
+      <DialogHeader className="pr-14 text-left">
+        <DialogTitle className="text-2xl font-bold">
           {original ? t("coupon.editTitle") : total > 1 ? t("coupon.reviewN", { index, total }) : t("coupon.review")}
         </DialogTitle>
         <DialogDescription className="text-base text-foreground">{t(unsure.length ? "coupon.reviewUnsure" : "coupon.reviewHint")}</DialogDescription>

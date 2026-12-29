@@ -1,10 +1,14 @@
-import { Home, ListChecks, Scale, ShoppingBasket, UserRound, Wallet } from "lucide-react";
+import { Home, ListChecks, Plus, Scale, UserRound, Wallet } from "lucide-react";
 
+/** `also`: stránky, které patří pod stejnou položku menu. */
 export const navItems = [
-  { href: "/", key: "home", icon: Home },
-  { href: "/nakoupit", key: "shop", icon: ShoppingBasket },
-  { href: "/seznam", key: "list", icon: ListChecks },
-  { href: "/porovnavac", key: "compare", icon: Scale },
-  { href: "/penezenka", key: "wallet", icon: Wallet },
-  { href: "/profil", key: "profile", icon: UserRound },
-] as const;
+  { href: "/", key: "home", icon: Home, also: [] },
+  { href: "/seznam", key: "list", icon: ListChecks, also: ["/sdileny"] },
+  { href: "/pridat", key: "add", icon: Plus, also: ["/nakoupit"] },
+  { href: "/porovnavac", key: "compare", icon: Scale, also: [] },
+  { href: "/penezenka", key: "wallet", icon: Wallet, also: [] },
+  { href: "/profil", key: "profile", icon: UserRound, also: ["/pruvodce"] },
+] as const satisfies readonly { href: string; key: string; icon: unknown; also: readonly string[] }[];
+
+export const isActive = (item: { href: string; also: readonly string[] }, pathname: string) =>
+  pathname === item.href || item.also.includes(pathname);

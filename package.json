@@ -12,12 +12,13 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "art": "node scripts/build-art.mjs"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.181",
-    "@fontsource-variable/sofia-sans": "^5.3.1",
-    "@fontsource-variable/sofia-sans-extra-condensed": "^5.3.1",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
+    "@fontsource-variable/figtree": "^6.0.0",
     "@supabase/realtime-js": "^2.121.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",

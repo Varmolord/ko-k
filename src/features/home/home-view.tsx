@@ -1,86 +1,122 @@
 "use client";
 
+import { ChevronRight, ScanBarcode, Sparkles, Store } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
-import { Package } from "@/components/shelf/package";
+import { Plate, Tile } from "@/components/art";
+import { Logo, ProfileLink } from "@/components/layout/app-shell";
+import { ExpiringDeals, ListDeals } from "@/components/store-deals";
 import { Button } from "@/components/ui/button";
-import { ExpiringDeals } from "@/components/store-deals";
 import { useUserData } from "@/components/user-data";
-import type { FoodIdea } from "@/lib/schemas";
+import type { ArtName } from "@/lib/art";
+import { Shortcuts } from "./shortcuts";
 
 const link = "inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4";
 
-const shopping: FoodIdea["pack"][] = [
-  { shape: "carton", color: "#3b7fb5", accent: "#eaf5ff" },
-  { shape: "jar", color: "#c5301f", accent: "#fff4e4" },
-  { shape: "bottle", color: "#e8b02c", accent: "#fffbe6" },
-  { shape: "bag", color: "#4d8a3f", accent: "#efffe6" },
-];
-const comparing: FoodIdea["pack"][] = [
-  { shape: "tub", color: "#5a4fa3", accent: "#e9e4ff" },
-  { shape: "tub", color: "#d9661f", accent: "#ffe9c7" },
-];
-
-/** Jedna otázka, dvě odpovědi. Kdo ještě nic nenastavil, vidí nejdřív jen nastavení. */
+/** Úvod je nákupní seznam. Kdo je tu poprvé, vidí, co aplikace umí a kde začít. */
 export function HomeView() {
   const t = useTranslations("home");
-  const { ready, data: { profile, items } } = useUserData();
-  if (!ready) return <h1>{t("title")}</h1>;
-  const left = items.filter((i) => !i.done).length;
-
-  if (!profile.onboardedAt) {
-    return (
-      <div className="grid gap-10">
-        <section className="grid justify-items-start gap-6">
-          <h1 className="max-w-3xl">{t("startTitle")}</h1>
-          <p className="max-w-prose text-xl">{t("startText")}</p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Button asChild className="h-14 px-7 text-xl"><Link href="/pruvodce">{t("startButton")}</Link></Button>
-            <Link href="/nakoupit" className={link}>{t("startSkip")}</Link>
-          </div>
-        </section>
-        <ol className="grid gap-x-8 gap-y-5 sm:grid-cols-3">
-          {([1, 2, 3] as const).map((n) => (
-            <li key={n} className="flex gap-4 border-t-4 border-rail pt-4">
-              <span aria-hidden className="font-label text-5xl leading-none font-extrabold text-primary">{n}</span>
-              <span><strong className="block text-lg">{t(`step${n}.title`)}</strong>{t(`step${n}.text`)}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-    );
-  }
+  const { ready, account, accountsEnabled, data: { profile, items } } = useUserData();
+  if (!ready) return <h1>{t("hello")}</h1>;
+  if (!profile.onboardedAt && items.length === 0) return <Start signIn={accountsEnabled && !account} />;
 
   return (
-    <div className="grid gap-8">
-      <h1>{profile.nickname ? t("titleName", { name: profile.nickname }) : t("title")}</h1>
-      <ExpiringDeals />
-      <div className="grid gap-5 md:grid-cols-2">
-        <Tile href="/nakoupit" title={t("shop.title")} text={t("shop.text")} packs={shopping} />
-        <Tile href="/porovnavac" title={t("compare.title")} text={t("compare.text")} packs={comparing} />
+    <div className="grid gap-6">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="min-w-0 break-words">{profile.nickname ? t("helloName", { name: profile.nickname }) : t("hello")}</h1>
+        <ProfileLink />
       </div>
-      <p className="flex flex-wrap items-center gap-x-4 text-lg">
-        {items.length === 0 ? t("listEmpty") : left ? t("listLeft", { count: left }) : t("listDone")}
-        {items.length > 0 && <Link href="/seznam" className={link}>{t("openList")}</Link>}
-      </p>
-      {/* V nainstalované aplikaci odkaz nemá smysl, schová ho CSS. */}
-      <p className="standalone:hidden"><Link href="/instalace" className={link}>{t("install")}</Link></p>
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-x-8">
+        <div className="grid gap-4">
+          <ListHero />
+          <Link href="/pridat" className="flex h-14 items-center justify-between rounded-full bg-card pr-1.5 pl-5 text-muted-foreground hover:bg-accent">
+            {t("add")}
+            <span className="grid size-11 place-items-center rounded-full bg-secondary text-primary"><ScanBarcode className="size-6" aria-hidden /></span>
+          </Link>
+        </div>
+        <div className="grid gap-6">
+          <ListDeals />
+          <ExpiringDeals />
+          <Shortcuts />
+          {!profile.onboardedAt && (
+            <Link href="/pruvodce" className="flex items-center gap-4 rounded-lg bg-card p-4 hover:bg-accent">
+              <Sparkles className="size-7 shrink-0 text-primary" aria-hidden />
+              <span className="min-w-0 flex-1"><strong className="block">{t("tastes")}</strong><span className="text-muted-foreground">{t("tastesHint")}</span></span>
+              <ChevronRight className="size-6 shrink-0 text-primary" aria-hidden />
+            </Link>
+          )}
+          {/* V nainstalované aplikaci odkaz nemá smysl, schová ho CSS. */}
+          <p className="standalone:hidden"><Link href="/instalace" className={link}>{t("install")}</Link></p>
+        </div>
+      </div>
     </div>
   );
 }
 
-function Tile({ href, title, text, packs }: { href: string; title: string; text: string; packs: FoodIdea["pack"][] }): ReactNode {
+function ListHero() {
+  const t = useTranslations("home");
+  const { data: { items } } = useUserData();
+  const open = items.filter((i) => !i.done);
+  const SHOWN = 3;
   return (
-    <Link href={href} className="group grid overflow-hidden rounded-lg border-2 border-input bg-card hover:border-primary">
-      <span aria-hidden className="flex items-end justify-center gap-4 px-4 pt-6">
-        {packs.map((pack, i) => <Package key={i} pack={pack} className="h-24 w-auto sm:h-32" />)}
-      </span>
-      <span aria-hidden className="h-3 bg-rail" />
-      <span className="grid gap-1.5 p-5">
-        <span className="font-label text-5xl leading-none font-extrabold text-primary group-hover:underline">{title}</span>
-        <span className="text-lg">{text}</span>
-      </span>
-    </Link>
+    <section className="relative overflow-hidden rounded-xl bg-hero p-5.5 text-hero-foreground">
+      <Plate art="kosik" className="absolute -top-3 -right-12 size-44" />
+      <div className="relative grid justify-items-start gap-4">
+        <div className="grid max-w-[60%] gap-1">
+          <h2 className="font-sans text-base font-semibold tracking-normal text-hero-soft">{t("list")}</h2>
+          <p className="font-display text-4xl leading-none font-extrabold tracking-tight">
+            {open.length ? t("left", { count: open.length }) : t(items.length ? "allDone" : "nothing")}
+          </p>
+        </div>
+        {open.length > 0 && (
+          <p aria-hidden className="flex items-center">
+            {open.slice(0, SHOWN).map((i, n) => <Tile key={i.id} name={i.name} category={i.category} className={n ? "-ml-2.5 rounded-full ring-3 ring-hero" : "rounded-full ring-3 ring-hero"} />)}
+            {open.length > SHOWN && <span className="ml-3 font-medium text-hero-soft">{t("more", { count: open.length - SHOWN })}</span>}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {open.length ? (
+            <>
+              <Button asChild variant="action" className="h-13 text-lg font-bold"><Link href="/seznam?nakup=1"><Store aria-hidden />{t("go")}</Link></Button>
+              <Link href="/seznam" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 outline-hero-foreground!">{t("openList")}</Link>
+            </>
+          ) : (
+            <Button asChild variant="action" className="h-13 text-lg font-bold"><Link href="/pridat">{t("fill")}</Link></Button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const steps = [["seznam", "papir"], ["karty", "kosik"], ["porovnat", "sluchatka"]] as const satisfies readonly (readonly [string, ArtName])[];
+
+function Start({ signIn }: { signIn: boolean }) {
+  const t = useTranslations("home.start");
+  return (
+    <div className="grid gap-8">
+      <div className="flex items-center justify-between gap-4 lg:hidden"><Logo /><ProfileLink /></div>
+      <section className="relative overflow-hidden rounded-xl bg-hero p-6 text-hero-foreground sm:p-10">
+        <Plate art="kosik" className="absolute -right-14 -bottom-10 size-52 sm:-right-6 sm:size-72" />
+        <div className="relative grid justify-items-start gap-4 pb-28 sm:max-w-[60%] sm:pb-0">
+          <h1>{t("title")}</h1>
+          <p className="text-lg text-hero-soft">{t("text")}</p>
+          <Button asChild variant="action" className="h-14 px-7 text-lg font-bold"><Link href="/pridat">{t("button")}</Link></Button>
+        </div>
+      </section>
+      <ul className="grid gap-3 sm:grid-cols-3">
+        {steps.map(([key, art]) => (
+          <li key={key} className="flex items-center gap-4 rounded-lg bg-card p-4 sm:flex-col sm:items-start">
+            <Plate art={art} className="size-16" />
+            <span><strong className="block text-lg">{t(`${key}.title`)}</strong><span className="text-muted-foreground">{t(`${key}.text`)}</span></span>
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap gap-x-6 gap-y-1">
+        <Link href="/pruvodce" className={link}>{t("tastes")}</Link>
+        {signIn && <Link href="/ucet/prihlaseni" className={link}>{t("signIn")}</Link>}
+        <Link href="/instalace" className={`${link} standalone:hidden`}>{t("install")}</Link>
+      </div>
+    </div>
   );
 }

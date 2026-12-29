@@ -44,7 +44,7 @@ export function Alternatives({ base, others, onAdd }: { base: CompareItem; other
         {!category && others.length === 0 && t("alt.onlyFood")}
         {safe.length < pool.length && <p className="font-semibold text-destructive">{t("alt.hidden", { count: pool.length - safe.length })}</p>}
       </div>
-      <dl className="border-t-4 border-rail">
+      <dl className="rounded-lg bg-card px-5">
         {(["cheaper", "better", "value"] as const).map((kind) => {
           const original = safe.find((i) => i.key === found[kind]);
           const item = original && withDeal(original);
@@ -55,7 +55,7 @@ export function Alternatives({ base, others, onAdd }: { base: CompareItem; other
               <dt className="text-lg font-semibold">{t(`alt.${kind}`)}</dt>
               {item ? (
                 <dd className="grid gap-2">
-                  <p className="font-label text-4xl leading-none font-bold break-words">{item.name}</p>
+                  <p className="font-display text-xl font-bold break-words">{item.name}</p>
                   <p>
                     {[item.brand, item.price !== null && cells.price(item), item.price !== null && item.amount && cells.unit(item),
                       found.by && toCompared(item)[found.by] !== null && cells[found.by](item)].filter(Boolean).join(", ")}

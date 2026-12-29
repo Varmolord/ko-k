@@ -113,7 +113,7 @@ export function PreferenceEditor({ kind, value, onChange }: {
       </div>
 
       <div className="max-w-xl">
-        <div aria-hidden className="flex items-end justify-end gap-2 border-b-4 border-rail pb-2 text-sm font-semibold">
+        <div aria-hidden className="flex items-end justify-end gap-2 border-b-2 pb-2 text-sm font-semibold">
           {opinions.map((o) => <span key={o.id} className="w-14 text-center leading-tight sm:w-16">{t(o.column)}</span>)}
         </div>
         <ul>

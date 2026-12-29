@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
 import { suggestDish } from "@/app/nakoupit/actions";
+import { Plate, Tile } from "@/components/art";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useFoodLabel } from "@/components/use-food-label";
 import { useUserData } from "@/components/user-data";
+import { dishArt } from "@/lib/art";
 import { matchFood } from "@/lib/foods";
 import { buildShopping, clovesToGrams, findRecipe, parseDish, recipeIds, recipeLines, type RawLine, type ShoppingLine } from "@/lib/recipes";
 import { categorySchema } from "@/lib/schemas";
@@ -80,7 +82,7 @@ export function DishMode() {
         </label>
         <div role="group" aria-labelledby="persons" className="grid gap-1">
           <span id="persons" className="text-lg font-semibold">{t("persons")}</span>
-          <div className="flex h-13 items-center rounded-md border border-input bg-card">
+          <div className="flex h-13 items-center rounded-full border border-input bg-card px-1">
             <Button type="button" variant="ghost" size="icon" aria-label={t("fewer")} disabled={persons <= 1} onClick={() => setPersons(persons - 1)}><Minus aria-hidden /></Button>
             <output className="min-w-10 text-center text-xl font-semibold tabular-nums">{persons}</output>
             <Button type="button" variant="ghost" size="icon" aria-label={t("more")} disabled={persons >= 20} onClick={() => setPersons(persons + 1)}><Plus aria-hidden /></Button>
@@ -99,30 +101,32 @@ export function DishMode() {
         <section className="grid gap-3">
           {favourites.length > 0 && (
             <>
-              <h2 className="text-2xl">{t("dish.favourites")}</h2>
-              <ul className="mb-3 flex flex-wrap gap-2">
-                {favourites.map((e) => (
-                  <li key={e.label}>
-                    <Button variant="outline" className="h-auto min-h-11 rounded-full border-2 border-primary py-1.5 whitespace-normal" onClick={() => prepare(e.label)}>
-                      <Heart className="fill-current text-primary" aria-hidden />{e.label}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
+              <h2>{t("dish.favourites")}</h2>
+              <DishGrid dishes={favourites.map((e) => e.label)} love onPick={prepare} />
             </>
           )}
-          <h2 className="text-2xl">{t("dish.quick")}</h2>
-          <ul className="flex flex-wrap gap-2">
-            {quick.map((id) => (
-              <li key={id}>
-                <Button variant="outline" className="rounded-full" onClick={() => prepare(names(id))}>{names(id)}</Button>
-              </li>
-            ))}
-          </ul>
+          <h2 className="mt-2">{t("dish.quick")}</h2>
+          <DishGrid dishes={quick.map((id) => names(id))} onPick={prepare} />
           <AiNotice kind="dish" />
         </section>
       )}
     </div>
+  );
+}
+
+function DishGrid({ dishes, love, onPick }: { dishes: string[]; love?: boolean; onPick: (dish: string) => void }) {
+  return (
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+      {dishes.map((dish) => (
+        <li key={dish}>
+          <button type="button" onClick={() => onPick(dish)} className="relative grid h-full w-full content-start justify-items-center gap-2.5 rounded-lg bg-card px-3 pt-3.5 pb-4 text-center leading-tight font-bold hover:bg-accent">
+            <Plate art={dishArt(dish)} className="size-28" />
+            <span className="max-w-full break-words">{dish}</span>
+            {love && <Heart className="absolute top-3 right-3 size-5 fill-current text-destructive" aria-hidden />}
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -165,13 +169,16 @@ function ShoppingPlan({ plan, persons, lines, headingRef, onAgain }: {
   return (
     <section className="grid gap-5">
       <div className="grid gap-2">
-        <h2 ref={headingRef} tabIndex={-1} className="text-4xl outline-none">{t("shop.dish.result", { dish: capital(plan.name), persons })}</h2>
+        <div className="flex items-center gap-4">
+          <Plate art={dishArt(plan.name)} className="size-20" />
+          <h2 ref={headingRef} tabIndex={-1} className="min-w-0 text-2xl break-words outline-none">{t("shop.dish.result", { dish: capital(plan.name), persons })}</h2>
+        </div>
         <p className="max-w-prose">{t("shop.dish.resultHint")}</p>
         {plan.fromAi && <p className="max-w-prose font-semibold">{t("shop.dish.aiWarning")}</p>}
       </div>
-      <ul className="border-t-4 border-rail">
+      <ul className="rounded-lg bg-card px-4 py-1 lg:columns-2 lg:gap-10">
         {sorted.map((l) => (
-          <li key={l.key} className="border-b">
+          <li key={l.key} className="break-inside-avoid">
             {banned(l) ? (
               <div className="flex items-start gap-3 py-3">
                 <Ban className="size-6 shrink-0 text-destructive" aria-hidden />
@@ -185,21 +192,22 @@ function ShoppingPlan({ plan, persons, lines, headingRef, onAgain }: {
             ) : (
               <label className="flex min-h-12 cursor-pointer items-center gap-3 py-2">
                 <input
-                  type="checkbox" checked={checked(l)} className="size-6 shrink-0 accent-primary"
+                  type="checkbox" checked={checked(l)} className="tick"
                   onChange={(e) => setChanged({ ...changed, [l.key]: e.target.checked })}
                 />
+                <Tile name={l.ingredient ? l.name : name(l)} category={l.category} className="size-11" />
                 <span className="min-w-0 flex-1">
-                  <span className={cn("text-lg", !checked(l) && "text-muted-foreground")}>{name(l)}</span>
+                  <span className={cn("font-semibold", !checked(l) && "text-muted-foreground")}>{name(l)}</span>
                   {l.disliked && <span className="block text-muted-foreground">{t("shop.disliked")}</span>}
                 </span>
-                <span className="shrink-0 text-lg tabular-nums">{amount(l)}</span>
+                <span className="shrink-0 font-semibold tabular-nums text-muted-foreground">{amount(l)}</span>
               </label>
             )}
           </li>
         ))}
       </ul>
       <p className="text-muted-foreground">{t("shop.checkLabel")}</p>
-      <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] flex flex-wrap gap-3 bg-background py-3 lg:bottom-0">
+      <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] flex flex-wrap gap-x-3 gap-y-1 bg-background py-3 lg:bottom-0">
         <Button className="h-13 text-lg" disabled={chosen.length === 0} onClick={add}>{t("shop.addCount", { count: chosen.length })}</Button>
         <Button variant="ghost" className="h-13" onClick={onAgain}>{t("shop.dish.another")}</Button>
       </div>

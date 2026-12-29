@@ -1,19 +1,30 @@
 "use client";
 
+import { UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { Art } from "@/components/art";
 import { cn } from "@/lib/utils";
-import { navItems } from "./nav-items";
+import { isActive, navItems } from "./nav-items";
 
-function Logo() {
+export function Logo() {
   const t = useTranslations("app");
   return (
-    <Link href="/" className="inline-flex rounded-sm">
-      <span className="font-label -rotate-2 rounded-sm bg-paper-sale px-3 pt-1 pb-0.5 text-3xl font-extrabold text-paper-ink">
-        {t("name")}
-      </span>
+    <Link href="/" className="inline-flex items-center gap-2 rounded-full font-display text-2xl font-extrabold tracking-tight">
+      <Art name="kosik" className="size-9" />
+      {t("name")}
+    </Link>
+  );
+}
+
+/** Na mobilu vede k profilu a přihlášení, na počítači je to v bočním panelu. */
+export function ProfileLink() {
+  const t = useTranslations("nav");
+  return (
+    <Link href="/profil" aria-label={t("profile")} className="grid size-12 shrink-0 place-items-center rounded-full bg-card text-primary lg:hidden">
+      <UserRound className="size-6" aria-hidden />
     </Link>
   );
 }
@@ -21,38 +32,35 @@ function Logo() {
 export function AppShell({ children }: { children: ReactNode }) {
   const t = useTranslations();
   const pathname = usePathname();
-  const profile = navItems[5];
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
       <a
         href="#obsah"
-        className="sr-only z-50 rounded-md bg-primary px-4 py-3 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-50 rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         {t("app.skip")}
       </a>
 
       {/* Počítač: boční panel */}
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r bg-card px-4 py-6 lg:flex">
-        <div className="px-2">
-          <Logo />
-        </div>
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 bg-card px-4 py-7 lg:flex">
+        <div className="px-3"><Logo /></div>
         <nav aria-label={t("nav.label")}>
-          <ul className="grid gap-1">
-            {navItems.map(({ href, key, icon: Icon }) => {
-              const active = pathname === href;
+          <ul className="grid gap-1.5">
+            {navItems.map((item) => {
+              const active = isActive(item, pathname);
               return (
-                <li key={href}>
+                <li key={item.href}>
                   <Link
-                    href={href}
+                    href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex h-12 items-center gap-3 rounded-md px-3 font-semibold",
-                      active ? "bg-primary text-primary-foreground" : "hover:bg-accent",
+                      "flex h-12 items-center gap-3 rounded-full px-4 font-semibold",
+                      active ? "bg-primary text-primary-foreground" : item.key === "add" ? "bg-action text-action-foreground hover:bg-action/90" : "hover:bg-accent",
                     )}
                   >
-                    <Icon className="size-5" aria-hidden />
-                    {t(key === "list" ? "nav.listLong" : `nav.${key}`)}
+                    <item.icon className="size-5" strokeWidth={item.key === "add" ? 3 : 2} aria-hidden />
+                    {t(item.key === "list" ? "nav.listLong" : `nav.${item.key}`)}
                   </Link>
                 </li>
               );
@@ -61,53 +69,31 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       </aside>
 
-      <div className="min-w-0">
-        <header className="flex items-center justify-between px-4 pt-3 lg:hidden">
-          <Logo />
-          <Link
-            href={profile.href}
-            aria-label={t("nav.profile")}
-            aria-current={pathname === profile.href ? "page" : undefined}
-            className={cn(
-              "grid size-11 place-items-center rounded-full",
-              pathname === profile.href ? "bg-primary text-primary-foreground" : "bg-secondary",
-            )}
-          >
-            <profile.icon className="size-5" aria-hidden />
-          </Link>
-        </header>
-
-        <main
-          id="obsah"
-          tabIndex={-1}
-          className="mx-auto max-w-5xl px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] outline-none lg:px-10 lg:pt-8 lg:pb-16"
-        >
-          {children}
-        </main>
-      </div>
-
-      {/* Mobil: spodní navigace, profil je v hlavičce */}
-      <nav
-        aria-label={t("nav.label")}
-        className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
+      <main
+        id="obsah"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-5xl min-w-0 px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(8rem+env(safe-area-inset-bottom))] outline-none sm:px-6 lg:px-10 lg:pt-10 lg:pb-16"
       >
-        <ul className="mx-auto grid max-w-xl grid-cols-5">
-          {navItems.slice(0, 5).map(({ href, key, icon: Icon }) => {
-            const active = pathname === href;
+        {children}
+      </main>
+
+      {/* Mobil: spodní navigace s přidáváním uprostřed */}
+      <nav aria-label={t("nav.label")} className="fixed inset-x-0 bottom-0 z-40 rounded-t-xl bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgb(13_19_48/0.08)] lg:hidden">
+        <ul className="mx-auto grid max-w-xl grid-cols-5 px-1">
+          {navItems.slice(0, 5).map((item) => {
+            const active = isActive(item, pathname);
+            const add = item.key === "add";
             return (
-              <li key={href}>
+              <li key={item.href}>
                 <Link
-                  href={href}
+                  href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex h-16 flex-col items-center justify-center gap-1 text-[0.8125rem] font-semibold -outline-offset-4",
-                    active ? "text-primary" : "text-muted-foreground",
-                  )}
+                  className={cn("flex h-20 flex-col items-center justify-end gap-1 rounded-2xl pb-3 text-[0.8125rem] font-bold -outline-offset-4", active ? "text-primary" : "text-muted-foreground")}
                 >
-                  <span className={cn("rounded-full px-4 py-0.5", active && "bg-primary text-primary-foreground")}>
-                    <Icon className="size-5" aria-hidden />
+                  <span className={cn("grid place-items-center rounded-full", add ? "-mt-10 size-14 bg-action text-action-foreground ring-6 ring-background" : "h-8 w-13", active && !add && "bg-secondary")}>
+                    <item.icon className={add ? "size-7" : "size-6"} strokeWidth={add ? 2.75 : 2} aria-hidden />
                   </span>
-                  {t(`nav.${key}`)}
+                  {t(`nav.${item.key}`)}
                 </Link>
               </li>
             );

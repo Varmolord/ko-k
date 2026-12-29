@@ -165,8 +165,8 @@ function Confirm({ title, text, button, word, onConfirm }: {
         <Button variant="outline" className="border-destructive text-destructive hover:text-destructive">{button}</Button>
       </DialogTrigger>
       <DialogContent closeLabel={t("cancel")}>
-        <DialogHeader className="pr-10 text-left">
-          <DialogTitle className="font-label text-3xl font-bold">{title}</DialogTitle>
+        <DialogHeader className="pr-14 text-left">
+          <DialogTitle className="text-2xl font-bold">{title}</DialogTitle>
           <DialogDescription className="text-base text-foreground">{text}</DialogDescription>
         </DialogHeader>
         {word && (

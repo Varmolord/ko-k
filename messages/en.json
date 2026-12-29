@@ -12,7 +12,8 @@
     "listLong": "Shopping list",
     "wallet": "Wallet",
     "profile": "My profile",
-    "shop": "Shop"
+    "shop": "Shop",
+    "add": "Add"
   },
   "common": {
     "unknown": "not stated",
@@ -71,39 +72,57 @@
     "other": "Other"
   },
   "home": {
-    "title": "What do you need?",
-    "titleName": "What do you need, {name}?",
-    "startTitle": "Tell us what you like. We'll plan your shopping around it.",
-    "startText": "Pick what you like and don't like, and the app builds a shopping list for whatever you feel like eating.",
-    "startButton": "Set what I like",
-    "startSkip": "Skip and go shopping",
-    "step1": {
-      "title": "Set your tastes",
-      "text": "Ingredients, dishes and allergies. Takes about 2 minutes."
-    },
-    "step2": {
-      "title": "Pick a dish or a craving",
-      "text": "You get a list of ingredients with amounts."
-    },
-    "step3": {
-      "title": "Tick off in the shop",
-      "text": "Your list is at hand on your phone."
-    },
-    "shop": {
-      "title": "Shop",
-      "text": "Build a list from a dish or a craving"
-    },
-    "compare": {
-      "title": "Compare products",
-      "text": "Find out which one is the better buy"
-    },
-    "listLeft": "{count, plural, one {# item left on your list.} other {# items left on your list.}}",
-    "listDone": "Everything on your list is bought.",
-    "listEmpty": "Your shopping list is empty.",
-    "openList": "Open list",
     "expiring": "Expiring soon:",
     "openDeals": "Open discounts",
-    "install": "Add Košík to your home screen"
+    "install": "Add Košík to your home screen",
+    "hello": "Hello",
+    "helloName": "Hello, {name}",
+    "list": "Shopping list",
+    "left": "{count} left",
+    "allDone": "All done",
+    "nothing": "Still empty",
+    "more": "and {count} more",
+    "go": "Go shopping",
+    "openList": "Open list",
+    "fill": "Add what you need",
+    "add": "What do you need to buy?",
+    "deals": "Deals for your list",
+    "tastes": "Set your tastes and allergies",
+    "tastesHint": "We then never offer what you must avoid.",
+    "buttons": {
+      "title": "My buttons",
+      "edit": "Edit",
+      "done": "Done",
+      "hint": "Tap a button to add or hide it. Saved on this device.",
+      "cards": "Cards",
+      "compare": "Compare",
+      "deals": "Deals",
+      "cook": "For a dish",
+      "scan": "Scan",
+      "craving": "By craving",
+      "coupons": "Coupons",
+      "profile": "Profile"
+    },
+    "start": {
+      "title": "All your shopping in one place",
+      "text": "Your list, loyalty cards and deals, ready when you reach the till.",
+      "button": "Start a list",
+      "seznam": {
+        "title": "Write what you need",
+        "text": "The list sorts itself by aisle."
+      },
+      "karty": {
+        "title": "Add cards and deals",
+        "text": "Show the code on your screen at the till."
+      },
+      "porovnat": {
+        "title": "Compare before you buy",
+        "text": "Paste links and see which is the better buy."
+      },
+      "tastes": "Set what I like",
+      "signIn": "Sign in",
+      "install": "Add Košík to home screen"
+    }
   },
   "rec": {
     "hidden": "{count, plural, one {# product hidden} other {# products hidden}} because of your allergy or diet: {reasons}",
@@ -285,8 +304,8 @@
   "list": {
     "title": "Shopping list",
     "newItem": "New item",
-    "placeholder": "What to buy",
-    "category": "Category",
+    "placeholder": "Add another item",
+    "category": "Aisle",
     "add": "Add",
     "left": "{done} of {total} in the basket",
     "less": "Fewer: {name}",
@@ -294,8 +313,8 @@
     "remove": "Remove: {name}",
     "clear": "Remove bought items",
     "empty": "The list is empty",
-    "emptyText": "Type the first item above, or get a suggestion.",
-    "suggest": "Show recommendations",
+    "emptyText": "Type what you need above, or add things with a tap.",
+    "suggest": "Add things",
     "deal": "discount {discount}",
     "openWallet": "Open wallet",
     "quantity": "{count}×",
@@ -330,7 +349,8 @@
       "keep": "Keep it on",
       "stopText": "The link will stop working right away for everyone who has it.",
       "stopped": "Sharing is off, the old link no longer works.",
-      "failed": "That didn't work. Try again."
+      "failed": "That didn't work. Try again.",
+      "close": "Close"
     },
     "removeUses": {
       "title": "What do you want to remove?",
@@ -340,7 +360,16 @@
       "choose": "Choose what to remove",
       "confirm": "Remove {amount}",
       "close": "Close"
-    }
+    },
+    "store": "Store",
+    "allStores": "All",
+    "go": "Go shopping",
+    "inStore": "In the store",
+    "allDone": "Everything is in your basket",
+    "endShopping": "Back to list",
+    "payCard": "Card for the till",
+    "finish": "Done, clear",
+    "itemDeal": "{store}: {discount} off"
   },
   "wallet": {
     "title": "Wallet",
@@ -506,7 +535,11 @@
     "goToStore": "Go to shop",
     "toMine": "Save to my discounts",
     "inMine": "In my discounts",
-    "more": "Show more"
+    "more": "Show more",
+    "otherCard": "Another card",
+    "pickCard": "Which card?",
+    "pickHint": "Tap a card to show its code.",
+    "showCard": "Enlarge and edit: {name}"
   },
   "profile": {
     "title": "My profile",
@@ -1004,7 +1037,7 @@
     }
   },
   "shop": {
-    "title": "What do you want to buy?",
+    "title": "Ingredients for a dish",
     "modes": "How to choose",
     "noProfile": "I don't know your allergies or tastes, so nothing is checked.",
     "setUp": "Set what I like",
@@ -1141,6 +1174,52 @@
       "step2": "In the menu bar open File and choose Add to Dock.",
       "step3": "Confirm with Add.",
       "note": "Works from macOS Sonoma."
+    }
+  },
+  "add": {
+    "title": "What do you need to buy?",
+    "label": "Type an item",
+    "placeholder": "Milk, light bulb, gift…",
+    "submit": "Add",
+    "addedOne": "{name} is on the list.",
+    "addedMany": "{count} items added to the list.",
+    "openList": "Open list",
+    "have": "already on the list",
+    "basicsTitle": "Everyday items",
+    "addCount": "{count, plural, one {Add # item} other {Add # items}}",
+    "other": "Or another way",
+    "close": "Close",
+    "ways": {
+      "scan": "Scan a product",
+      "scanHint": "Barcode on a food package",
+      "link": "Paste a store link",
+      "linkHint": "Compare the price and add it to the list",
+      "dish": "Ingredients for a dish",
+      "dishHint": "Pick a dish, we fill in the list",
+      "craving": "By craving",
+      "cravingHint": "Tips based on what you like"
+    },
+    "scan": {
+      "hint": "Point at the barcode. The camera image stays on your device.",
+      "loading": "Looking up the product",
+      "unknown": "The food database does not know this code. Type the name instead.",
+      "failed": "The food database is not responding. Try again or type the name.",
+      "busy": "Too many scans in a row. Try again in a minute.",
+      "again": "Scan again"
+    },
+    "basics": {
+      "bread": "Bread",
+      "milk": "Milk",
+      "eggs": "Eggs",
+      "yogurt": "Yogurt",
+      "butter": "Butter",
+      "apples": "Apples",
+      "coffee": "Coffee",
+      "water": "Water",
+      "paper": "Toilet paper",
+      "laundry": "Laundry detergent",
+      "shampoo": "Shampoo",
+      "pasta": "Pasta"
     }
   }
 }

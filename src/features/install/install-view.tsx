@@ -41,8 +41,8 @@ export function InstallView() {
           </ChoiceGroup>
           <ol className="grid max-w-2xl gap-5">
             {([1, 2, 3] as const).map((n) => (
-              <li key={n} className="flex gap-4 border-t-4 border-rail pt-4">
-                <span aria-hidden className="font-label text-5xl leading-none font-extrabold text-primary">{n}</span>
+              <li key={n} className="flex gap-4 rounded-lg bg-card p-4">
+                <span aria-hidden className="font-display text-4xl leading-none font-extrabold text-primary">{n}</span>
                 <span className="text-lg">{t(`${platform}.step${n}`)}</span>
               </li>
             ))}

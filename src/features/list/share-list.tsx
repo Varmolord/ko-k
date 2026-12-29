@@ -1,11 +1,12 @@
 "use client";
 
-import { Copy, Share2 } from "lucide-react";
+import { Copy, Share2, Users } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { getSharing, setSharing } from "@/app/ucet/actions";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useUserData } from "@/components/user-data";
 
@@ -16,6 +17,7 @@ export function ShareList() {
   const [sharing, setState] = useState<{ available: boolean; token: string | null } | null>(null);
   const [status, setStatus] = useState<"idle" | "pending" | "copied" | "copyFailed" | "failed" | "stopped">("idle");
   const [asking, setAsking] = useState(false);
+  const [open, setOpen] = useState(false);
   const signedIn = account !== null;
 
   useEffect(() => {
@@ -39,8 +41,13 @@ export function ShareList() {
   const send = () => navigator.share({ title: t("messageTitle"), url: link! }).catch(() => {});
 
   return (
-    <section className="grid max-w-2xl justify-items-start gap-4 border-t-4 border-rail pt-6">
-      <h2>{t("title")}</h2>
+    <>
+      <button type="button" aria-label={t("title")} onClick={() => setOpen(true)} className="grid size-12 shrink-0 place-items-center rounded-full bg-card text-primary hover:bg-accent">
+        {sharing?.token ? <Users className="size-6" aria-hidden /> : <Share2 className="size-6" aria-hidden />}
+      </button>
+      <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent closeLabel={t("close")} aria-describedby={undefined} className="justify-items-start">
+      <DialogHeader className="pr-14 text-left"><DialogTitle className="text-2xl font-bold">{t("title")}</DialogTitle></DialogHeader>
       {!signedIn ? (
         <>
           <p>{t("guest")}</p>
@@ -74,6 +81,8 @@ export function ShareList() {
         </>
       )}
       <p role="status" className="font-semibold empty:hidden">{(["copied", "copyFailed", "failed", "stopped"] as const).filter((s) => s === status).map((s) => t(s))}</p>
-    </section>
+      </DialogContent>
+      </Dialog>
+    </>
   );
 }

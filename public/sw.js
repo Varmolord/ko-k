@@ -5,6 +5,7 @@
  */
 const PREFIX = "kosik-offline-";
 const PAGE = "/offline";
+const ART = "/art.svg";
 const PATIENCE = 10000;
 let preparing = null;
 
@@ -43,6 +44,7 @@ async function prepare({ version, locale, theme }) {
     const css = await response.text();
     for (const [, path] of css.matchAll(/url\(["']?([^"')]+\.woff2[^"')]*)["']?\)/g)) await load(new URL(path, url).href);
   }
+  await load(new URL(ART, self.location.origin).href);
   // Stránka nakonec: její přítomnost znamená, že je kopie úplná.
   await cache.put(PAGE, page);
   for (const key of await caches.keys()) if (key.startsWith(PREFIX) && key !== name) await caches.delete(key);
@@ -68,6 +70,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (request.mode === "navigate") event.respondWith(navigate(request, url));
+  else if (url.pathname === ART) event.respondWith(fetch(request).catch(async () => (await caches.match(ART)) ?? Response.error()));
   else if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(caches.match(request, { ignoreVary: true }).then((hit) => hit ?? fetch(request)));
   }
