@@ -114,7 +114,7 @@ export function StoreMode({ name, items, store, elsewhere, updateItem, steps, lo
             <div className="mx-auto flex max-w-2xl gap-2.5 short:max-w-5xl lg:max-w-5xl">
               <Button variant="secondary" aria-pressed={adding} aria-label={comfort("store.add")} className="size-15 shrink-0 p-0 short:size-12" onClick={() => setAdding(!adding)}><Plus className={cn("size-7! transition-transform", adding && "rotate-45")} strokeWidth={2.75} aria-hidden /></Button>
               <Button variant={all ? "outline" : "action"} className="h-15 min-w-0 flex-1 short:h-12 px-3 text-lg leading-tight font-bold whitespace-normal" onClick={() => setPaying(true)}><ScanBarcode className="size-6!" aria-hidden /><span className="line-clamp-2 min-w-0 break-words">{own ? t("storeCard", { name: own.name }) : t("payCard")}</span></Button>
-              {all && <Button variant="action" className="h-15 min-w-0 flex-1 short:h-12 px-3 text-lg leading-tight font-bold whitespace-normal" onClick={() => leave(() => { onClose(); onFinish(); })}><Check aria-hidden />{t("finish")}</Button>}
+              {done > 0 && <Button variant={all ? "action" : "secondary"} className="h-15 min-w-0 flex-1 short:h-12 px-3 text-lg leading-tight font-bold whitespace-normal" onClick={() => leave(() => { onClose(); onFinish(); })}><Check aria-hidden />{t("finish")}</Button>}
             </div>
           </footer>
           {paying && <CardPicker cards={cards} store={store} load={load} onClose={() => setPaying(false)} />}
