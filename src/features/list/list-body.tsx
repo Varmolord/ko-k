@@ -63,7 +63,7 @@ export function ListBody({ title, level = 1, items, actions, state, note, empty,
         {stores.length > 0 && (
           <fieldset className="-mx-4 min-w-0 overflow-x-auto px-4 py-1 lg:col-span-2 [scrollbar-width:none]">
             <legend className="sr-only">{t("list.store")}</legend>
-            <div className="flex gap-2 whitespace-nowrap">
+            <div className="flex gap-2 *:max-w-none *:shrink-0">
               <Choice type="radio" name={`store-${title}`} checked={!current} onChange={() => setStore(null)}>{t("list.allStores")}</Choice>
               {stores.map((s) => <Choice key={s} type="radio" name={`store-${title}`} checked={current === s} onChange={() => setStore(s)}>{s}</Choice>)}
             </div>
@@ -126,11 +126,11 @@ function Row({ item, coupon, stores, showStore, updateItem, steps }: {
         <div className="flex flex-wrap items-center gap-1.5 text-[0.9375rem] leading-tight not-empty:pb-1">
           {uses.length === 0 && !item.done && <Stepper name={name} value={item.quantity} onChange={(quantity) => updateItem(item.id, { quantity })} />}
           {uses.length === 0 && item.done && item.quantity > 1 && <span className="text-muted-foreground">{t("quantity", { count: item.quantity })}</span>}
-          {showStore && item.store && !coupon && <span className="rounded-[14px] border-2 border-secondary px-2.5 py-0.5 font-medium break-words">{item.store}</span>}
-          {coupon && <span className="rounded-[14px] bg-deal px-3 py-1 font-semibold break-words text-deal-foreground">{t("itemDeal", { store: coupon.store, discount: discountText(coupon.discount) })}</span>}
+          {showStore && item.store && !coupon && <span className="max-w-full rounded-[14px] border-2 border-secondary px-2.5 py-0.5 font-medium break-words">{item.store}</span>}
+          {coupon && <span className="max-w-full rounded-[14px] bg-deal px-3 py-1 font-semibold break-words text-deal-foreground">{t("itemDeal", { store: coupon.store, discount: discountText(coupon.discount) })}</span>}
           {uses.length > 0 && <span className="sr-only">{t("usedFor")}</span>}
           {uses.map((u) => (
-            <span key={`${u.dish}-${u.unit}`} className="rounded-[14px] bg-secondary px-3 py-1 font-semibold break-words text-secondary-foreground">
+            <span key={`${u.dish}-${u.unit}`} className="max-w-full rounded-[14px] bg-secondary px-3 py-1 font-semibold break-words text-secondary-foreground">
               {u.dish} <span className="tabular-nums">{amount(u)}</span>
             </span>
           ))}

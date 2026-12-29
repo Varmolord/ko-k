@@ -114,7 +114,7 @@ function Codes({ wallet }: { wallet: WalletItem[] }) {
       <h2>{t("cards")}</h2>
       <ul className="flex flex-wrap gap-3">
         {codes.map((c) => (
-          <li key={c.id}>
+          <li key={c.id} className="max-w-full">
             <button type="button" style={{ background: c.color }} onClick={() => setShown(c.id)} className="min-h-16 max-w-full rounded-lg px-5 text-lg font-bold break-words text-white">{c.name}</button>
           </li>
         ))}

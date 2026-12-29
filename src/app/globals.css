@@ -103,8 +103,9 @@
   /* Velký monitor a televize: celé rozhraní povyroste, ať se dá číst z dálky. */
   @media (min-width: 120rem) and (min-height: 56rem) { html { font-size: 112.5%; } }
   @media (min-width: 150rem) and (min-height: 75rem) { html { font-size: 137.5%; } }
-  body { @apply bg-background text-foreground font-sans text-[1.0625rem] leading-normal antialiased; }
+  body { @apply bg-background text-foreground font-sans text-[1.0625rem] leading-normal break-words antialiased; }
   h1, h2, h3 { @apply font-display text-balance; letter-spacing: -0.02em; line-height: 1.15; }
+  fieldset { min-width: 0; }
   h1 { font-size: clamp(1.875rem, 5vw, 2.5rem); font-weight: 800; line-height: 1.1; }
   h2 { font-size: 1.375rem; font-weight: 700; }
   h3 { font-size: 1.1875rem; font-weight: 700; }
