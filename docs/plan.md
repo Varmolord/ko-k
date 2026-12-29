@@ -12,6 +12,9 @@ Měřítko: co člověk při běžném nákupu opravdu potřebuje.
 - Výběr obchodu před nákupem a jeho karta
 - Porovnání obchodů podle cen z vlastních nákupů
 - Připomínka věcí, které nejspíš docházejí
+- Přidávání přímo ze seznamu i v obchodě, zaškrtnutí všeho naráz a zapomenuté věci v historii
+- Karta s vlastní barvou nebo obrázkem z fotky
+- Produkt do porovnávače ze snímku stránky, když obchod načtení odkazu odmítne
 
 ## Důležité
 1. **Účtenka z fotky.** Přečte položky a ceny a uloží je do historie. Porovnání obchodů se tak naplní samo.
