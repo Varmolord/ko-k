@@ -12,6 +12,11 @@ const line = (text: string) => {
 const health = (allergies: Allergen[], diets: Diet[] = []) => ({ allergies, diets });
 const shop = (raw: RawLine[], persons = 1, h = health([]), dislikes: FoodEntry[] = []) => buildShopping(raw, persons, { dislikes }, h);
 
+it("nenechá v názvu osamocenou závorku", () => {
+  expect(parseLine("3 pounds whole beef (chuck roast (or sirloin))")[0]?.name).not.toMatch(/[()]/);
+  expect(parseLine("1 1/2 Tablespoons lard (or oil (canola))")[0]?.name).not.toMatch(/[()]/);
+});
+
 describe("množství v receptu", () => {
   it.each<[string, unknown[]]>([
     ["250 g hladké mouky", ["hladká mouka", 250, "g", null]],

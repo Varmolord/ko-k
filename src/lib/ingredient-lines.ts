@@ -128,7 +128,7 @@ const extras = [
 ];
 
 function cleanName(text: string): string {
-  let name = text.replace(/https?:\S+/gi, " ").replace(/\([^)]{0,200}\)?/g, " ");
+  let name = text.replace(/https?:\S+/gi, " ").replace(/\([^()]{0,200}\)/g, " ").replace(/\([^)]{0,200}\)?/g, " ").replace(/\)/g, " ");
   for (const pattern of extras) name = name.replace(pattern, "");
   name = name.replace(/^[\s\-–—•*·,.:]+/, "").replace(/^(?:of|z|ze)\s+/i, "");
   const head = name.split(/,(?!\d)|;|\s[–—-]\s/)[0]!.trim();
