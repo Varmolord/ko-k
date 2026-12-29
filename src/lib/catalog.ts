@@ -23,6 +23,8 @@ const fileSchema = z.object({ date: z.iso.date(), allergens: z.array(allergenSch
 type Row = z.infer<typeof row>;
 
 export type CatalogPrice = { price: number; date: string; store: string | null; perKg: boolean; discounted: boolean };
+/** Cena sdílená z účtenek uživatelů. `reports`: kolik lidí ji potvrdilo. */
+export type SharedPrice = { code: string; price: number; store: string; branch: string | null; date: string; discounted: boolean; reports: number };
 export type CatalogProduct = OffProduct & { department: Category | null; price: CatalogPrice | null };
 /** Starší cena už nic neříká. */
 const PRICE_DAYS = 180;
@@ -33,6 +35,16 @@ const codePath = (code: string) => {
   return `${full.slice(0, 3)}/${full.slice(3, 6)}/${full.slice(6, 9)}/${full.slice(9)}`;
 };
 const photo = (code: string, token: string, size: 200 | 400) => `https://images.openfoodfacts.org/images/products/${codePath(code)}/front_${token}.${size}.jpg`;
+
+const SIZE = /(\d+(?:[.,]\d+)?)\s*(kg|g|ml|cl|l)(?![\p{L}\p{N}])/iu;
+/** "0,5 l" i "500 ml" je totéž. */
+function sizeOf(text: string): string | null {
+  const [, amount, unit] = SIZE.exec(text) ?? [];
+  if (!amount || !unit) return null;
+  const n = Number(amount.replace(",", "."));
+  const u = unit.toLowerCase();
+  return u === "kg" ? `${n * 1000} g` : u === "l" ? `${n * 1000} ml` : u === "cl" ? `${n * 10} ml` : `${n} ${u}`;
+}
 
 export function createCatalog(input: unknown) {
   const { allergens, kinds, products, prices } = fileSchema.parse(input);
@@ -65,6 +77,26 @@ export function createCatalog(input: unknown) {
     browse: (category: Category, kind: number | null, limit: number, offset = 0): CatalogProduct[] =>
       products.filter((p) => p[5] !== null && (kind === null ? kinds[p[5]]?.[0] === category : p[5] === kind)).slice(offset, offset + limit).map(toProduct),
     kinds: (): CatalogKind[] => kinds.map(([category, name], id) => ({ id, category, name, count: products.filter((p) => p[5] === id).length })),
+    /** Výrobky, které můžou být řádkem z účtenky. `sure`: sedí všechna slova i velikost, dá se předvybrat. */
+    forReceipt(name: string, store: string | null, limit = 4): { products: CatalogProduct[]; sure: boolean } {
+      const size = sizeOf(name);
+      const q = wordsOf(name.replace(SIZE, " ")).filter((w) => w.length > 2 && !/^\d+$/.test(w));
+      if (!q.length) return { products: [], sure: false };
+      const weight = q.reduce((sum, w) => sum + w.length, 0);
+      const found = index.flatMap(({ p, name: title, brand, kind }, i) => {
+        const words = [...title, ...brand];
+        const hit = q.filter((w) => matchScore([w], words) > 0);
+        const share = hit.reduce((sum, w) => sum + w.length, 0) / weight;
+        // Aspoň jedno slovo musí být z názvu nebo druhu, jen značka nestačí.
+        if (share < 0.55 || !hit.some((w) => matchScore([w], [...title, ...kind]) > 0)) return [];
+        const own = sizeOf(p[3] ?? "");
+        const same = size && own ? size === own : null;
+        const extra = title.filter((w) => w.length > 2 && !q.some((x) => matchScore([x], [w]) > 0)).length;
+        const label = store !== null && matchScore(wordsOf(store), brand) > 0;
+        return [{ p, sure: share === 1 && same === true && extra === 0 && hit.length >= 2, score: share * 10 + (same === true ? 3 : same === false ? -3 : 0) - extra + (label ? 1 : 0) - i / products.length }];
+      }).sort((a, b) => b.score - a.score);
+      return { products: found.slice(0, limit).map((f) => toProduct(f.p)), sure: found[0]?.sure === true && found[1]?.sure !== true };
+    },
     byCode(code: string): CatalogProduct | null {
       const found = byCode.get(code.replace(/^0+/, ""));
       return found ? toProduct(found) : null;

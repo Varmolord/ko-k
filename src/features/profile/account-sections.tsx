@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { deleteAccount, exportAccount, getFindable, setFindable, setMarketing } from "@/app/ucet/actions";
+import { deleteAccount, exportAccount, getFindable, setFindable, setMarketing, setSharesPrices } from "@/app/ucet/actions";
 import { SignOut } from "@/components/sign-out";
 import { Button } from "@/components/ui/button";
 import { CheckRow } from "@/components/ui/check-row";
@@ -70,6 +70,7 @@ export function PrivacySection() {
   const comfort = useTranslations("comfort.history");
   const hasData = hasUserData(account ? data : guest) || wallet.length > 0 || history.length > 0 || purchases.length + recipes.length > 0;
   const [marketing, setMarketingState] = useState(account?.marketing ?? false);
+  const [sharesPrices, setSharesState] = useState(account?.sharesPrices ?? false);
   const [findable, setFindableState] = useState<boolean | null>(null);
   const signedIn = account !== null;
   useEffect(() => {
@@ -112,6 +113,19 @@ export function PrivacySection() {
           }}
         >
           {t("marketing")}
+        </CheckRow>
+      )}
+      {account && (
+        <CheckRow
+          checked={sharesPrices}
+          note={t("sharesPricesNote")}
+          onChange={async (e) => {
+            const value = e.target.checked;
+            setSharesState(value);
+            if (!(await run(async () => (await setSharesPrices(value)).ok))) setSharesState(!value);
+          }}
+        >
+          {t("sharesPrices")}
         </CheckRow>
       )}
       {findable !== null && (

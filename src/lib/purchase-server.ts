@@ -12,6 +12,10 @@ const readPurchases = (rows: unknown): Purchase[] => z.array(z.unknown()).parse(
 
 export async function syncPurchases({ supabase, userId }: Pick<Session, "supabase" | "userId">, { clear, save, remove }: Omit<z.infer<typeof purchaseRequestSchema>, "user">): Promise<Purchase[]> {
   const mine = () => supabase.from("purchases").delete().eq("user_id", userId);
+  // Se smazaným nákupem zmizí i ceny, které z něj byly sdílené. Tabulka může v databázi ještě chybět.
+  const shared = () => supabase.from("shared_prices").delete().eq("user_id", userId);
+  if (clear) await shared();
+  else if (remove.length) await shared().in("purchase_id", remove);
   if (clear) check(await mine());
   else if (remove.length) check(await mine().in("id", remove));
   if (save.length) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CookingPot, History, Minus, Plus, ScanBarcode, Scale, Sparkles, Tag, TicketPercent, UserRound, Wallet, type LucideIcon } from "lucide-react";
+import { BookOpen, CookingPot, History, Minus, Plus, ReceiptText, ScanBarcode, Scale, Sparkles, Tag, TicketPercent, UserRound, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
@@ -16,6 +16,7 @@ const targets: Record<Shortcut, { href: string; icon: LucideIcon }> = {
   craving: { href: "/nakoupit?podle=chuti", icon: Sparkles },
   coupons: { href: "/penezenka?cast=kupony", icon: TicketPercent },
   history: { href: "/historie", icon: History },
+  receipt: { href: "/uctenka", icon: ReceiptText },
   recipes: { href: "/recepty", icon: BookOpen },
   profile: { href: "/profil", icon: UserRound },
 };

@@ -184,6 +184,15 @@ export async function setMarketing(granted: boolean): Promise<Result> {
   });
 }
 
+/** Souhlas se sdílením cen z účtenek. Odvoláním zmizí i ceny, které už sdílené byly. */
+export async function setSharesPrices(granted: unknown): Promise<Result> {
+  return write(async ({ supabase, userId }) => {
+    const on = z.boolean().parse(granted);
+    check(await supabase.from("consents").insert({ kind: "prices", granted: on, version: TERMS_VERSION }));
+    if (!on) check(await supabase.from("shared_prices").delete().eq("user_id", userId));
+  });
+}
+
 export async function saveProfile(input: unknown): Promise<Result> {
   return write(async ({ supabase, userId }) => {
     check(await supabase.from("profiles").upsert({ user_id: userId, ...profileRow(profileSchema.parse(input)) }));
@@ -395,9 +404,9 @@ export async function exportAccount(): Promise<{ ok: true; json: string } | { ok
   if (!session) return { ok: false };
   const { supabase, userId, email } = session;
   const all = (table: string) => supabase.from(table).select("*").eq("user_id", userId);
-  const [[profile, health, consents, items], votes, wallet, lists, purchases, recipes] = await Promise.all([
+  const [[profile, health, consents, items], votes, wallet, lists, purchases, recipes, shared] = await Promise.all([
     Promise.all(["profiles", "health_profiles", "consents", "list_items"].map(all)),
-    all("coupon_votes"), loadWallet(session), all("lists"), all("purchases"), all("recipes"),
+    all("coupon_votes"), loadWallet(session), all("lists"), all("purchases"), all("recipes"), all("shared_prices"),
   ]);
   if (!profile || !health || !consents || !items || [profile, health, consents, items].some((r) => r.error)) return { ok: false };
   return {
@@ -405,7 +414,7 @@ export async function exportAccount(): Promise<{ ok: true; json: string } | { ok
     json: JSON.stringify(
       {
         exportedAt: new Date().toISOString(), email, userId,
-        profile: profile.data, allergiesAndDiets: health.data, consents: consents.data, shoppingList: items.data, otherLists: lists.data, purchases: purchases.data, recipes: recipes.data,
+        profile: profile.data, allergiesAndDiets: health.data, consents: consents.data, shoppingList: items.data, otherLists: lists.data, purchases: purchases.data, recipes: recipes.data, sharedPrices: shared.data,
         wallet, couponVotes: votes.data,
       },
       null, 2,

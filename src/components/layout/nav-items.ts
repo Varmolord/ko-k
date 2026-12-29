@@ -3,7 +3,7 @@ import { Home, ListChecks, Plus, Scale, UserRound, Wallet } from "lucide-react";
 /** `also`: stránky, které patří pod stejnou položku menu. */
 export const navItems = [
   { href: "/", key: "home", icon: Home, also: [] },
-  { href: "/seznam", key: "list", icon: ListChecks, also: ["/sdileny", "/historie"] },
+  { href: "/seznam", key: "list", icon: ListChecks, also: ["/sdileny", "/historie", "/uctenka"] },
   { href: "/pridat", key: "add", icon: Plus, also: ["/nakoupit", "/recepty", "/produkty"] },
   { href: "/porovnavac", key: "compare", icon: Scale, also: [] },
   { href: "/penezenka", key: "wallet", icon: Wallet, also: [] },

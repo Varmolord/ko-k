@@ -3,6 +3,7 @@ import { z } from "zod";
 import { catalog, type CatalogProduct } from "@/lib/catalog";
 import { withinRate } from "@/lib/rate-limit";
 import { categorySchema } from "@/lib/schemas";
+import { withSharedPrices } from "@/lib/shared-prices";
 
 const query = z.object({
   q: z.string().trim().max(80).catch(""),
@@ -22,6 +23,6 @@ export async function GET(request: NextRequest) {
   const source = catalog();
   if (!source) return NextResponse.json({}, { status: 503, headers: { "Cache-Control": "no-store" } });
   const found = q.length >= 2 ? source.search(q, PAGE + 1, od) : oddeleni ? source.browse(oddeleni, druh, PAGE + 1, od) : [];
-  const reply: CatalogReply = { products: found.slice(0, PAGE), more: found.length > PAGE };
-  return NextResponse.json(reply, { headers: { "Cache-Control": "public, max-age=300, s-maxage=86400" } });
+  const reply: CatalogReply = { products: await withSharedPrices(found.slice(0, PAGE)), more: found.length > PAGE };
+  return NextResponse.json(reply, { headers: { "Cache-Control": "public, max-age=300, s-maxage=600" } });
 }

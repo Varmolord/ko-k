@@ -44,11 +44,13 @@ beforeAll(async () => {
   await as(ANNA, "insert into lists (id, name) values ($1, 'Chata')", [CHATA]);
   await as(ANNA, `insert into purchases (id, bought_on, items) values (gen_random_uuid(), '2026-12-29', '[{"name":"Mléko"}]')`);
   await as(ANNA, "insert into recipes (id, name, data) values (gen_random_uuid(), 'Bábovka', '{}')");
+  await as(ANNA, "insert into consents (kind, granted, version) values ('prices', true, 'v1')");
+  await as(ANNA, "insert into shared_prices (purchase_id, code, price, store, bought_on) values (gen_random_uuid(), '8590000000999', 10, 'Lidl', current_date)");
   await as(ANNA, "select invite_to_list(null, 'nikdo@example.com', null)");
   await as(ANNA, "insert into coupon_votes (coupon_id, worked) values ('feed:1', true)");
 });
 
-const tables = ["profiles", "health_profiles", "consents", "list_items", "wallet_items", "coupon_votes", "list_sync", "lists", "purchases", "list_members", "recipes"];
+const tables = ["profiles", "health_profiles", "consents", "list_items", "wallet_items", "coupon_votes", "list_sync", "lists", "purchases", "list_members", "recipes", "shared_prices"];
 
 describe("RLS", () => {
   it("je zapnuté na každé tabulce", async () => {
@@ -75,6 +77,7 @@ describe("RLS", () => {
       { t: "list_members", g: "authenticated", p: "DELETE,SELECT" },
       { t: "list_sync", g: "authenticated", p: "INSERT,SELECT,UPDATE" },
       ...["lists", "profiles", "purchases", "recipes", "wallet_items"].map((t) => ({ t, g: "authenticated", p: all })),
+      { t: "shared_prices", g: "authenticated", p: "DELETE,INSERT,SELECT" },
       { t: "consents", g: "authenticated", p: "SELECT" },
     ].sort((x, y) => x.t.localeCompare(y.t)));
   });
@@ -86,9 +89,9 @@ describe("RLS", () => {
     );
     for (const f of rows) expect(f.config, f.name).toEqual(['search_path=""']);
     const callable = (who: "anon" | "user") => rows.filter((f) => f[who] && f.definer).map((f) => f.name);
-    expect(callable("anon")).toEqual(["consume_ai_quota", "coupon_vote_counts", "shared_list_sync"]);
+    expect(callable("anon")).toEqual(["community_prices", "consume_ai_quota", "coupon_vote_counts", "shared_list_sync"]);
     expect(callable("user")).toEqual([
-      "answer_invite", "consume_ai_quota", "coupon_vote_counts", "delete_own_account", "find_people", "invite_to_list", "lists_shared_with_me", "member_list_sync", "shared_list_sync",
+      "answer_invite", "community_prices", "consume_ai_quota", "coupon_vote_counts", "delete_own_account", "find_people", "invite_to_list", "lists_shared_with_me", "member_list_sync", "shared_list_sync",
     ]);
   });
 
@@ -301,7 +304,7 @@ describe("sdílení s uživatelem", () => {
 
 describe("souhlasy", () => {
   it("registrace e-mailem zapíše podmínky a marketing zvlášť, bez nich nic", async () => {
-    expect(await as(ANNA, "select kind, granted, version from consents order by id")).toEqual([
+    expect(await as(ANNA, "select kind, granted, version from consents where kind <> 'prices' order by id")).toEqual([
       { kind: "terms", granted: true, version: "v1" },
       { kind: "marketing", granted: true, version: "v1" },
     ]);
@@ -409,9 +412,59 @@ describe("zpevňující migrace", () => {
       await fresh.exec(all);
       await fresh.exec(all);
       expect(await schema(fresh), `po ${done} migracích`).toEqual(expected);
-      expect((await fresh.query(TRIGGERS)).rows).toHaveLength(7);
+      expect((await fresh.query(TRIGGERS)).rows).toHaveLength(8);
       expect((await fresh.query("select 1 from public.list_items")).rows).toHaveLength(done ? 1 : 0);
       await fresh.close();
     }
   }, 60_000);
+});
+
+describe("sdílené ceny", () => {
+  const people = Array.from({ length: 4 }, (_, i) => `00000000-0000-4000-8000-0000000001${i}0`);
+  const CODE = "8590000000017";
+  const share = (user: string, price: number, over: { store?: string; branch?: string | null; days?: number; code?: string } = {}) =>
+    as(user, "insert into shared_prices (purchase_id, code, price, store, branch, bought_on) values (gen_random_uuid(), $1, $2, $3, $4, current_date - $5::int)", [over.code ?? CODE, price, over.store ?? "Albert", over.branch ?? null, over.days ?? 0]);
+  const agree = (user: string, on = true) => as(user, "insert into consents (kind, granted, version) values ('prices', $1, 'v1')", [on]);
+  const seen = async (user: string | null = null) => (await as<{ price: string; store: string; [key: string]: unknown }>(user, "select * from community_prices($1)", [[CODE]])).map((r) => ({ ...r, price: Number(r.price) }));
+  beforeAll(async () => {
+    for (const id of people) await db.query("insert into auth.users (id) values ($1)", [id]);
+  });
+
+  it("bez souhlasu ani po jeho odvolání nejde nic sdílet", async () => {
+    await expect(share(people[0]!, 20)).rejects.toThrow(/row-level security/);
+    await agree(people[0]!);
+    await agree(people[0]!, false);
+    await expect(share(people[0]!, 20)).rejects.toThrow(/row-level security/);
+  });
+  it("cenu vidí i host, ale kdo ji zapsal ne", async () => {
+    for (const id of people) await agree(id);
+    await share(people[0]!, 20, { branch: "Radlická 1, Praha" });
+    const [row] = await seen();
+    expect(row).toMatchObject({ code: CODE, price: 20, store: "Albert", branch: "Radlická 1, Praha", reports: 1 });
+    expect(Object.keys(row!).sort()).toEqual(["bought_on", "branch", "code", "discounted", "price", "reports", "store"]);
+  });
+  it("cenu, která se hodně liší, ukáže až po potvrzení dalším člověkem", async () => {
+    await share(people[1]!, 21);
+    await share(people[2]!, 200, { store: "Lidl" });
+    expect((await seen()).map((r) => r.price)).not.toContain(200);
+    await share(people[3]!, 205, { store: "Lidl" });
+    expect((await seen()).filter((r) => r.store === "Lidl")).toMatchObject([{ reports: 2 }]);
+  });
+  it("odmítne cizí jméno, staré datum, neznámý obchod, nesmyslnou cenu a vzkaz v pobočce", async () => {
+    await expect(as(people[0]!, "insert into shared_prices (user_id, purchase_id, code, price, store, bought_on) values ($1, gen_random_uuid(), $2, 5, 'Lidl', current_date)", [people[1], CODE])).rejects.toThrow(/row-level security/);
+    await expect(share(people[0]!, 5, { days: 61 })).rejects.toThrow(/row-level security/);
+    await expect(share(people[0]!, 5, { days: -5 })).rejects.toThrow(/row-level security/);
+    await expect(share(people[0]!, 5, { store: "Kup u mě" })).rejects.toThrow(/check constraint/);
+    await expect(share(people[0]!, 0, { store: "Lidl" })).rejects.toThrow(/check constraint/);
+    await expect(share(people[0]!, 5, { store: "Lidl", branch: "www.podvod.cz" })).rejects.toThrow(/check constraint/);
+    await expect(as(people[0]!, "update shared_prices set price = 1")).rejects.toThrow(/permission denied/);
+  });
+  it("vlastní ceny jde smazat, cizí ne", async () => {
+    await as(BOB, "delete from shared_prices");
+    const before = (await seen()).length;
+    await as(people[0]!, "delete from shared_prices");
+    await as(people[1]!, "delete from shared_prices");
+    expect((await seen()).length).toBeLessThan(before);
+    expect((await seen()).every((r) => r.store === "Lidl")).toBe(true);
+  });
 });

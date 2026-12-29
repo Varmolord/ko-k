@@ -7,6 +7,8 @@ import { productDbIds } from "@/lib/product-db";
 import type { FeedOffer } from "@/lib/product-feed";
 import { findOffers } from "@/lib/providers/product-feed";
 import { withinRate } from "@/lib/rate-limit";
+import { catalog } from "@/lib/catalog";
+import { believable, sharedPrices } from "@/lib/shared-prices";
 
 /** Všude platí: null = zdroj neodpověděl, prázdné = zdroj odpověděl a nic nemá. */
 export type ProductDetails = { product: OffProduct | null; prices: CommunityPrice[] | null; offers: FeedOffer[] | null };
@@ -14,9 +16,13 @@ export type ProductDetails = { product: OffProduct | null; prices: CommunityPric
 export async function loadDetails(codeInput: unknown, dbInput: unknown): Promise<ProductDetails> {
   const code = z.string().regex(/^\d{4,14}$/).safeParse(codeInput);
   if (!code.success || !(await withinRate("detail", 30))) return { product: null, prices: null, offers: null };
-  const [product, prices, offers] = await Promise.all([
-    productByCode(code.data, z.enum(productDbIds).catch("food").parse(dbInput)), pricesFor(code.data), findOffers(code.data),
+  const [product, open, offers, shared] = await Promise.all([
+    productByCode(code.data, z.enum(productDbIds).catch("food").parse(dbInput)), pricesFor(code.data), findOffers(code.data), sharedPrices([code.data]),
   ]);
+  const known = catalog()?.byCode(code.data)?.price ?? null;
+  // Z účtenek uživatelů i z otevřené databáze, nejnovější první.
+  const own = shared.filter((s) => believable(s, known)).map((s): CommunityPrice => ({ price: s.price, date: s.date, store: s.store, city: s.branch, discounted: s.discounted, perKg: false, old: false }));
+  const prices = open || own.length ? [...own, ...(open ?? [])].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8) : null;
   return { product: product ?? null, prices, offers };
 }
 

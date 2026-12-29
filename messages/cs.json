@@ -103,7 +103,8 @@
       "coupons": "Letáky",
       "profile": "Profil",
       "history": "Historie",
-      "recipes": "Recepty"
+      "recipes": "Recepty",
+      "receipt": "Účtenka"
     },
     "start": {
       "title": "Nákupy pohromadě",
@@ -888,7 +889,7 @@
     "healthText": "Alergie a diety se smažou. Doporučení pak můžou obsahovat i to, co jíst nesmíš.",
     "export": "Všechna tvoje data v jednom souboru JSON.",
     "exportButton": "Stáhnout moje data",
-    "delete": "Smazáním účtu zmizí profil, alergie, seznamy, historie nákupů, recepty, peněženka i záznam souhlasů. Nejde to vrátit.",
+    "delete": "Smazáním účtu zmizí profil, alergie, seznamy, historie nákupů, recepty, sdílené ceny, peněženka i záznam souhlasů. Nejde to vrátit.",
     "deleteButton": "Smazat účet",
     "deleteTitle": "Opravdu smazat účet?",
     "deleteText": "Smažou se všechna data účtu. Vrátit to nepůjde, případně si je nejdřív stáhni.",
@@ -903,7 +904,9 @@
     "purchases": "Historie nákupů",
     "findable": "Ostatní mě můžou najít podle jména",
     "findableNote": "Kdo napíše „{name}“, bude tě moct pozvat na svůj nákupní seznam. E-mail neuvidí.",
-    "findableNoName": "Nejdřív si v profilu vyplň jméno."
+    "findableNoName": "Nejdřív si v profilu vyplň jméno.",
+    "sharesPrices": "Sdílet ceny z mých účtenek",
+    "sharesPricesNote": "Ostatní uvidí výrobek, cenu, obchod a datum, ne tvoje jméno. Vypnutím smažeš i to, co už sdílíš."
   },
   "legal": {
     "version": "Verze {version}",
@@ -989,6 +992,10 @@
       "sharing": {
         "title": "Sdílení a offline režim",
         "text": "Když vytvoříš odkaz na seznam, uvidí a změní ho každý, kdo odkaz má. Tvoje jméno ani jiné údaje v něm nejsou a sdílení můžeš kdykoliv zrušit. Aby aplikace fungovala bez internetu, drží v zařízení zašifrovanou kopii seznamu a peněženky. Odhlášením se smaže. V zařízení je i zašifrovaná historie nákupů a toho, co často přidáváš. Nákupy smažeš v historii nákupů, časté věci v profilu. Můžeš pozvat i konkrétního člověka: uložíme jeho e-mail, dokud pozvánku nepřijme, neodmítne, nebo ji nezrušíš. Pozvaný uvidí tvoje jméno, a pokud ho nemáš vyplněné, tvůj e-mail. Podle jména tě najdou jen tehdy, když si to v profilu zapneš."
+      },
+      "receipts": {
+        "title": "Účtenky a sdílení cen",
+        "text": "Fotku účtenky pošleme přes Vercel AI Gateway poskytovateli modelu (Google, záložně OpenAI), aby ji přepsal, a neukládáme ji. Nákup z ní vidíš jen ty. Ceny sdílíme s ostatními, jen když s tím souhlasíš: uvidí výrobek, cenu, slevu, obchod, pobočku a datum, ne tvoje jméno. V databázi u nich držíme, kdo je zapsal, aby šly smazat. Kdo ví, kde a kdy nakupuješ, by si z toho mohl odvodit, že jsou od tebe. Souhlas odvoláš v profilu a sdílené ceny tím hned smažeš. Zmizí i se smazaným nákupem nebo účtem."
       }
     }
   },
@@ -1154,7 +1161,9 @@
       "recipes": "Moje recepty",
       "recipesHint": "Ulož recept z odkazu, fotky nebo textu",
       "products": "Procházet produkty",
-      "productsHint": "Suroviny a výrobky podle oddělení"
+      "productsHint": "Suroviny a výrobky podle oddělení",
+      "receipt": "Vyfotit účtenku",
+      "receiptHint": "Uloží nákup i ceny"
     },
     "scan": {
       "hint": "Namiř na čárový kód. Obraz z kamery zůstává v zařízení.",
@@ -1317,7 +1326,7 @@
     },
     "prices": {
       "title": "Ceny, které zapsali lidé",
-      "hint": "Lidé je opsali z cenovek a účtenek. V obchodě teď může být cena jiná.",
+      "hint": "Lidé je opsali z cenovek a účtenek, někteří přímo v Košíku. V obchodě teď může být cena jiná.",
       "loading": "Hledám ceny",
       "failed": "Ceny se teď nepodařilo načíst.",
       "none": "Cena neuvedena. Za poslední rok ji u tohohle výrobku nikdo nezapsal.",
@@ -1447,7 +1456,8 @@
     "markOne": "Koupeno: {name}",
     "markAll": "Všechno je koupené",
     "marked": "{count, plural, one {# věc je} few {# věci jsou} other {# věcí je}} mezi koupenými.",
-    "pickAgain": "Vyber, co chceš dát znovu na seznam."
+    "pickAgain": "Vyber, co chceš dát znovu na seznam.",
+    "receipt": "Vyfotit účtenku"
   },
   "restock": {
     "title": "Nedochází ti něco?",
@@ -1639,6 +1649,75 @@
       "name": "Ledový čaj",
       "description": "Sladký a osvěžující.",
       "term": "ledový čaj"
+    }
+  },
+  "receipt": {
+    "title": "Účtenka",
+    "intro": "Vyfoť účtenku a my z ní přečteme obchod, věci a ceny. Uloží se ti nákup i to, co kolik stálo.",
+    "photo": "Vyfotit účtenku",
+    "photoHint": "Narovnej ji a vyfoť celou, i s názvem obchodu",
+    "reading": "Čtu účtenku, může to trvat i půl minuty",
+    "privacy": "Fotku neukládáme. Číslo karty ani jména z účtenky nebereme, i tak je radši zakryj. Čte ji AI, takže se počítá do denního limitu.",
+    "toHistory": "Historie nákupů",
+    "problem": {
+      "noReceipt": "Účtenku jsme na fotce nepoznali. Zkus ji vyfotit zblízka, rovně a na světle.",
+      "off": "Účtenky umí přečíst jen AI a ta zatím není zapnutá.",
+      "limit": "Dnešní počet dotazů na AI je vyčerpaný. Zítra to půjde znovu, s účtem jich máš víc.",
+      "failed": "Účtenku se teď nepovedlo přečíst. Zkus to za chvíli znovu.",
+      "unreadable": "Tenhle obrázek nejde otevřít. Zkus jiný."
+    },
+    "check": "Zkontroluj účtenku",
+    "checkHint": "Četla ji AI a může se splést. Projdi hlavně ceny a výrobky. Věc opravíš ťuknutím.",
+    "items": "{count, plural, one {# věc} few {# věci} other {# věcí}}",
+    "pieces": "{count} ks",
+    "whichProduct": "Vybrat výrobek",
+    "edit": "upravit",
+    "remove": "Odebrat: {name}",
+    "addLine": "Přidat věc",
+    "paid": "Celkem zaplaceno",
+    "gapMissing": "Do součtu chybí {price}. Buď něco chybí, nebo nesedí některá cena.",
+    "gapOver": "Věci dají dohromady o {price} víc, než je na účtence. Možná chybí sleva.",
+    "noStore": "Neuvedeno",
+    "branch": "Pobočka (nemusíš)",
+    "date": "Datum nákupu",
+    "badDate": "Zadej datum, které už bylo.",
+    "noDate": "Datum jsme nepřečetli, dali jsme dnešek.",
+    "merge": "Doplnit do nákupu, který už v historii je",
+    "mergeNote": "Ze stejného dne už jeden nákup máš. Když to vypneš, uloží se účtenka zvlášť.",
+    "tick": "{count, plural, one {Odebrat # koupenou věc ze seznamu} few {Odebrat # koupené věci ze seznamu} other {Odebrat # koupených věcí ze seznamu}}",
+    "save": "Uložit nákup",
+    "cancel": "Zahodit",
+    "close": "Zavřít",
+    "editTitle": "Upravit věc",
+    "onReceipt": "Na účtence: {text}",
+    "editHint": "Napiš, co to bylo a kolik to stálo.",
+    "name": "Název",
+    "linePrice": "Cena celkem",
+    "quantity": "Kusů",
+    "discounted": "Bylo to ve slevě",
+    "product": "Který výrobek to je",
+    "productHint": "Když ho vybereš, uvidíš u něj cenu i při hledání a můžeš ji sdílet.",
+    "searchProduct": "Hledat jiný výrobek",
+    "noProduct": "Nevím, nechat jen název",
+    "saveLine": "Hotovo",
+    "done": "Účtenka je uložená",
+    "saved": "{count, plural, one {V historii přibyl nákup s # věcí} few {V historii přibyl nákup se # věcmi} other {V historii přibyl nákup s # věcmi}} a cenami.",
+    "again": "Vyfotit další",
+    "share": {
+      "title": "Sdílet ceny s ostatními",
+      "text": "{count, plural, one {Cenu # výrobku} few {Ceny # výrobků} other {Ceny # výrobků}} z téhle účtenky můžou vidět i ostatní uživatelé Košíku.",
+      "what": "Uvidí výrobek, cenu, obchod {store} s pobočkou a datum {date}. Tvoje jméno ani zbytek nákupu ne. U dalších účtenek se to udělá samo, vypneš to v profilu a sdílené ceny tím smažeš.",
+      "yes": "Sdílet ceny",
+      "no": "Nesdílet",
+      "sending": "Ukládám ceny",
+      "failed": "Ceny se nepovedlo sdílet. Nákup ale uložený je.",
+      "retry": "Zkusit znovu",
+      "declined": "Ceny nesdílíš, vidíš je jen ty. Zapnout to můžeš v profilu.",
+      "sent": "{count, plural, =0 {Žádná cena se sdílet nedala.} one {Díky, sdílíš cenu # výrobku.} few {Díky, sdílíš ceny # výrobků.} other {Díky, sdílíš ceny # výrobků.}}",
+      "noProducts": "Sdílet jde jen cenu konkrétního výrobku a u téhle účtenky jsi žádný nevybral.",
+      "tooOld": "Účtenka je starší než 60 dní, její ceny už ostatním nepomůžou.",
+      "unknownStore": "Sdílet jde jen ceny ze známých řetězců.",
+      "guest": "S účtem můžeš ceny sdílet i s ostatními."
     }
   }
 }

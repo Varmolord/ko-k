@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ReceiptText } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -44,7 +44,10 @@ export function HistoryView() {
 
   return (
     <div className="grid gap-6">
-      <h1>{t("title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1>{t("title")}</h1>
+        <Button asChild className="h-13 font-bold"><Link href="/uctenka"><ReceiptText aria-hidden />{t("receipt")}</Link></Button>
+      </div>
       {purchases.length === 0 ? (
         <Empty title={t("empty")} text={t("emptyText")}><Button asChild><Link href="/seznam">{t("toList")}</Link></Button></Empty>
       ) : (

@@ -103,7 +103,8 @@
       "coupons": "Flyers",
       "profile": "Profile",
       "history": "History",
-      "recipes": "Recipes"
+      "recipes": "Recipes",
+      "receipt": "Receipt"
     },
     "start": {
       "title": "All your shopping in one place",
@@ -888,7 +889,7 @@
     "healthText": "Your allergies and diets will be deleted. Recommendations may then include things you must not eat.",
     "export": "All your data in one JSON file.",
     "exportButton": "Download my data",
-    "delete": "Deleting your account removes your profile, allergies, lists, purchase history, recipes, wallet and consent record. This can't be undone.",
+    "delete": "Deleting your account removes your profile, allergies, lists, purchase history, recipes, shared prices, wallet and consent record. This can't be undone.",
     "deleteButton": "Delete account",
     "deleteTitle": "Really delete your account?",
     "deleteText": "All account data will be deleted. This can't be undone, so download it first if you need it.",
@@ -903,7 +904,9 @@
     "purchases": "Purchase history",
     "findable": "Others can find me by name",
     "findableNote": "Anyone who types “{name}” can invite you to their shopping list. They won't see your e-mail.",
-    "findableNoName": "Fill in your name in your profile first."
+    "findableNoName": "Fill in your name in your profile first.",
+    "sharesPrices": "Share prices from my receipts",
+    "sharesPricesNote": "Others see the product, price, store and date, not your name. Turning it off also deletes what you already share."
   },
   "legal": {
     "version": "Version {version}",
@@ -989,6 +992,10 @@
       "sharing": {
         "title": "Sharing and offline use",
         "text": "When you create a link to your list, anyone who has it can see and change the list. It doesn't contain your name or other details, and you can stop sharing at any time. To work without internet, the app keeps an encrypted copy of your list and wallet on your device. Signing out deletes it. Your device also keeps an encrypted history of your purchases and what you often add. You can delete purchases in your purchase history and frequent items in your profile. You can also invite a specific person: we keep their e-mail until they accept or decline, or you cancel the invitation. They'll see your name, or your e-mail if you haven't filled one in. People can find you by name only if you turn that on in your profile."
+      },
+      "receipts": {
+        "title": "Receipts and shared prices",
+        "text": "We send the receipt photo through Vercel AI Gateway to the model provider (Google, with OpenAI as backup) to transcribe it, and we don't keep it. Only you can see the purchase. We share prices with others only if you agree: they see the product, price, discount, store, branch and date, not your name. In the database we keep who entered them so they can be deleted. Someone who knows where and when you shop could work out that they came from you. You can withdraw consent in your profile, which immediately deletes the shared prices. They also disappear when you delete the purchase or your account."
       }
     }
   },
@@ -1154,7 +1161,9 @@
       "recipes": "My recipes",
       "recipesHint": "Save a recipe from a link, photo or text",
       "products": "Browse products",
-      "productsHint": "Ingredients and products by department"
+      "productsHint": "Ingredients and products by department",
+      "receipt": "Photograph a receipt",
+      "receiptHint": "Saves the purchase and prices"
     },
     "scan": {
       "hint": "Point at the barcode. The camera image stays on your device.",
@@ -1317,7 +1326,7 @@
     },
     "prices": {
       "title": "Prices reported by people",
-      "hint": "People copied them from price tags and receipts. The price in the shop may differ now.",
+      "hint": "People copied them from price tags and receipts, some of them here in Košík. The price in the store may be different now.",
       "loading": "Looking for prices",
       "failed": "Prices could not be loaded right now.",
       "none": "Price not stated. Nobody has reported one for this product in the last year.",
@@ -1447,7 +1456,8 @@
     "markOne": "Bought: {name}",
     "markAll": "Everything was bought",
     "marked": "{count, plural, one {# item is} other {# items are}} now marked as bought.",
-    "pickAgain": "Choose what to put back on the list."
+    "pickAgain": "Choose what to put back on the list.",
+    "receipt": "Add a receipt"
   },
   "restock": {
     "title": "Running out of something?",
@@ -1639,6 +1649,75 @@
       "name": "Iced tea",
       "description": "Sweet and refreshing.",
       "term": "iced tea"
+    }
+  },
+  "receipt": {
+    "title": "Receipt",
+    "intro": "Take a photo of your receipt and we'll read the store, items and prices. Your purchase is saved along with what everything cost.",
+    "photo": "Photograph a receipt",
+    "photoHint": "Flatten it and capture all of it, including the store name",
+    "reading": "Reading the receipt, this can take half a minute",
+    "privacy": "We don't keep the photo. We don't take card numbers or names from it, but cover them anyway. AI reads it, so it counts towards your daily limit.",
+    "toHistory": "Purchase history",
+    "problem": {
+      "noReceipt": "We couldn't see a receipt in the photo. Try again up close, straight on and in good light.",
+      "off": "Only AI can read receipts, and it isn't turned on yet.",
+      "limit": "Today's AI requests are used up. It will work again tomorrow, and an account gives you more.",
+      "failed": "We couldn't read the receipt just now. Try again in a moment.",
+      "unreadable": "This picture can't be opened. Try another one."
+    },
+    "check": "Check the receipt",
+    "checkHint": "AI read it and can make mistakes. Check the prices and products in particular. Tap an item to correct it.",
+    "items": "{count, plural, one {# item} other {# items}}",
+    "pieces": "{count} pcs",
+    "whichProduct": "Choose the product",
+    "edit": "edit",
+    "remove": "Remove: {name}",
+    "addLine": "Add an item",
+    "paid": "Total paid",
+    "gapMissing": "The items are {price} short of the total. Something is missing or a price is wrong.",
+    "gapOver": "The items add up to {price} more than the receipt. A discount may be missing.",
+    "noStore": "Not stated",
+    "branch": "Branch (optional)",
+    "date": "Purchase date",
+    "badDate": "Enter a date that has already passed.",
+    "noDate": "We couldn't read the date, so we used today.",
+    "merge": "Add to the purchase already in your history",
+    "mergeNote": "You already have a purchase from that day. Turn this off to save the receipt separately.",
+    "tick": "{count, plural, one {Remove # bought item from the list} other {Remove # bought items from the list}}",
+    "save": "Save purchase",
+    "cancel": "Discard",
+    "close": "Close",
+    "editTitle": "Edit item",
+    "onReceipt": "On the receipt: {text}",
+    "editHint": "Enter what it was and what it cost.",
+    "name": "Name",
+    "linePrice": "Total price",
+    "quantity": "Pieces",
+    "discounted": "It was on sale",
+    "product": "Which product is it",
+    "productHint": "Pick it and you'll see its price when searching, and you can share it.",
+    "searchProduct": "Search for another product",
+    "noProduct": "Not sure, keep just the name",
+    "saveLine": "Done",
+    "done": "Receipt saved",
+    "saved": "{count, plural, one {A purchase with # item} other {A purchase with # items}} and prices is now in your history.",
+    "again": "Photograph another",
+    "share": {
+      "title": "Share prices with others",
+      "text": "{count, plural, one {The price of # product} other {Prices of # products}} from this receipt can be visible to other Košík users.",
+      "what": "They will see the product, price, store {store} with its branch and the date {date}. Not your name or the rest of your purchase. Later receipts will be shared automatically. You can turn it off in your profile, which also deletes what you shared.",
+      "yes": "Share prices",
+      "no": "Don't share",
+      "sending": "Saving prices",
+      "failed": "Prices couldn't be shared. Your purchase is saved, though.",
+      "retry": "Try again",
+      "declined": "You're not sharing prices, only you can see them. You can turn it on in your profile.",
+      "sent": "{count, plural, =0 {None of the prices could be shared.} one {Thanks, you're sharing the price of # product.} other {Thanks, you're sharing prices of # products.}}",
+      "noProducts": "Only prices of specific products can be shared, and none was chosen on this receipt.",
+      "tooOld": "The receipt is more than 60 days old, so its prices won't help others.",
+      "unknownStore": "Only prices from known chains can be shared.",
+      "guest": "With an account you can also share prices with others."
     }
   }
 }

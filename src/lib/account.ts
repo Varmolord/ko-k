@@ -8,7 +8,7 @@ export type Session = NonNullable<Awaited<ReturnType<typeof getSession>>>;
 
 export type Account =
   | { status: "unavailable"; email: string | null }
-  | { status: "ok"; userId: string; email: string | null; needsTerms: boolean; hasProfile: boolean; marketing: boolean; data: UserData; /** null = peněženka v účtu není zapnutá nebo ji nejde přečíst. */ wallet: WalletItem[] | null; /** false = v databázi chybí migrace s dalšími seznamy. */ listsAvailable: boolean };
+  | { status: "ok"; userId: string; email: string | null; needsTerms: boolean; hasProfile: boolean; marketing: boolean; /** null = ještě jsme se neptali. */ sharesPrices: boolean | null; data: UserData; /** null = peněženka v účtu není zapnutá nebo ji nejde přečíst. */ wallet: WalletItem[] | null; /** false = v databázi chybí migrace s dalšími seznamy. */ listsAvailable: boolean };
 
 const profileColumns =
   "nickname, language, city, goals, tastes, likes, dislikes, monthlyBudget:monthly_budget, householdSize:household_size, stores, loyaltyCards:loyalty_cards, dealAlerts:deal_alerts, onboardedAt:onboarded_at";
@@ -70,12 +70,13 @@ export async function loadAccount({ supabase, userId, email }: Session): Promise
     return { status: "unavailable", email };
   }
   try {
-    const consent = (kind: string) => (consents.data ?? []).findLast((c) => c.kind === kind)?.granted === true;
+    const answer = (kind: string): boolean | null => (consents.data ?? []).findLast((c) => c.kind === kind)?.granted ?? null;
+    const consent = (kind: string) => answer(kind) === true;
     return {
       status: "ok", userId, email,
       needsTerms: !consent("terms"),
       hasProfile: profile.data !== null,
-      marketing: consent("marketing"),
+      marketing: consent("marketing"), sharesPrices: answer("prices"),
       wallet, listsAvailable: lists !== null,
       data: {
         profile: profile.data ? profileSchema.parse(profile.data) : emptyProfile,

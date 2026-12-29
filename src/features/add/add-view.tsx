@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Camera, Check, ChevronRight, CookingPot, LayoutGrid, Link2, ScanBarcode, Sparkles, type LucideIcon } from "lucide-react";
+import { BookOpen, Camera, Check, ChevronRight, CookingPot, LayoutGrid, Link2, ReceiptText, ScanBarcode, Sparkles, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
@@ -110,6 +110,7 @@ export function AddPanel({ scan: startScan = false, compact = false, store = nul
         <li><Link href="/produkty" className={wayClass}><Way icon={LayoutGrid} title={t("ways.products")} hint={t("ways.productsHint")} /></Link></li>
         <li><button type="button" className={wayClass} onClick={() => setScan("camera")}><Way icon={ScanBarcode} title={t("ways.scan")} hint={t("ways.scanHint")} /></button></li>
         <li><Link href="/nakoupit?foto=1" className={wayClass}><Way icon={Camera} title={t("ways.photo")} hint={t("ways.photoHint")} /></Link></li>
+        <li><Link href="/uctenka" className={wayClass}><Way icon={ReceiptText} title={t("ways.receipt")} hint={t("ways.receiptHint")} /></Link></li>
         <li><Link href="/porovnavac" className={wayClass}><Way icon={Link2} title={t("ways.link")} hint={t("ways.linkHint")} /></Link></li>
         <li><Link href="/nakoupit" className={wayClass}><Way icon={CookingPot} title={t("ways.dish")} hint={t("ways.dishHint")} /></Link></li>
         <li><Link href="/recepty" className={wayClass}><Way icon={BookOpen} title={t("ways.recipes")} hint={t("ways.recipesHint")} /></Link></li>
