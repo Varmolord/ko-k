@@ -8,6 +8,8 @@ import { CARD_RATIO, centered, drawCard, encodeCard, place, STRETCH, ZOOM, type 
 
 const WIDTH = 856;
 const STEP = 0.03;
+/** Poloha posuvníku: celé číslo na logaritmické stupnici, 0 je původní velikost. */
+const notch = (value: number) => Math.round(Math.log(value) * 100);
 
 /** Zarovnání fotky do tvaru karty: posunout prstem nebo šipkami, přiblížit a otočit. Fotka neopouští zařízení. */
 export function CardCropper({ file, background, onDone, onCancel }: { file: Blob; background: string; onDone: (canvas: HTMLCanvasElement, image: string) => void; onCancel: () => void }) {
@@ -69,8 +71,8 @@ export function CardCropper({ file, background, onDone, onCancel }: { file: Blob
             {t(key)}
             {/* Logaritmicky: 100 % je uprostřed roztažení a zmenšování má stejně jemný krok jako zvětšování. */}
             <input
-              type="range" min={Math.log(min)} max={Math.log(max)} step={0.01} value={Math.log(placement[key])} aria-valuetext={`${Math.round(placement[key] * 100)} %`}
-              onChange={(e) => { const value = Math.exp(Number(e.target.value)); setPlacement({ ...placement, [key]: Math.abs(value - 1) < 0.02 ? 1 : value }); }}
+              type="range" min={notch(min)} max={notch(max)} step={1} value={notch(placement[key])} aria-valuetext={`${Math.round(placement[key] * 100)} %`}
+              onChange={(e) => { const value = Math.exp(Number(e.target.value) / 100); setPlacement({ ...placement, [key]: Math.abs(value - 1) < 0.02 ? 1 : value }); }}
               className="h-11 w-full min-w-0 accent-primary"
             />
             <span aria-hidden className="text-right font-normal text-muted-foreground tabular-nums">{Math.round(placement[key] * 100)} %</span>
