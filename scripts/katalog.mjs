@@ -35,6 +35,25 @@ const types = Object.entries({
   "other mražené": "frozen-foods frozen-vegetables frozen-desserts frozen-fishes frozen-ready-made-meals", "other zmrzlina": "ice-creams ice-creams-and-sorbets ice-cream-tubs", "other pizza": "pizzas", "other hotové jídlo": "meals prepared-meals ready-made-meals sandwiches microwave-meals prepared-salads stews",
 }).flatMap(([head, tags]) => { const [category, ...words] = head.split(" "); return tags.split(" ").map((tag) => [`en:${tag}`, { category, words: words.join(" ") }]); });
 const typeOf = new Map(types);
+/** Výrobky bez štítku zařadíme podle názvu. Pořadí rozhoduje: "máslové sušenky" jsou sušenky a "čokoládové mléko" mléko. */
+const byName = [
+  [/zmrzlin|nanuk|mrazeny krem/, "ice-creams"], [/pizz/, "pizzas"], [/mrazen|hlubokozmraz|hranolk/, "frozen-foods"],
+  [/tycink|tycka|\bbar\b/, "bars"], [/protein|whey|kreatin|\bgel\b/, "protein-powders"], [/susenk|oplatk|tatrank|trubick|piskot|esicka|cookie|vafl/, "biscuits"],
+  [/brambur|chips|krupk/, "crisps"], [/krekr|tycky|preclik|popcorn|krehke|chlebick|crispbread/, "crackers"], [/bonbon|zvyk|lizatk|pendrek|marshmallow|zele/, "candies"],
+  [/(sojov|ovesn|mandlov|ryzov|kokosov)\S* (napoj|mlek)/, "plant-based-milk-alternatives"], [/tofu|tempeh|vegan|rostlinn/, "tofu"],
+  [/jogurt|skyr/, "yogurts"], [/kefir|acidof|probio/, "kefir"], [/tvaroh/, "quarks"], [/pudink|dezert|smakoun/, "dairy-desserts"], [/smetan(a|ka)\b/, "creams"],
+  [/arasidov\S* (maslo|krem)/, "peanut-butters"], [/polevk|bujon|vyvar/, "soups"], [/kecup/, "ketchup"], [/horcic/, "mustards"], [/majonez|dresink|tatarsk\S* omack/, "mayonnaises"], [/pomazank|hummus|pastik/, "salted-spreads"],
+  [/omack|pesto|sugo/, "sauces"], [/dzem|marmelad|povidl/, "jams"], [/\bmed\b/, "honeys"], [/cokolad|pralin/, "chocolates"], [/\bmasl[oa]\b/, "butters"],
+  [/\bsyr(y|u|ek|ky)?\b|eidam|gouda|hermelin|mozzarel|ementa|cedar|parmaz|\bniva\b|feta/, "cheeses"], [/salam|vysocina|polican|cabajk|lovecky/, "salami"], [/sunk|prosciutt/, "hams"], [/park(y|u)\b|klobas|spekac|parek/, "sausages"], [/slanin/, "bacon"],
+  [/kurec|veprov|hovez|krut|kachn|steak|rizk|mlete maso|burger|tatarak/, "meats"], [/losos|tunak|tresk|\bryb|sled|makrel|krevet|sardin/, "fishes"], [/vejc|vajic/, "eggs"], [/mlek/, "milks"],
+  [/kasa|kase|vlock|ovsank/, "oat-flakes"], [/musli|granol|cereal|lupink/, "breakfast-cereals"], [/testovin|spaget|penne|fusill|nudl|gnocchi/, "pastas"], [/\bryze/, "rices"], [/mouk[ay]/, "flours"], [/cukr\b/, "sugars"],
+  [/\bolej/, "vegetable-oils"], [/\bocet/, "vinegars"], [/cocka|fazol|cizrn|hrach/, "legumes"], [/koreni|\bsul\b|pepr\b|kmin|paprika mlet/, "spices"], [/jahl|kuskus|bulgur|quino|pohank|semin/, "groats"],
+  [/koktejl|energy|energet/, "energy-drinks"], [/\bpivo|lezak|radler|birell/, "beers"], [/\bvino\b|sekt\b|prosecc/, "wines"], [/\bcaj/, "teas"], [/\bkava|kave|caff|coffee|espress/, "coffees"], [/sirup/, "syrups"],
+  [/dzus|smoothie|\bstava|nektar/, "juices"], [/mineral|\bvoda|perliv/, "waters"], [/limonad|\bcola\b|tonic|kofola/, "sodas"], [/orech|orisk|mandl|kesu|pistac|arasid/, "nuts"],
+  [/chleb|rohlik|housk|baget|toast|tortil/, "breads"], [/kolac|buchta|dort|zavin|koblih|croissant|babovk|muffin/, "cakes"], [/okurk|olivy|zeli/, "pickles"], [/salat|obed|hotov|knedl|gulas/, "meals"], [/jablk|banan|jahod|malin|boruv|svestk|ovoc|rozink/, "fruits"], [/rajc|zelenin|mrkev|kukuric|hrasek|zampion/, "vegetables"],
+];
+const plain = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const typeByName = (name) => { const hit = byName.find(([pattern]) => pattern.test(plain(name))); return hit ? typeOf.get(`en:${hit[1]}`) : null; };
 const allergens = {
   "en:gluten": "gluten", "en:crustaceans": "crustaceans", "en:eggs": "eggs", "en:fish": "fish", "en:peanuts": "peanuts", "en:soybeans": "soy", "en:milk": "milk", "en:nuts": "nuts",
   "en:celery": "celery", "en:mustard": "mustard", "en:sesame-seeds": "sesame", "en:sulphur-dioxide-and-sulphites": "sulphites", "en:lupin": "lupin", "en:molluscs": "molluscs",
@@ -64,15 +83,15 @@ for (const r of rows) {
   // Bez českého názvu bereme jen to, co lidé opravdu skenují.
   if (!/^\d{8,14}$/.test(r.code) || name.length < 3 || !/\p{L}{2}/u.test(name) || (!local && !ours && scans < 3)) continue;
   const brand = clean((r.brands ?? "").split(",")[0], 40) || null;
-  const quantity = clean(r.quantity, 24).toLowerCase() || null;
-  const key = `${name}|${brand}|${quantity}`.toLowerCase();
+  const quantity = clean(r.quantity, 24).toLowerCase().replace(/(\d)\s*(kg|g|gr|ml|cl|dl|l|ks)\b\.?/g, (_, n, u) => `${n} ${u === "gr" ? "g" : u}`).replace(/(\d)\.(\d)/g, "$1,$2") || null;
+  const key = plain(`${name}|${brand}|${quantity}`);
   if (seen.has(key)) continue;
   seen.add(key);
   const tags = r.categories_tags ?? [];
-  const type = tags.map((t) => typeOf.get(t)).filter(Boolean).at(-1) ?? null;
+  const type = tags.map((t) => typeOf.get(t)).filter(Boolean).at(-1) ?? typeByName(name) ?? null;
   if (!type) for (const t of tags.slice(-2)) unknownTags.set(t, (unknownTags.get(t) ?? 0) + 1);
   const front = ["front_cs", "front_sk", `front_${r.lang}`, "front_en"].map((k) => (r.images ?? []).find((i) => i.key === k)).find(Boolean) ?? r.images?.[0];
-  const score = Math.round((Math.log2(1 + scans) * 2 + (local ? 6 : 0) + (ours ? 4 : 0) + (front ? 4 : -4) + (type ? 2 : 0) + ((r.stores_tags ?? []).some((s) => czechShops.test(s)) ? 3 : 0) + (quantity ? 1 : 0)) * 10) / 10;
+  const score = Math.round((Math.log2(1 + scans) * 2 + (local ? 6 : 0) + (ours ? 4 : 0) + (front ? 4 : -4) + (tags.length ? 2 : 0) + ((r.stores_tags ?? []).some((s) => czechShops.test(s)) ? 3 : 0) + (quantity ? 1 : 0)) * 10) / 10;
   const grade = "abcde".includes(r.nutriscore_grade ?? "x") ? r.nutriscore_grade : null;
   out.push({ score, type, row: [r.code, name, brand, quantity, front?.rev ? `${front.key.slice(6)}.${front.rev}` : null, type, r.allergens_tags?.length ? pack(r.allergens_tags) : null, pack(r.traces_tags), grade] });
 }
