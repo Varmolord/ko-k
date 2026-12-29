@@ -1,24 +1,26 @@
 "use client";
 
-import { Minus, Plus, Store, X } from "lucide-react";
+import { Pencil, Store, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Tile } from "@/components/art";
 import { useDiscountText } from "@/components/discount-value";
 import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/ui/choice";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
+import { useListSteps } from "@/components/use-list-steps";
 import type { CardCode } from "@/features/wallet/card-code";
-import { categoryFor } from "@/lib/art";
 import { couponFits, sameStore, type WalletCoupon } from "@/lib/deals";
 import type { ItemActions } from "@/lib/item-actions";
 import { isEmpty, type ListState } from "@/lib/list-sync";
-import { categorySchema, type Category, type ListItem } from "@/lib/schemas";
+import { categorySchema, type ListItem } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
+import { EditItem } from "./edit-item";
+import { QuickAdd } from "./quick-add";
 import { RemoveUses } from "./remove-uses";
+import { Stepper } from "./stepper";
 import { StoreMode } from "./store-mode";
 import { useAmounts } from "./use-amounts";
+import { wasOpen } from "./use-back-to-close";
 
 /** Seznam bez ohledu na to, odkud je: vlastní, sdílený i offline. */
 export function ListBody({ title, level = 1, items, actions, state, note, empty, action, coupons = [], shopping = false, onShoppingEnd, load }: {
@@ -32,28 +34,18 @@ export function ListBody({ title, level = 1, items, actions, state, note, empty,
   load?: Parameters<typeof CardCode>[0]["load"];
 }) {
   const t = useTranslations();
-  const [text, setText] = useState("");
-  const [picked, setPicked] = useState<Category>("other");
+  const steps = useListSteps(actions);
   const [store, setStore] = useState<string | null>(null);
-  const [inStore, setInStore] = useState(shopping);
+  const [inStore, setInStore] = useState(() => (shopping && items.length > 0) || wasOpen(title));
   const Heading = level === 1 ? "h1" : "h2";
-  const name = text.trim();
-  const known = categoryFor(name);
 
   const stores = items.reduce<string[]>((all, i) => (i.store && !all.some((s) => sameStore(s, i.store!)) ? [...all, i.store] : all), []);
   // Obchod mohl ze seznamu mezitím zmizet.
   const current = store && stores.includes(store) ? store : null;
-  const shown = current ? items.filter((i) => i.store && sameStore(i.store, current)) : items;
-  const doneIds = shown.filter((i) => i.done).map((i) => i.id);
-  const done = doneIds.length;
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (!name) return;
-    actions.addItem({ name, category: known ?? picked, quantity: 1, store: current });
-    setText("");
-    setPicked("other");
-  };
+  // Co jde koupit kdekoli, patří i do nákupu v tomhle obchodě.
+  const shown = current ? items.filter((i) => !i.store || sameStore(i.store, current)) : items;
+  const bought = shown.filter((i) => i.done);
+  const done = bought.length;
 
   return (
     <div className="grid gap-5">
@@ -66,23 +58,7 @@ export function ListBody({ title, level = 1, items, actions, state, note, empty,
       </div>
       <p role="status" className="rounded-md bg-secondary px-4 py-3 font-semibold empty:hidden">{state?.status === "offline" && t(isEmpty(state.outbox) ? "list.offline" : "list.pending")}</p>
 
-      <form onSubmit={submit} className="grid gap-2.5 lg:max-w-2xl">
-        <div className="relative">
-          <Input value={text} onChange={(e) => setText(e.target.value)} aria-label={t("list.newItem")} placeholder={t("list.placeholder")} maxLength={80} required className="h-14 pr-32" />
-          <Button type="submit" className="absolute top-1.5 right-1.5 h-11">{t("list.add")}</Button>
-        </div>
-        {/* Oddělení poznáme z názvu. Ptáme se, jen když to nejde. */}
-        {name.length > 2 && !known && (
-          <label className="flex items-center gap-3 pl-2 font-semibold">
-            {t("list.category")}
-            <span className="flex-1">
-              <NativeSelect value={picked} onChange={(e) => setPicked(categorySchema.parse(e.target.value))} className="font-normal">
-                {categorySchema.options.map((c) => <option key={c} value={c}>{t(`categories.${c}`)}</option>)}
-              </NativeSelect>
-            </span>
-          </label>
-        )}
-      </form>
+      <QuickAdd label={t("list.newItem")} placeholder={t("list.placeholder")} store={current} askCategory onAdd={steps.add} className="lg:max-w-2xl" />
 
       {stores.length > 0 && (
         <fieldset className="-mx-4 min-w-0 overflow-x-auto px-4 py-1 [scrollbar-width:none]">
@@ -106,49 +82,50 @@ export function ListBody({ title, level = 1, items, actions, state, note, empty,
               <section key={c} className="grid gap-2">
                 <h2 className="text-lg">{t(`categories.${c}`)}</h2>
                 <ul className="rounded-lg bg-card py-1">
-                  {group.map((i) => <Row key={i.id} item={i} actions={actions} coupon={i.done ? undefined : coupons.find((k) => couponFits(k, i))} />)}
+                  {group.map((i) => <Row key={i.id} item={i} steps={steps} updateItem={actions.updateItem} stores={stores} showStore={!current} coupon={i.done ? undefined : coupons.find((k) => couponFits(k, i))} />)}
                 </ul>
               </section>
             );
           })}
         </div>
       )}
-      {done > 0 && <Button variant="outline" className="justify-self-start" onClick={() => actions.removeItems(doneIds)}>{t("list.clear")}</Button>}
+      {done > 0 && <Button variant="outline" className="justify-self-start" onClick={() => steps.remove(bought)}>{t("list.clear")}</Button>}
       {note}
 
-      {inStore && shown.length > 0 && (
-        <StoreMode items={shown} store={current} actions={actions} load={load} onClose={() => { setInStore(false); onShoppingEnd?.(); }} />
+      {inStore && (
+        <StoreMode name={title} items={shown} store={current} updateItem={actions.updateItem} steps={steps} load={load} onClose={() => { setInStore(false); onShoppingEnd?.(); }} />
       )}
     </div>
   );
 }
 
-function Row({ item, coupon, actions: { updateItem, removeItems, removeUses } }: { item: ListItem; coupon: WalletCoupon | undefined; actions: ItemActions }) {
+function Row({ item, coupon, stores, showStore, updateItem, steps }: {
+  item: ListItem; coupon: WalletCoupon | undefined; stores: string[]; showStore: boolean; updateItem: ItemActions["updateItem"]; steps: ReturnType<typeof useListSteps>;
+}) {
   const t = useTranslations("list");
   const { amount, total } = useAmounts();
   const discountText = useDiscountText();
+  const comfort = useTranslations("comfort");
   const { name, uses } = item;
   const dishes = [...new Set(uses.map((u) => u.dish))];
-  const [asking, setAsking] = useState(false);
-  const step = "grid size-8 place-items-center rounded-full disabled:opacity-40 hover:bg-card";
+  const [open, setOpen] = useState<"edit" | "remove" | null>(null);
   return (
     <li className="flex items-center gap-1 py-1.5 pr-1 pl-3">
       <label className={cn("flex min-h-12 shrink-0 cursor-pointer items-center gap-3", item.done && "opacity-70")}>
         <input type="checkbox" aria-label={name} checked={item.done} onChange={(e) => updateItem(item.id, { done: e.target.checked })} className="tick" />
         <Tile name={name} category={item.category} />
       </label>
-      <div className="grid min-w-0 flex-1 gap-1.5 py-1 pl-2">
-        <p className={cn("leading-snug font-semibold break-words", item.done && "text-muted-foreground line-through")}>
-          {name}{uses.length > 0 && <>, <span className="font-medium text-muted-foreground tabular-nums">{total(uses)}</span></>}
-        </p>
-        <div className="flex flex-wrap items-center gap-1.5 text-[0.9375rem] leading-tight">
-          {uses.length === 0 && (
-            <span className="flex items-center rounded-full bg-secondary">
-              <button type="button" className={step} aria-label={t("less", { name })} disabled={item.quantity <= 1} onClick={() => updateItem(item.id, { quantity: item.quantity - 1 })}><Minus className="size-4" aria-hidden /></button>
-              <span className="min-w-7 text-center font-semibold tabular-nums">{t("quantity", { count: item.quantity })}</span>
-              <button type="button" className={step} aria-label={t("more", { name })} disabled={item.quantity >= 99} onClick={() => updateItem(item.id, { quantity: item.quantity + 1 })}><Plus className="size-4" aria-hidden /></button>
-            </span>
-          )}
+      <div className="grid min-w-0 flex-1 pl-2">
+        <button type="button" onClick={() => setOpen("edit")} className={cn("flex min-h-11 items-center gap-2 text-left leading-snug font-semibold", item.done && "text-muted-foreground")}>
+          <span className="min-w-0 break-words">
+            <span className={item.done ? "line-through" : undefined}>{name}</span>{uses.length > 0 && <>, <span className="font-medium text-muted-foreground tabular-nums">{total(uses)}</span></>}
+          </span>
+          <Pencil className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="sr-only">, {comfort("edit.open")}</span>
+        </button>
+        <div className="flex flex-wrap items-center gap-1.5 text-[0.9375rem] leading-tight not-empty:pb-1">
+          {uses.length === 0 && !item.done && <Stepper name={name} value={item.quantity} onChange={(quantity) => updateItem(item.id, { quantity })} />}
+          {uses.length === 0 && item.done && item.quantity > 1 && <span className="text-muted-foreground">{t("quantity", { count: item.quantity })}</span>}
+          {showStore && item.store && !coupon && <span className="rounded-full border-2 border-secondary px-2.5 py-0.5 font-medium break-words">{item.store}</span>}
           {coupon && <span className="rounded-full bg-deal px-3 py-1 font-semibold break-words text-deal-foreground">{t("itemDeal", { store: coupon.store, discount: discountText(coupon.discount) })}</span>}
           {uses.length > 0 && <span className="sr-only">{t("usedFor")}</span>}
           {uses.map((u) => (
@@ -158,14 +135,15 @@ function Row({ item, coupon, actions: { updateItem, removeItems, removeUses } }:
           ))}
         </div>
       </div>
-      <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={t("remove", { name })} onClick={() => (dishes.length > 1 ? setAsking(true) : removeItems([item.id]))}>
+      <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={t("remove", { name })} onClick={() => (dishes.length > 1 ? setOpen("remove") : steps.remove([item]))}>
         <X aria-hidden />
       </Button>
-      {asking && (
+      {open === "edit" && <EditItem item={item} stores={stores} onSave={(patch) => updateItem(item.id, patch)} onClose={() => setOpen(null)} />}
+      {open === "remove" && (
         <RemoveUses
           name={name} category={item.category} total={total(uses)}
           dishes={dishes.map((dish) => ({ dish, amount: (all) => total(uses.filter((u) => all.includes(u.dish))) }))}
-          onClose={() => setAsking(false)} onRemove={(chosen) => { setAsking(false); removeUses(item.id, chosen); }}
+          onClose={() => setOpen(null)} onRemove={(chosen) => { setOpen(null); steps.removeUses(item, chosen); }}
         />
       )}
     </li>

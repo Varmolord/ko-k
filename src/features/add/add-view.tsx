@@ -3,52 +3,54 @@
 import { Check, ChevronRight, CookingPot, Link2, ScanBarcode, Sparkles, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { findByCode, type CodeResult } from "@/app/pridat/actions";
-import { Art } from "@/components/art";
+import { Tile } from "@/components/art";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { useListSteps } from "@/components/use-list-steps";
 import { useUserData } from "@/components/user-data";
+import { QuickAdd } from "@/features/list/quick-add";
 import { Scanner } from "@/features/wallet/scanner";
-import { allergensInText, dietConflicts } from "@/lib/allergens";
-import { artFor, categoryFor } from "@/lib/art";
-import { normalizeText } from "@/lib/text";
+import { categoryFor } from "@/lib/art";
+import { frequent, healthConflicts, isDisliked } from "@/lib/frequent";
+import { purchaseHistory } from "@/lib/purchase-history";
+import type { Category } from "@/lib/schemas";
+import { itemKey } from "@/lib/shopping-list";
 import { ProductHit } from "./product-hit";
 
-const basics = ["bread", "milk", "eggs", "yogurt", "butter", "apples", "coffee", "water", "paper", "laundry", "shampoo", "pasta"] as const;
+/** Základ, dokud člověk nemá vlastní zvyky: jídlo i drogerie. */
+const basics = ["bread", "milk", "eggs", "butter", "apples", "coffee", "paper", "laundry", "yogurt", "water", "shampoo", "pasta"] as const;
 const SHOWN = 8;
 type Scan = "idle" | "camera" | "loading" | CodeResult;
 
 /** Jedno místo pro přidání čehokoli: napsat, ťuknout, naskenovat, vložit odkaz nebo vybrat jídlo. */
 export function AddView({ scan: startScan }: { scan: boolean }) {
   const t = useTranslations("add");
-  const { ready, addItem, data: { items, profile, health } } = useUserData();
-  const [text, setText] = useState("");
+  const comfort = useTranslations("comfort");
+  const user = useUserData();
+  const { ready, today, data: { items, profile, health } } = user;
+  const steps = useListSteps(user);
+  const history = useSyncExternalStore(purchaseHistory.subscribe, purchaseHistory.get, purchaseHistory.getServer);
   const [chosen, setChosen] = useState<string[]>([]);
-  const [added, setAdded] = useState<string[]>([]);
   const [scan, setScan] = useState<Scan>(startScan ? "camera" : "idle");
 
   if (!ready) return <h1>{t("title")}</h1>;
 
-  const disliked = new Set(profile.dislikes.map((d) => normalizeText(d.label)));
-  const onList = new Set(items.filter((i) => !i.done).map((i) => normalizeText(i.name)));
-  /** Co nesmí nebo nemá rád, nenabízíme ani tady. */
-  const offered = basics.map((id) => t(`basics.${id}`)).filter((name) => {
-    const contains = allergensInText(name);
-    return !disliked.has(normalizeText(name)) && !contains.some((a) => health?.allergies.includes(a)) && !dietConflicts(name, contains).some((d) => health?.diets.includes(d));
-  }).slice(0, SHOWN);
-
-  const add = (names: string[], category?: ReturnType<typeof categoryFor>) => {
-    for (const name of names) addItem({ name, category: category ?? categoryFor(name) ?? "other", quantity: 1, store: null });
-    setAdded(names);
-    setScan("idle");
+  const onList = new Set(items.filter((i) => !i.done).map((i) => itemKey(i.name)));
+  /** Co nesmí nebo nemá rád, nenabízíme ani z vlastní historie. */
+  const allowed = ({ name }: { name: string }) => {
+    const { allergens, diets } = healthConflicts(name, health);
+    return allergens.length + diets.length === 0 && !isDisliked(name, profile.dislikes);
   };
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (!text.trim()) return;
-    add([text.trim()]);
-    setText("");
+  const mine = frequent(history, today).filter(allowed).slice(0, SHOWN);
+  const extra = basics.map((id) => t(`basics.${id}`)).map((name) => ({ name, category: categoryFor(name) ?? "other" as Category }))
+    .filter((b) => allowed(b) && !mine.some((m) => itemKey(m.name) === itemKey(b.name))).slice(0, SHOWN - mine.length);
+  const offered = [...mine, ...extra];
+
+  const add = (added: { name: string; category: Category }[]) => {
+    steps.add(added.map(({ name, category }) => ({ name, category, quantity: 1, store: null })));
+    setScan("idle");
   };
   const found = async ({ value }: { value: string }) => {
     setScan("loading");
@@ -60,19 +62,9 @@ export function AddView({ scan: startScan }: { scan: boolean }) {
       <h1>{t("title")}</h1>
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-x-10">
         <div className="grid gap-6">
-          <form onSubmit={submit} className="relative">
-            <Input value={text} onChange={(e) => setText(e.target.value)} aria-label={t("label")} placeholder={t("placeholder")} maxLength={80} required autoComplete="off" className="h-15 pr-32 text-lg" />
-            <Button type="submit" className="absolute top-2 right-2 h-11">{t("submit")}</Button>
-          </form>
+          <QuickAdd label={t("label")} placeholder={t("placeholder")} onAdd={(added) => { steps.add(added); setScan("idle"); }} />
 
           <div role="status" className="empty:hidden">
-            {added.length > 0 && (
-              <p className="flex flex-wrap items-center gap-x-3 rounded-md bg-secondary px-5 py-2.5 font-semibold">
-                <Check className="size-5 text-positive" strokeWidth={3} aria-hidden />
-                <span className="min-w-0 break-words">{added.length === 1 ? t("addedOne", { name: added[0]! }) : t("addedMany", { count: added.length })}</span>
-                <Link href="/seznam" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{t("openList")}</Link>
-              </p>
-            )}
             {scan === "loading" && <p className="font-semibold">{t("scan.loading")}</p>}
             {typeof scan === "object" && !scan.ok && (
               <div className="grid justify-items-start gap-3 rounded-lg bg-card p-5">
@@ -81,25 +73,22 @@ export function AddView({ scan: startScan }: { scan: boolean }) {
               </div>
             )}
           </div>
-          {typeof scan === "object" && scan.ok && <ProductHit product={scan.product} onAdd={(name, category) => add([name], category)} />}
+          {typeof scan === "object" && scan.ok && <ProductHit product={scan.product} onAdd={(name, category) => add([{ name, category: category ?? "other" }])} />}
 
           <section className="grid gap-3">
-            <h2>{t("basicsTitle")}</h2>
+            <h2>{comfort(`frequent.${extra.length === 0 ? "mine" : mine.length ? "mixed" : "basics"}`)}</h2>
             <ul className="grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))]">
-              {offered.map((name) => {
-                const have = onList.has(normalizeText(name));
+              {offered.map(({ name, category }) => {
+                const have = onList.has(itemKey(name));
                 const on = chosen.includes(name) || have;
-                const art = artFor(name);
                 return (
                   <li key={name}>
                     <button
                       type="button" aria-pressed={on} disabled={have} onClick={() => setChosen(on ? chosen.filter((n) => n !== name) : [...chosen, name])}
                       className="group relative grid w-full justify-items-center gap-1.5 rounded-2xl text-center text-[0.9375rem] leading-tight font-semibold"
                     >
-                      <span className="grid size-18 place-items-center rounded-[22px] border-3 border-tile bg-tile group-aria-pressed:border-primary sm:size-22">
-                        {art && <Art name={art} className="size-12 sm:size-15" />}
-                      </span>
-                      {name}
+                      <Tile name={name} category={category} className="size-18 rounded-[22px] border-3 border-tile group-aria-pressed:border-primary sm:size-22" />
+                      <span className="line-clamp-2 w-full break-words">{name}</span>
                       {on && <span aria-hidden className="absolute -top-1.5 left-1/2 ml-5 grid size-6.5 place-items-center rounded-full bg-primary text-primary-foreground sm:ml-7"><Check className="size-4" strokeWidth={3.5} /></span>}
                       {have && <span className="sr-only">{t("have")}</span>}
                     </button>
@@ -108,7 +97,7 @@ export function AddView({ scan: startScan }: { scan: boolean }) {
               })}
             </ul>
             {chosen.length > 0 && (
-              <Button className="h-14 text-lg font-bold" onClick={() => { add(chosen); setChosen([]); }}>{t("addCount", { count: chosen.length })}</Button>
+              <Button className="h-14 text-lg font-bold" onClick={() => { add(offered.filter((o) => chosen.includes(o.name))); setChosen([]); }}>{t("addCount", { count: chosen.length })}</Button>
             )}
           </section>
         </div>

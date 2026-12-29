@@ -1180,12 +1180,7 @@
     "title": "Co potřebuješ koupit?",
     "label": "Napiš položku",
     "placeholder": "Mléko, žárovka, dárek…",
-    "submit": "Přidat",
-    "addedOne": "{name} je na seznamu.",
-    "addedMany": "{count, plural, few {Na seznamu přibyly # položky.} other {Na seznamu přibylo # položek.}}",
-    "openList": "Otevřít seznam",
     "have": "už je na seznamu",
-    "basicsTitle": "Časté nákupy",
     "addCount": "{count, plural, one {Přidat # položku} few {Přidat # položky} other {Přidat # položek}}",
     "other": "Nebo jinak",
     "close": "Zavřít",
@@ -1220,6 +1215,168 @@
       "laundry": "Prací gel",
       "shampoo": "Šampon",
       "pasta": "Těstoviny"
+    }
+  },
+  "comfort": {
+    "close": "Zavřít",
+    "undo": "Vrátit",
+    "separate": "Přidat zvlášť",
+    "added": "Přidáno: {name}",
+    "addedMany": "{count, plural, one {Přibyla # položka.} few {Přibyly # položky.} other {Přibylo # položek.}}",
+    "more": "{name} už na seznamu je, teď {count}×",
+    "moreMany": "{count, plural, one {U # věci jsme zvýšili počet.} other {U # věcí jsme zvýšili počet.}}",
+    "have": "{name} už na seznamu je: {total}",
+    "haveMany": "{count, plural, one {# věc už tam je kvůli jídlu.} few {# věci už tam jsou kvůli jídlu.} other {# věcí už tam je kvůli jídlu.}}",
+    "full": "Seznam je plný, nejdřív z něj něco odeber.",
+    "removed": "Odebráno: {name}",
+    "removedUse": "{name}: odebráno {total}",
+    "removedMany": "{count, plural, one {Odebrána # položka} few {Odebrány # položky} other {Odebráno # položek}}",
+    "review": {
+      "title": "Je to takhle správně?",
+      "hint": "Uprav počty a odškrtni, co na seznam nepatří.",
+      "conflict": "Neodpovídá nastavení: {list}"
+    },
+    "edit": {
+      "title": "Upravit položku",
+      "open": "upravit",
+      "name": "Název",
+      "amount": "Kolik",
+      "fromDishes": "{total} podle jídel",
+      "anywhere": "Kdekoli",
+      "otherStore": "Napsat jiný obchod",
+      "save": "Uložit"
+    },
+    "store": {
+      "add": "Přidat zapomenutou věc",
+      "label": "Co ještě chybí?",
+      "empty": "Na seznamu nic není. Přidej věc tlačítkem dole."
+    },
+    "frequent": {
+      "mine": "Často přidáváš",
+      "mixed": "Tvoje časté a základní věci",
+      "basics": "Běžné nákupy"
+    },
+    "history": {
+      "title": "Časté nákupy",
+      "text": "Co na seznam často přidáváš, si pamatuje jen tohle zařízení. Nabídneme ti to pak na jedno ťuknutí.",
+      "clear": "Vymazat historii",
+      "cleared": "Historie je vymazaná."
+    }
+  },
+  "recipe": {
+    "label": "Napiš jídlo, nebo vlož odkaz na recept",
+    "placeholder": "Třeba svíčková pro 4",
+    "again": "Něco jiného",
+    "photo": "Vyfotit nebo vybrat fotku",
+    "photoHint": "Jídlo, lednice, produkt nebo psaný seznam",
+    "aiNotice": "Fotky, jídla mimo nabídku a některé recepty z webu čte AI. Fotky ani stránky neukládáme. Lidi a soukromé věci raději nefoť.",
+    "pending": {
+      "dish": "Připravuji suroviny, chvíli to potrvá",
+      "link": "Načítám recept, chvíli to potrvá",
+      "photo": "Prohlížím fotku, chvíli to potrvá"
+    },
+    "ai": {
+      "dish": "Tenhle rozpis navrhla AI. Zkontroluj suroviny i množství.",
+      "page": "Suroviny přečetla ze stránky AI. Porovnej je s receptem.",
+      "photo": "Tohle je odhad AI z fotky. Zkontroluj položky i množství."
+    },
+    "source": "Recept na {host}",
+    "servings": "{count, plural, one {Recept je na # porci, množství jsme přepočítali.} few {Recept je na # porce, množství jsme přepočítali.} other {Recept je na # porcí, množství jsme přepočítali.}}",
+    "noServings": "Recept neříká, pro kolik lidí je. Množství platí na jednu dávku.",
+    "batches": "Kolik dávek",
+    "fewer": "Méně dávek",
+    "more": "Více dávek",
+    "note": "V receptu: {amount}",
+    "foreign": "Recept je v jiném jazyce. Alergeny v něm nemusíme poznat, zkontroluj je.",
+    "productsHint": "Nech zaškrtnuté jen to, co chceš koupit.",
+    "photoDish": "Jídlo z fotky",
+    "photoList": "Seznam z fotky",
+    "photoProducts": "Nákup z fotky",
+    "productAdded": "{name} je na seznamu.",
+    "wholePhoto": "Přečíst celou fotku",
+    "linkProblem": {
+      "invalid": "Tenhle odkaz načíst nejde.",
+      "robots": "Web automatické načítání téhle stránky nepovoluje.",
+      "refused": "Web načtení odmítl.",
+      "unreachable": "Stránku se nepodařilo načíst.",
+      "busy": "Moc odkazů rychle po sobě. Za minutu to půjde znovu.",
+      "product": "Tohle vypadá jako produkt z obchodu, ne recept.",
+      "noRecipe": "Na stránce jsme nenašli suroviny.",
+      "off": "Suroviny na téhle stránce umí přečíst jen AI a ta zatím není zapnutá.",
+      "limit": "Suroviny na téhle stránce umí přečíst jen AI a dnešní počet dotazů je vyčerpaný.",
+      "failed": "AI teď stránku nepřečetla. Zkus to za chvíli znovu."
+    },
+    "photoProblem": {
+      "off": "Fotky čte AI a ta zatím není zapnutá.",
+      "limit": "Dnešní počet dotazů na AI je vyčerpaný. Zítra to půjde znovu, s účtem jich máš víc.",
+      "failed": "AI teď neodpověděla. Zkus to za chvíli znovu.",
+      "nothing": "Na fotce jsme nenašli jídlo, produkt ani seznam.",
+      "unreadable": "Tenhle obrázek nejde otevřít. Zkus jiný."
+    },
+    "nextLink": "Vyfoť suroviny z receptu, nebo napiš název jídla.",
+    "nextPhoto": "Zkus jinou fotku zblízka, nebo napiš název jídla.",
+    "nextWithoutAi": "Jídla z nabídky níž fungují pořád.",
+    "toCompare": "Otevřít v porovnání",
+    "shared": {
+      "pending": "Dívám se, co je na odkazu",
+      "title": "Co je na odkazu?",
+      "recipe": "Recept",
+      "recipeHint": "Připravíme suroviny na seznam",
+      "product": "Produkt",
+      "productHint": "Porovnáme cenu a údaje"
+    }
+  },
+  "product": {
+    "chooseHint": "Vyber správný produkt.",
+    "open": "Fotky a ceny",
+    "openOf": "Fotky a ceny: {name}",
+    "brandUnknown": "značka neuvedena",
+    "sizeUnknown": "velikost neuvedena",
+    "loading": "Načítám další fotky a údaje",
+    "failed": "Další fotky a údaje se teď nepodařilo načíst.",
+    "photo": {
+      "front": "Přední strana",
+      "ingredients": "Složení",
+      "nutrition": "Výživové údaje",
+      "packaging": "Obal"
+    },
+    "gallery": {
+      "label": "Fotky: {name}",
+      "alt": "{view}, {name}",
+      "previous": "Předchozí fotka",
+      "next": "Další fotka",
+      "show": "Ukázat fotku: {view}",
+      "position": "({current} z {count})"
+    },
+    "prices": {
+      "title": "Ceny, které zapsali lidé",
+      "hint": "Lidé je opsali z cenovek a účtenek. V obchodě teď může být cena jiná.",
+      "loading": "Hledám ceny",
+      "failed": "Ceny se teď nepodařilo načíst.",
+      "none": "Cena neuvedena. Za poslední rok ji u tohohle výrobku nikdo nezapsal.",
+      "old": "starší cena",
+      "discounted": "v akci",
+      "storeUnknown": "Obchod neuveden",
+      "cityUnknown": "město neuvedeno"
+    },
+    "offers": {
+      "title": "Nabídky obchodů",
+      "loaded": "Cena načtená {time}",
+      "open": "Otevřít nabídku (partnerský odkaz)",
+      "partner": "{shop} (partnerský odkaz)"
+    },
+    "composition": "Složení",
+    "allergens": "Alergeny",
+    "noIngredients": "Složení neuvedeno, podívej se na etiketu.",
+    "nutriHint": "A je nejlepší, E nejhorší. Srovnávej jen podobné výrobky.",
+    "source": "Zdroj: <db>{name}</db>, licence <odbl>ODbL</odbl>, fotky <cc>CC BY-SA</cc>. Údaje plní dobrovolníci, rozhoduje etiketa.",
+    "sourcePrices": "Zdroj: <db>{name}</db>, ceny <prices>Open Prices</prices>, licence <odbl>ODbL</odbl>, fotky <cc>CC BY-SA</cc>. Údaje plní dobrovolníci, rozhoduje etiketa.",
+    "search": {
+      "start": "Najít konkrétní produkt",
+      "label": "Produkty k hledání {query}",
+      "loading": "Hledám skutečné produkty",
+      "failed": "Databáze produktů teď neodpovídá. Zkus to za chvíli znovu.",
+      "none": "Nic jsme nenašli. Podle názvu umíme hledat hlavně potraviny, drogerii zkus najít podle čárového kódu."
     }
   }
 }

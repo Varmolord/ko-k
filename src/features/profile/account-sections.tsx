@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { deleteAccount, exportAccount, setMarketing } from "@/app/ucet/actions";
 import { SignOut } from "@/components/sign-out";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import { useUserData } from "@/components/user-data";
 import { guestStore } from "@/lib/guest-store";
 import { guestWallet } from "@/lib/guest-wallet";
 import { clearDevice } from "@/lib/offline-store";
+import { purchaseHistory } from "@/lib/purchase-history";
 import { hasUserData } from "@/lib/schemas";
 
 const link = "font-semibold text-primary underline underline-offset-4";
@@ -60,7 +61,10 @@ function download(json: string) {
 export function PrivacySection() {
   const t = useTranslations("privacy");
   const { account, data, saveHealth, wallet } = useUserData();
-  const hasData = hasUserData(data) || wallet.length > 0;
+  const history = useSyncExternalStore(purchaseHistory.subscribe, purchaseHistory.get, purchaseHistory.getServer);
+  const [cleared, setCleared] = useState(false);
+  const comfort = useTranslations("comfort.history");
+  const hasData = hasUserData(data) || wallet.length > 0 || history.length > 0;
   const [marketing, setMarketingState] = useState(account?.marketing ?? false);
   const [failed, setFailed] = useState(false);
 
@@ -73,11 +77,12 @@ export function PrivacySection() {
   const exportData = () =>
     run(async () => {
       if (!account) {
-        download(JSON.stringify({ exportedAt: new Date().toISOString(), ...data, wallet }, null, 2));
+        download(JSON.stringify({ exportedAt: new Date().toISOString(), ...data, wallet, frequentItems: history }, null, 2));
         return true;
       }
       const result = await exportAccount();
-      if (result.ok) download(result.json);
+      // Historie na serveru není, přidáme ji ze zařízení.
+      if (result.ok) download(JSON.stringify({ ...JSON.parse(result.json), frequentItems: history }, null, 2));
       return result.ok;
     });
 
@@ -104,6 +109,13 @@ export function PrivacySection() {
         <div className="grid justify-items-start gap-2">
           <p className="max-w-prose">{t("health")}</p>
           <Confirm title={t("healthTitle")} text={t("healthText")} button={t("healthButton")} onConfirm={() => run(() => saveHealth(null))} />
+        </div>
+      )}
+      {(history.length > 0 || cleared) && (
+        <div className="grid justify-items-start gap-2">
+          <h3>{comfort("title")}</h3>
+          <p role="status" className="max-w-prose">{comfort(history.length ? "text" : "cleared")}</p>
+          {history.length > 0 && <Button variant="outline" onClick={() => { void purchaseHistory.clear(); setCleared(true); }}>{comfort("clear")}</Button>}
         </div>
       )}
       {(account || hasData) && (

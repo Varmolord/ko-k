@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLiveList } from "@/components/live-list";
+import { notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { storeActions } from "@/lib/item-actions";
 import { listTransport, shareTokenSchema } from "@/lib/list-api";
@@ -59,6 +60,8 @@ function SharedList({ token, store }: { token: string; store: ListStore }) {
   /** Dokud server poprvé neodpoví, nevíme, jestli je seznam prázdný. */
   const loaded = state.channel !== null || state.items.length > 0;
   useLiveList(state.status === "gone" ? null : store, state.channel);
+  // Vrácení patří k tomuhle seznamu, mimo něj by se změna nemusela uložit do zařízení.
+  useEffect(() => notice.hide, []);
   useEffect(() => {
     if (state.status === "gone") void sharedLists.remove(token);
     else if (loaded) void sharedLists.save(token, state);

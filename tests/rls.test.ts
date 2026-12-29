@@ -100,6 +100,12 @@ describe("sdílení seznamu", () => {
     expect(JSON.stringify(list)).not.toContain(ANNA);
     expect((await sync(token, [], [row.id]))!.items).toHaveLength(1);
   });
+  it("přes odkaz projde úprava názvu, oddělení i obchodu a jde zase zrušit", async () => {
+    const full = async (over: object) => ((await sync(token, [{ ...row, ...over }]))!.items as object[]).find((i) => "id" in i && i.id === row.id);
+    expect(await full({ name: "Máslo", category: "pantry", store: "Albert" })).toMatchObject({ name: "Máslo", category: "pantry", store: "Albert" });
+    expect(await full({})).toMatchObject({ category: "dairy", store: null });
+    await sync(token, [], [row.id]);
+  });
   it("cizí položku přes odkaz nepřepíše ani nesmaže", async () => {
     await as(BOB, "insert into list_items (id, name, category) values ($1, 'Bobovo', 'other')", [row.id]);
     await sync(token, [{ ...row, name: "Přepsáno" }]);

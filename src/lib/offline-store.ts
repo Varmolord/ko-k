@@ -2,6 +2,7 @@ import { z } from "zod";
 import { deviceRecord } from "./device-store";
 import { listTransport, shareTokenSchema } from "./list-api";
 import { emptyOutbox, isEmpty, type ListState } from "./list-sync";
+import { purchaseHistory } from "./purchase-history";
 import { listItemSchema, walletItemSchema } from "./schemas";
 
 const outboxSchema = z.object({ save: z.array(listItemSchema), remove: z.array(z.uuid()) });
@@ -51,5 +52,5 @@ export const sharedLists = {
 /** Při odhlášení nesmí v zařízení zůstat nic z účtu. */
 export async function clearDevice() {
   closed = true;
-  await Promise.all([accountRecord.write(null), sharedRecord.write(null)]);
+  await Promise.all([accountRecord.write(null), sharedRecord.write(null), purchaseHistory.clear()]);
 }

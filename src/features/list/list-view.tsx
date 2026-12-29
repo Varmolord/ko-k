@@ -16,7 +16,8 @@ import { ShareList } from "./share-list";
 
 export function ListView({ shopping }: { shopping: boolean }) {
   const t = useTranslations("list");
-  const { ready, data: { items, profile }, wallet, today, list, addItem, addDish, updateItem, removeItems, removeUses } = useUserData();
+  const user = useUserData();
+  const { ready, data: { items, profile }, wallet, today, list } = user;
   const [shared, setShared] = useState<string[]>([]);
   useLiveList(list?.store ?? null, list?.state.channel ?? null);
   useEffect(() => {
@@ -29,7 +30,7 @@ export function ListView({ shopping }: { shopping: boolean }) {
   return (
       <ListBody
         action={<ShareList />} coupons={coupons} shopping={shopping} onShoppingEnd={() => window.history.replaceState(null, "", "/seznam")}
-        title={t("title")} items={items} state={list?.state} actions={{ addItem, addDish, updateItem, removeItems, removeUses }}
+        title={t("title")} items={items} state={list?.state} actions={user}
         note={
           <>
             {shared.length > 0 && (

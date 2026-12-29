@@ -63,7 +63,6 @@ export function OfflineView() {
   };
 
   if (!saved || !user.ready) return <h1>{t("title")}</h1>;
-  const { addItem, addDish, updateItem, removeItems, removeUses } = user;
   const wallet = saved.account?.wallet ?? user.wallet;
   const empty = <p className="text-lg">{list("empty")}</p>;
 
@@ -82,7 +81,7 @@ export function OfflineView() {
 
       {saved.own
         ? <OfflineList title={list("title")} store={saved.own} onChange={(s) => offlineAccount.write({ ...saved.account!, items: s.items, outbox: s.outbox })} />
-        : <ListBody load={bundled} level={2} title={list("title")} items={user.data.items} actions={{ addItem, addDish, updateItem, removeItems, removeUses }} empty={empty} />}
+        : <ListBody load={bundled} level={2} title={list("title")} items={user.data.items} actions={user} empty={empty} />}
       {saved.shared.map(({ token, store }, i) => (
         <OfflineList key={token} title={saved.shared.length > 1 ? list("sharedN", { n: i + 1 }) : list("shared")} store={store} onChange={(s) => sharedLists.save(token, s)} />
       ))}

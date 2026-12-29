@@ -2,18 +2,24 @@
 
 import { createContext, use, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import * as api from "@/app/ucet/actions";
+import { NoticeBar } from "@/components/notice";
+import { useListSteps } from "@/components/use-list-steps";
 import type { Account } from "@/lib/account";
 import { HEALTH_CONSENT_VERSION } from "@/lib/consents";
 import { guestStore } from "@/lib/guest-store";
 import { guestWallet } from "@/lib/guest-wallet";
 import { emptyUserData, type Health, type Profile, type UserData, type WalletItem } from "@/lib/schemas";
 import { itemActions, storeActions, type ItemActions } from "@/lib/item-actions";
+import { purchaseHistory } from "@/lib/purchase-history";
+import type { NewItem } from "@/lib/shopping-list";
 import { listTransport } from "@/lib/list-api";
 import type { RealtimeConfig } from "@/lib/list-live";
 import { createListStore, emptyOutbox, isEmpty, overlay, type ListState, type ListStore } from "@/lib/list-sync";
 import { offlineAccount, sharedLists } from "@/lib/offline-store";
 
 type UserDataContext = ItemActions & {
+  /** Přidání odjinud než ze seznamu. Když věc na seznamu už je, řekne to a zvýší počet. */
+  addItem: (item: NewItem) => void;
   /** false, dokud prohlížeč nenačte data hosta. */
   ready: boolean;
   account: Extract<Account, { status: "ok" }> | null;
@@ -86,6 +92,13 @@ export function UserDataProvider({ account, accountsEnabled, realtime, today, ch
     };
   }, [store, userId]);
 
+  // Nový účet přebírá historii hosta sám, stejně jako ostatní data z vyzkoušení.
+  const fresh = account !== null && !account.hasProfile;
+  useEffect(() => {
+    purchaseHistory.setViewer(userId);
+    if (userId && fresh) void purchaseHistory.adopt(userId);
+  }, [userId, fresh]);
+
   useEffect(() => {
     if (!restored || !userId || !listState) return;
     void offlineAccount.write({ userId, savedAt: new Date().toISOString(), items: listState.items, outbox: listState.outbox, wallet: remoteWallet ?? [] });
@@ -115,6 +128,8 @@ export function UserDataProvider({ account, accountsEnabled, realtime, today, ch
     ? storeActions(store)
     : itemActions(() => guestStore.get().items, (change) => guestStore.set({ ...guestStore.get(), items: overlay(guestStore.get().items, { ...emptyOutbox, ...change }) }));
 
+  const steps = useListSteps(actions);
+
   const value: UserDataContext = {
     today, realtime,
     list: store && listState ? { store, state: listState } : null,
@@ -138,13 +153,16 @@ export function UserDataProvider({ account, accountsEnabled, realtime, today, ch
         () => (health ? api.saveHealth({ ...health, consent: true }) : api.removeHealth()),
       ),
     ...actions,
+    addItem: (item) => steps.add([item], { quiet: true }),
     replaceData: (next, wallet) => {
+      // Volá se po převodu dat hosta do účtu.
+      if (userId) void purchaseHistory.adopt(userId);
       setRemote(next);
       store?.replace(next.items);
       setRemoteWallet(wallet);
     },
   };
-  return <Context value={value}>{children}</Context>;
+  return <Context value={value}>{children}<NoticeBar /></Context>;
 }
 
 export function useUserData(): UserDataContext {

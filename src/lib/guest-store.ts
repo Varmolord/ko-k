@@ -1,3 +1,4 @@
+import { purchaseHistory } from "./purchase-history";
 import { emptyUserData, userDataSchema, type UserData } from "./schemas";
 
 /** Data hosta zůstávají jen v jeho prohlížeči, na server se neposílají. */
@@ -30,6 +31,8 @@ export const guestStore = {
     return value;
   },
   set(data: UserData | null) {
+    // Historie hosta patří k jeho datům. Po převodu do účtu už je zapsaná na účet a zůstane.
+    if (!data) void purchaseHistory.clearGuest();
     const text = data && JSON.stringify(userDataSchema.parse(data));
     memory = null;
     try {

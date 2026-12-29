@@ -1180,12 +1180,7 @@
     "title": "What do you need to buy?",
     "label": "Type an item",
     "placeholder": "Milk, light bulb, gift…",
-    "submit": "Add",
-    "addedOne": "{name} is on the list.",
-    "addedMany": "{count} items added to the list.",
-    "openList": "Open list",
     "have": "already on the list",
-    "basicsTitle": "Everyday items",
     "addCount": "{count, plural, one {Add # item} other {Add # items}}",
     "other": "Or another way",
     "close": "Close",
@@ -1220,6 +1215,168 @@
       "laundry": "Laundry detergent",
       "shampoo": "Shampoo",
       "pasta": "Pasta"
+    }
+  },
+  "comfort": {
+    "close": "Close",
+    "undo": "Undo",
+    "separate": "Add separately",
+    "added": "Added: {name}",
+    "addedMany": "{count, plural, one {# item added.} other {# items added.}}",
+    "more": "{name} was already on the list, now {count}×",
+    "moreMany": "{count, plural, one {Raised the count of # item.} other {Raised the count of # items.}}",
+    "have": "{name} is already on the list: {total}",
+    "haveMany": "{count, plural, one {# item is already there for a dish.} other {# items are already there for a dish.}}",
+    "full": "The list is full, remove something first.",
+    "removed": "Removed: {name}",
+    "removedUse": "{name}: removed {total}",
+    "removedMany": "{count, plural, one {# item removed} other {# items removed}}",
+    "review": {
+      "title": "Does this look right?",
+      "hint": "Adjust the counts and untick what does not belong.",
+      "conflict": "Goes against your settings: {list}"
+    },
+    "edit": {
+      "title": "Edit item",
+      "open": "edit",
+      "name": "Name",
+      "amount": "How many",
+      "fromDishes": "{total} for your dishes",
+      "anywhere": "Anywhere",
+      "otherStore": "Type another store",
+      "save": "Save"
+    },
+    "store": {
+      "add": "Add a forgotten item",
+      "label": "What is missing?",
+      "empty": "The list is empty. Add an item with the button below."
+    },
+    "frequent": {
+      "mine": "You often add",
+      "mixed": "Your frequent and everyday items",
+      "basics": "Everyday items"
+    },
+    "history": {
+      "title": "Frequent items",
+      "text": "Only this device remembers what you often add to your list. We then offer it in one tap.",
+      "clear": "Clear history",
+      "cleared": "History cleared."
+    }
+  },
+  "recipe": {
+    "label": "Type a dish or paste a recipe link",
+    "placeholder": "Try goulash for 4",
+    "again": "Something else",
+    "photo": "Take or choose a photo",
+    "photoHint": "A meal, fridge, product or written list",
+    "aiNotice": "AI reads photos, dishes not listed here and some web recipes. We don't store photos or pages. Best not to photograph people or private things.",
+    "pending": {
+      "dish": "Preparing ingredients, this takes a moment",
+      "link": "Loading the recipe, this takes a moment",
+      "photo": "Looking at the photo, this takes a moment"
+    },
+    "ai": {
+      "dish": "AI suggested this breakdown. Check the ingredients and amounts.",
+      "page": "AI read the ingredients from the page. Compare them with the recipe.",
+      "photo": "This is an AI estimate from the photo. Check the items and amounts."
+    },
+    "source": "Recipe at {host}",
+    "servings": "{count, plural, one {The recipe serves #, amounts are recalculated.} other {The recipe serves #, amounts are recalculated.}}",
+    "noServings": "The recipe doesn't say how many it serves. Amounts are for one batch.",
+    "batches": "How many batches",
+    "fewer": "Fewer batches",
+    "more": "More batches",
+    "note": "In the recipe: {amount}",
+    "foreign": "The recipe is in another language. We may miss allergens in it, so check them.",
+    "productsHint": "Keep only what you want to buy ticked.",
+    "photoDish": "Dish from photo",
+    "photoList": "List from photo",
+    "photoProducts": "Shopping from photo",
+    "productAdded": "{name} is on your list.",
+    "wholePhoto": "Read the whole photo",
+    "linkProblem": {
+      "invalid": "This link can't be loaded.",
+      "robots": "The site doesn't allow automatic loading of this page.",
+      "refused": "The site refused to load.",
+      "unreachable": "The page couldn't be loaded.",
+      "busy": "Too many links in a row. Try again in a minute.",
+      "product": "This looks like a shop product, not a recipe.",
+      "noRecipe": "We found no ingredients on the page.",
+      "off": "Only AI can read the ingredients on this page, and it isn't turned on yet.",
+      "limit": "Only AI can read the ingredients on this page, and today's requests are used up.",
+      "failed": "AI couldn't read the page. Try again shortly."
+    },
+    "photoProblem": {
+      "off": "AI reads photos, and it isn't turned on yet.",
+      "limit": "Today's AI requests are used up. Try again tomorrow; an account gives you more.",
+      "failed": "AI didn't respond. Try again shortly.",
+      "nothing": "We found no food, product or list in the photo.",
+      "unreadable": "This image can't be opened. Try another."
+    },
+    "nextLink": "Photograph the recipe's ingredients, or type the dish name.",
+    "nextPhoto": "Try another photo up close, or type the dish name.",
+    "nextWithoutAi": "The dishes below always work.",
+    "toCompare": "Open in comparison",
+    "shared": {
+      "pending": "Checking what the link is",
+      "title": "What does the link show?",
+      "recipe": "A recipe",
+      "recipeHint": "We'll prepare ingredients for your list",
+      "product": "A product",
+      "productHint": "We'll compare price and details"
+    }
+  },
+  "product": {
+    "chooseHint": "Pick the right product.",
+    "open": "Photos and prices",
+    "openOf": "Photos and prices: {name}",
+    "brandUnknown": "brand not stated",
+    "sizeUnknown": "size not stated",
+    "loading": "Loading more photos and details",
+    "failed": "More photos and details could not be loaded right now.",
+    "photo": {
+      "front": "Front",
+      "ingredients": "Ingredients",
+      "nutrition": "Nutrition facts",
+      "packaging": "Packaging"
+    },
+    "gallery": {
+      "label": "Photos: {name}",
+      "alt": "{view}, {name}",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "show": "Show photo: {view}",
+      "position": "({current} of {count})"
+    },
+    "prices": {
+      "title": "Prices reported by people",
+      "hint": "People copied them from price tags and receipts. The price in the shop may differ now.",
+      "loading": "Looking for prices",
+      "failed": "Prices could not be loaded right now.",
+      "none": "Price not stated. Nobody has reported one for this product in the last year.",
+      "old": "older price",
+      "discounted": "on sale",
+      "storeUnknown": "Shop not stated",
+      "cityUnknown": "city not stated"
+    },
+    "offers": {
+      "title": "Shop offers",
+      "loaded": "Price loaded {time}",
+      "open": "Open the offer (partner link)",
+      "partner": "{shop} (partner link)"
+    },
+    "composition": "Ingredients",
+    "allergens": "Allergens",
+    "noIngredients": "Ingredients not stated, check the label.",
+    "nutriHint": "A is best, E is worst. Only compare similar products.",
+    "source": "Source: <db>{name}</db>, <odbl>ODbL</odbl> licence, photos <cc>CC BY-SA</cc>. Filled in by volunteers, the label decides.",
+    "sourcePrices": "Source: <db>{name}</db>, prices <prices>Open Prices</prices>, <odbl>ODbL</odbl> licence, photos <cc>CC BY-SA</cc>. Filled in by volunteers, the label decides.",
+    "search": {
+      "start": "Find a specific product",
+      "label": "Products for {query}",
+      "loading": "Looking for real products",
+      "failed": "The product database is not responding. Try again in a while.",
+      "none": "Nothing found. By name we can mostly search food, for toiletries try the barcode."
     }
   }
 }

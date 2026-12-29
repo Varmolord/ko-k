@@ -1,17 +1,21 @@
 import type { ListStore } from "./list-sync";
-import type { ListItem } from "./schemas";
-import { addDish, type Need } from "./shopping-list";
+import { purchaseHistory } from "./purchase-history";
+import type { ItemUse, ListItem } from "./schemas";
+import { addDish, mergeItems, undoAdd, type Added, type Need, type NewItem } from "./shopping-list";
 
-export type NewItem = Omit<ListItem, "id" | "done" | "uses">;
-export type ItemPatch = Partial<Pick<ListItem, "quantity" | "done">>;
+export type ItemPatch = Partial<Pick<ListItem, "name" | "category" | "quantity" | "store" | "done">>;
+/** Vrátí poslední krok. Počítá s tím, že se seznam mezitím mohl změnit na jiném zařízení. */
+export type Undo = () => void;
+export type AddOutcome = { results: Added[]; undo: Undo };
 export type ItemActions = {
-  addItem: (item: NewItem) => void;
+  /** Přidá věci. Co na seznamu už čeká, nezdvojí, pokud o to `separate` výslovně nepožádá. */
+  addItems: (items: NewItem[], separate?: boolean) => AddOutcome;
   /** Přidá suroviny jídla a stejné suroviny sloučí. */
   addDish: (dish: string, needs: Need[]) => void;
   updateItem: (id: string, patch: ItemPatch) => void;
-  removeItems: (ids: string[]) => void;
+  removeItems: (ids: string[]) => Undo;
   /** Odebere surovinu jen pro vybraná jídla. Když žádné nezbude, zmizí celá. */
-  removeUses: (id: string, dishes: string[]) => void;
+  removeUses: (id: string, dishes: string[]) => Undo;
 };
 
 export function newId(): string {
@@ -26,8 +30,30 @@ export function newId(): string {
 
 /** Úpravy seznamu nad libovolným úložištěm: prohlížeč hosta, účet i sdílený odkaz. */
 export function itemActions(get: () => ListItem[], change: (c: { save?: ListItem[]; remove?: string[] }) => void): ItemActions {
+  /** Smazané položky vrátí se stejným id. Co už zpátky je, třeba úpravou z jiného telefonu, nepřepíše. */
+  const restore = (removed: ListItem[]) => {
+    const missing = removed.filter((r) => !get().some((i) => i.id === r.id));
+    if (missing.length) change({ save: missing });
+  };
+  const removeItems = (ids: string[]): Undo => {
+    const removed = get().filter((i) => ids.includes(i.id));
+    if (removed.length) change({ remove: removed.map((i) => i.id) });
+    return () => restore(removed);
+  };
   return {
-    addItem: (input) => change({ save: [{ ...input, name: input.name.slice(0, 80), id: newId(), done: false, uses: [] }] }),
+    addItems: (inputs, separate) => {
+      const { results, changed } = mergeItems(get(), inputs, newId, separate);
+      if (changed.length) change({ save: changed });
+      const forget = purchaseHistory.remember(results.filter((r) => r.kind !== "full").map((r) => r.item));
+      return {
+        results,
+        undo: () => {
+          const back = undoAdd(get(), results);
+          if (back.save.length + back.remove.length) change(back);
+          forget();
+        },
+      };
+    },
     addDish: (dish, needs) => {
       const { changed } = addDish(get(), dish, needs, newId);
       if (changed.length) change({ save: changed });
@@ -38,13 +64,19 @@ export function itemActions(get: () => ListItem[], change: (c: { save?: ListItem
     },
     removeUses: (id, dishes) => {
       const item = get().find((i) => i.id === id);
-      if (!item) return;
+      if (!item) return () => {};
       const uses = item.uses.filter((u) => !dishes.includes(u.dish));
-      change(uses.length ? { save: [{ ...item, uses }] } : { remove: [id] });
+      if (!uses.length) return removeItems([id]);
+      change({ save: [{ ...item, uses }] });
+      const taken = item.uses.filter((u) => dishes.includes(u.dish));
+      const same = (a: ItemUse) => (b: ItemUse) => a.dish === b.dish && a.unit === b.unit;
+      return () => {
+        const current = get().find((i) => i.id === id);
+        if (!current) return restore([{ ...item, uses: taken }]);
+        change({ save: [{ ...current, uses: [...current.uses, ...taken.filter((u) => !current.uses.some(same(u)))].slice(0, 20) }] });
+      };
     },
-    removeItems: (ids) => {
-      if (ids.length) change({ remove: ids });
-    },
+    removeItems,
   };
 }
 export const storeActions = (store: ListStore) => itemActions(() => store.get().items, store.change);
