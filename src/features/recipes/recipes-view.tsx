@@ -27,6 +27,11 @@ const open = (part: string) => {
   window.location.hash = part;
   window.scrollTo(0, 0);
 };
+/** Totéž bez kroku zpátky: na vyplněný formulář ani smazaný recept se vracet nemá smysl. */
+const swap = (part: string) => {
+  window.location.replace(`#${part}`);
+  window.scrollTo(0, 0);
+};
 const SEARCH_FROM = 7;
 
 export function RecipesView() {
@@ -38,7 +43,7 @@ export function RecipesView() {
     void recipeBook.sync();
   }, []);
   if (!ready) return <h1>{t("title")}</h1>;
-  if (hash === "novy") return <div className="grid gap-6"><h1>{t("add")}</h1><AddRecipe onSaved={open} onCancel={() => open("")} /></div>;
+  if (hash === "novy") return <div className="grid gap-6"><h1>{t("add")}</h1><AddRecipe onSaved={swap} onCancel={() => open("")} /></div>;
   const recipe = recipes.find((r) => r.id === hash);
   return recipe ? <Detail key={recipe.id} recipe={recipe} /> : <List recipes={recipes} />;
 }
@@ -94,7 +99,7 @@ function Detail({ recipe }: { recipe: SavedRecipe }) {
   }
   const remove = () => {
     void recipeBook.remove(recipe.id);
-    open("");
+    swap("");
     notice.show(t("removed", { name: recipe.name }), { label: undo, run: () => void recipeBook.save(recipe) });
   };
   return (
