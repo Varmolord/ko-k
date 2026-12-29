@@ -573,7 +573,7 @@
       "crop": "Fit the card into the frame",
       "private": "We store the picture encrypted together with the card. Only you can see it.",
       "frame": "Card in the frame. Move it with your finger or the arrow keys.",
-      "zoom": "Size",
+      "zoom": "Zoom",
       "rotate": "Rotate",
       "hint": "Move the picture with your finger or mouse.",
       "use": "Use",
@@ -581,7 +581,9 @@
       "failed": "This picture can't be opened. Try another one.",
       "wide": "Width",
       "tall": "Height",
-      "reset": "Start over"
+      "reset": "Start over",
+      "less": "{name}: less",
+      "more": "{name}: more"
     }
   },
   "profile": {

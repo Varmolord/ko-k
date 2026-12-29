@@ -573,7 +573,7 @@
       "crop": "Zarovnej kartu do rámečku",
       "private": "Obrázek uložíme zašifrovaný spolu s kartou. Vidíš ho jen ty.",
       "frame": "Karta v rámečku. Posuneš ji prstem nebo šipkami.",
-      "zoom": "Velikost",
+      "zoom": "Přiblížení",
       "rotate": "Otočit",
       "hint": "Posuň obrázek prstem nebo myší.",
       "use": "Použít",
@@ -581,7 +581,9 @@
       "failed": "Tenhle obrázek otevřít nejde. Zkus jiný.",
       "wide": "Šířka",
       "tall": "Výška",
-      "reset": "Začít znovu"
+      "reset": "Začít znovu",
+      "less": "{name}: ubrat",
+      "more": "{name}: přidat"
     }
   },
   "profile": {

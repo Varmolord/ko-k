@@ -1,19 +1,22 @@
 "use client";
 
-import { RotateCw, Undo2 } from "lucide-react";
+import { Minus, Plus, RotateCw, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { CARD_RATIO, centered, drawCard, encodeCard, place, STRETCH, ZOOM, type Placement } from "@/lib/card-image";
 
 const WIDTH = 856;
 const STEP = 0.03;
+/** O kolik dílků posune ťuknutí na − a +, zhruba 5 %. */
+const NUDGE = 5;
 /** Poloha posuvníku: celé číslo na logaritmické stupnici, 0 je původní velikost. */
 const notch = (value: number) => Math.round(Math.log(value) * 100);
 
 /** Zarovnání fotky do tvaru karty: posunout prstem nebo šipkami, přiblížit a otočit. Fotka neopouští zařízení. */
 export function CardCropper({ file, background, onDone, onCancel }: { file: Blob; background: string; onDone: (canvas: HTMLCanvasElement, image: string) => void; onCancel: () => void }) {
   const t = useTranslations("wallet.look");
+  const id = useId();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [image, setImage] = useState<ImageBitmap | null>(null);
   const [failed, setFailed] = useState(false);
@@ -65,19 +68,28 @@ export function CardCropper({ file, background, onDone, onCancel }: { file: Blob
         }}
         onPointerUp={() => (drag.current = null)} onPointerCancel={() => (drag.current = null)}
       />
-      <div className="grid">
-        {([["zoom", ZOOM], ["wide", STRETCH], ["tall", STRETCH]] as const).map(([key, { min, max }]) => (
-          <label key={key} className="grid min-h-11 grid-cols-[5.5rem_1fr_3.25rem] items-center gap-3 font-semibold">
-            {t(key)}
-            {/* Logaritmicky: 100 % je uprostřed roztažení a zmenšování má stejně jemný krok jako zvětšování. */}
-            <input
-              type="range" min={notch(min)} max={notch(max)} step={1} value={notch(placement[key])} aria-valuetext={`${Math.round(placement[key] * 100)} %`}
-              onChange={(e) => { const value = Math.exp(Number(e.target.value) / 100); setPlacement({ ...placement, [key]: Math.abs(value - 1) < 0.02 ? 1 : value }); }}
-              className="h-11 w-full min-w-0 accent-primary"
-            />
-            <span aria-hidden className="text-right font-normal text-muted-foreground tabular-nums">{Math.round(placement[key] * 100)} %</span>
-          </label>
-        ))}
+      <div className="grid gap-1">
+        {([["zoom", ZOOM], ["wide", STRETCH], ["tall", STRETCH]] as const).map(([key, { min, max }]) => {
+          const at = notch(placement[key]);
+          const set = (to: number) => setPlacement({ ...placement, [key]: Math.exp(Math.min(notch(max), Math.max(notch(min), to)) / 100) });
+          return (
+            <div key={key}>
+              <div className="flex justify-between gap-3">
+                <label htmlFor={`${id}-${key}`} className="font-semibold">{t(key)}</label>
+                <span aria-hidden className="text-muted-foreground tabular-nums">{Math.round(placement[key] * 100)} %</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button variant="ghost" size="icon" className="-ml-2 shrink-0" aria-label={t("less", { name: t(key) })} disabled={at <= notch(min)} onClick={() => set(at - NUDGE)}><Minus aria-hidden /></Button>
+                {/* Logaritmicky: zmenšování má stejně jemný krok jako zvětšování. */}
+                <input
+                  id={`${id}-${key}`} type="range" min={notch(min)} max={notch(max)} step={1} value={at} aria-valuetext={`${Math.round(placement[key] * 100)} %`}
+                  onChange={(e) => { const to = Number(e.target.value); set(Math.abs(to) < 3 ? 0 : to); }} className="h-11 w-full min-w-0 accent-primary"
+                />
+                <Button variant="ghost" size="icon" className="-mr-2 shrink-0" aria-label={t("more", { name: t(key) })} disabled={at >= notch(max)} onClick={() => set(at + NUDGE)}><Plus aria-hidden /></Button>
+              </div>
+            </div>
+          );
+        })}
       </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => setPlacement({ ...placement, rotation: (placement.rotation + 90) % 360, x: 0, y: 0 })}><RotateCw aria-hidden />{t("rotate")}</Button>
