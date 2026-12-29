@@ -15,7 +15,7 @@ export function suggestGoods(query: string, locale: "cs" | "en", history: Histor
     // Vlastní zvyk má před obecným slovem přednost.
     ...history.map((h) => ({ name: h.name, category: h.category, score: matchScore(q, wordsOf(h.name)) * 1.3 })),
     ...index.map((g) => ({ name: g[locale], category: g.category, score: Math.max(matchScore(q, g.words[locale]), matchScore(q, g.words[other]) * 0.7) })),
-  ].filter((f) => f.score > 0).sort((a, b) => b.score - a.score || a.name.length - b.name.length);
+  ].filter((f) => f.score > 0).sort((a, b) => b.score - a.score);
   const seen = new Set<string>();
   return found.flatMap(({ name, category }) => {
     const key = itemKey(name);
