@@ -3,6 +3,7 @@
 import { ChevronRight, ScanBarcode, Sparkles, Store } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useSyncExternalStore } from "react";
 import { Plate, Tile } from "@/components/art";
 import { Logo, ProfileLink } from "@/components/layout/app-shell";
 import { ExpiringDeals, ListDeals } from "@/components/store-deals";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { usePurchases } from "@/components/use-prices";
 import { useUserData } from "@/components/user-data";
 import type { ArtName } from "@/lib/art";
+import { purchaseHistory } from "@/lib/purchase-history";
 import { RestockDialog } from "./restock-dialog";
 import { Shortcuts } from "./shortcuts";
 
@@ -20,8 +22,9 @@ export function HomeView() {
   const t = useTranslations("home");
   const { ready, account, accountsEnabled, lists, data: { profile } } = useUserData();
   const purchases = usePurchases();
+  const history = useSyncExternalStore(purchaseHistory.subscribe, purchaseHistory.get, purchaseHistory.getServer);
   if (!ready) return <h1>{t("hello")}</h1>;
-  if (!profile.onboardedAt && lists.items.length + lists.others.length + purchases.length === 0) return <Start signIn={accountsEnabled && !account} />;
+  if (!profile.onboardedAt && lists.items.length + lists.others.length + purchases.length + history.length === 0) return <Start signIn={accountsEnabled && !account} />;
 
   return (
     <div className="grid gap-6">
