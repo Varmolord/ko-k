@@ -1362,7 +1362,8 @@
       "failed": "Výrobky se teď nenačetly. Na seznam můžeš psát dál.",
       "add": "Přidat: {name}",
       "have": "Už je na seznamu: {name}",
-      "unverified": "Alergeny neznáme"
+      "unverified": "Alergeny neznáme",
+      "paid": "tvoje poslední cena"
     }
   },
   "lists": {

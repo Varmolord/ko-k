@@ -65,7 +65,7 @@ function Results({ query, onAdd }: { query: string; onAdd: (name: string, catego
       <p role="status" className="empty:hidden">{products.length ? "" : t(status === "loading" ? "search.loading" : status === "failed" ? "catalog.failed" : "catalog.none")}</p>
       <CatalogList products={products} grid onAdd={onAdd} />
       {more && <Button variant="outline" className="justify-self-start" onClick={loadMore}>{t("catalog.more")}</Button>}
-      {products.length > 0 && <SourceNote db="food" />}
+      {products.length > 0 && <SourceNote db="food" prices />}
     </div>
   );
 }
@@ -118,7 +118,7 @@ function Department({ department, kinds, onAdd }: { department: Category; kinds:
           <p role="status" className="empty:hidden">{products.length ? "" : t(status === "loading" ? "search.loading" : status === "failed" ? "catalog.failed" : "catalog.none")}</p>
           <CatalogList products={products} grid onAdd={onAdd} />
           {more && <Button variant="outline" className="justify-self-start" onClick={loadMore}>{t("catalog.more")}</Button>}
-          {products.length > 0 && <SourceNote db="food" />}
+          {products.length > 0 && <SourceNote db="food" prices />}
         </section>
       )}
     </>

@@ -1362,7 +1362,8 @@
       "failed": "Products didn't load just now. You can keep adding to your list.",
       "add": "Add: {name}",
       "have": "Already on your list: {name}",
-      "unverified": "Allergens unknown"
+      "unverified": "Allergens unknown",
+      "paid": "your last price"
     }
   },
   "lists": {

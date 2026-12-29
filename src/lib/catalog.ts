@@ -2,6 +2,7 @@ import "server-only";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { daysBetween, todayInPrague } from "./dates";
 import type { OffProduct } from "./open-food-facts";
 import { allergenSchema, categorySchema, type Category } from "./schemas";
 import { matchScore, wordsOf } from "./word-match";
@@ -15,10 +16,16 @@ const row = z.tuple([
   /** Fotka jako "jazyk.revize". */
   z.string().nullable(), z.number().int().nullable(), z.array(z.number().int()).nullable(), z.array(z.number().int()), z.enum(["a", "b", "c", "d", "e"]).nullable(),
 ]);
-const fileSchema = z.object({ date: z.iso.date(), allergens: z.array(allergenSchema), kinds: z.array(z.tuple([categorySchema, z.string()])), products: z.array(row) });
+const fileSchema = z.object({ date: z.iso.date(), allergens: z.array(allergenSchema), kinds: z.array(z.tuple([categorySchema, z.string()])), products: z.array(row),
+  /** Poslední cena opsaná z obchodu: částka, datum, obchod, za kilogram, ve slevě. */
+  prices: z.record(z.string(), z.tuple([z.number().positive(), z.iso.date(), z.string().nullable(), z.boolean(), z.boolean()])).default({}),
+});
 type Row = z.infer<typeof row>;
 
-export type CatalogProduct = OffProduct & { department: Category | null };
+export type CatalogPrice = { price: number; date: string; store: string | null; perKg: boolean; discounted: boolean };
+export type CatalogProduct = OffProduct & { department: Category | null; price: CatalogPrice | null };
+/** Starší cena už nic neříká. */
+const PRICE_DAYS = 180;
 export type CatalogKind = { id: number; category: Category; name: string; count: number };
 
 const codePath = (code: string) => {
@@ -28,10 +35,15 @@ const codePath = (code: string) => {
 const photo = (code: string, token: string, size: 200 | 400) => `https://images.openfoodfacts.org/images/products/${codePath(code)}/front_${token}.${size}.jpg`;
 
 export function createCatalog(input: unknown) {
-  const { allergens, kinds, products } = fileSchema.parse(input);
+  const { allergens, kinds, products, prices } = fileSchema.parse(input);
   const named = (ids: number[]) => ids.flatMap((i) => allergens[i] ?? []);
+  const priceOf = (code: string): CatalogPrice | null => {
+    const [price, date, store, perKg, discounted] = prices[code] ?? [];
+    return price && date && daysBetween(date, todayInPrague()) <= PRICE_DAYS ? { price, date, store: store ?? null, perKg: perKg === true, discounted: discounted === true } : null;
+  };
   const toProduct = ([code, name, brand, quantity, image, kind, contains, traces, nutriscore]: Row): CatalogProduct => ({
     db: "food", code, name, brand, quantity, nutriscore, ingredients: null, category: null, department: kind === null ? null : (kinds[kind]?.[0] ?? null),
+    price: priceOf(code),
     allergens: contains && named(contains), traces: named(traces),
     image: image && photo(code, image, 200),
     photos: image ? [{ kind: "front", small: photo(code, image, 200), large: photo(code, image, 400) }] : [],

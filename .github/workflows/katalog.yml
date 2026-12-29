@@ -1,8 +1,8 @@
 name: Katalog produktů
-# Jednou měsíčně obnoví výběr českých výrobků z Open Food Facts. Ručně: Actions → Katalog produktů → Run workflow.
+# Jednou týdně obnoví výběr českých výrobků z Open Food Facts. Ručně: Actions → Katalog produktů → Run workflow.
 on:
   schedule:
-    - cron: "23 3 4 * *"
+    - cron: "23 3 * * 1"
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,14 +20,15 @@ jobs:
         run: |
           df -h . | tail -1
           curl -fsSL --retry 5 --retry-all-errors -C - -o food.parquet https://huggingface.co/datasets/openfoodfacts/product-database/resolve/main/food.parquet
-          ls -la food.parquet
+          curl -fsSL --retry 5 --retry-all-errors -o prices.parquet https://huggingface.co/datasets/openfoodfacts/open-prices/resolve/main/prices.parquet
+          ls -la *.parquet
           pip install -q duckdb==2.0.1
           python - <<'PY'
           import duckdb
           db = duckdb.connect()
           db.execute(open("scripts/katalog.sql").read())
           PY
-          rm food.parquet
+          rm *.parquet
           node scripts/katalog.mjs
           ls -la data
       - name: Uložit do repozitáře

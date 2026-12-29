@@ -71,6 +71,8 @@ const clean = (text, max) => {
 const czechShops = /albert|billa|tesco|lidl|kaufland|penny|globus|coop|makro|\bdm\b|rossmann|teta|rohlik|kosik|hruska|zabka|norma/i;
 
 const rows = readFileSync("katalog-food.json", "utf8").trim().split("\n").map((line) => JSON.parse(line));
+const bare = (code) => String(code).replace(/^0+/, "");
+const known = new Map(readFileSync("katalog-ceny.json", "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line)).map((p) => [bare(p.code), p]));
 const unknownTags = new Map();
 const seen = new Set();
 const out = [];
@@ -91,7 +93,7 @@ for (const r of rows) {
   const type = tags.map((t) => typeOf.get(t)).filter(Boolean).at(-1) ?? typeByName(name) ?? null;
   if (!type) for (const t of tags.slice(-2)) unknownTags.set(t, (unknownTags.get(t) ?? 0) + 1);
   const front = ["front_cs", "front_sk", `front_${r.lang}`, "front_en"].map((k) => (r.images ?? []).find((i) => i.key === k)).find(Boolean) ?? r.images?.[0];
-  const score = Math.round((Math.log2(1 + scans) * 2 + (local ? 6 : 0) + (ours ? 4 : 0) + (front ? 4 : -4) + (tags.length ? 2 : 0) + ((r.stores_tags ?? []).some((s) => czechShops.test(s)) ? 3 : 0) + (quantity ? 1 : 0)) * 10) / 10;
+  const score = Math.round((Math.log2(1 + scans) * 2 + (local ? 6 : 0) + (ours ? 4 : 0) + (front ? 4 : -4) + (tags.length ? 2 : 0) + ((r.stores_tags ?? []).some((s) => czechShops.test(s)) ? 3 : 0) + (quantity ? 1 : 0) + (known.has(bare(r.code)) ? 2 : 0)) * 10) / 10;
   const grade = "abcde".includes(r.nutriscore_grade ?? "x") ? r.nutriscore_grade : null;
   out.push({ score, type, row: [r.code, name, brand, quantity, front?.rev ? `${front.key.slice(6)}.${front.rev}` : null, type, r.allergens_tags?.length ? pack(r.allergens_tags) : null, pack(r.traces_tags), grade] });
 }
@@ -100,10 +102,16 @@ const kinds = [...new Map(out.flatMap((o) => (o.type ? [[`${o.type.category} ${o
 const kindIndex = new Map(kinds.map((k, i) => [`${k.category} ${k.words}`, i]));
 for (const o of out) o.row[5] = o.type ? kindIndex.get(`${o.type.category} ${o.type.words}`) : null;
 
+const prices = Object.fromEntries(out.flatMap(({ row: [code] }) => {
+  const p = known.get(bare(code));
+  return p ? [[code, [Number(p.price), p.date, clean(p.store, 40) || null, p.per_kg === true, p.discounted === true]]] : [];
+}));
+
 // Neúplný export nesmí přepsat dobrý katalog.
 const before = existsSync("data/katalog.json") ? JSON.parse(readFileSync("data/katalog.json", "utf8")).products.length : 0;
 if (out.length < Math.max(3000, before * 0.7)) throw new Error(`Podezřele málo výrobků: ${out.length}, dřív ${before}`);
-const head = JSON.stringify({ date: new Date().toISOString().slice(0, 10), allergens: allergenIds, kinds: kinds.map((k) => [k.category, k.words]) });
+const head = JSON.stringify({ date: new Date().toISOString().slice(0, 10), allergens: allergenIds, kinds: kinds.map((k) => [k.category, k.words]), prices });
 writeFileSync("data/katalog.json", `${head.slice(0, -1)},"products":[\n${out.map((o) => JSON.stringify(o.row)).join(",\n")}\n]}\n`);
+console.log(`S cenou ${Object.keys(prices).length} z ${known.size}`);
 console.log(`Výrobků ${out.length} z ${rows.length}, bez druhu ${out.filter((o) => !o.type).length}, bez fotky ${out.filter((o) => !o.row[4]).length}`);
 console.log("Neznámé štítky:", [...unknownTags].sort((a, b) => b[1] - a[1]).slice(0, 90).map(([t, n]) => `${t} ${n}`).join(", "));

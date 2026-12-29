@@ -53,7 +53,7 @@ export function ProductSearch({ query, onAdd }: { query: string; onAdd: (name: s
       <CatalogList products={products} limit={SHOWN} onAdd={onAdd} />
       <p role="status" className="empty:hidden">{products.length ? "" : status === "loading" ? t("search.loading") : status === "failed" ? t("catalog.failed") : simple.length ? "" : t("catalog.none")}</p>
       {(more || products.length > SHOWN) && <Link href={`/produkty?q=${encodeURIComponent(wanted)}`} className="inline-flex min-h-11 items-center gap-1 justify-self-start font-semibold text-primary">{t("catalog.all")}<ChevronRight className="size-5" aria-hidden /></Link>}
-      {products.length > 0 && <SourceNote db="food" />}
+      {products.length > 0 && <SourceNote db="food" prices />}
       {status !== "loading" && products.length < 3 && <LiveSearch key={wanted} query={wanted} onAdd={onAdd} />}
     </section>
   );

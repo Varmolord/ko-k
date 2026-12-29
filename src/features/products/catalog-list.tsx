@@ -3,10 +3,13 @@
 import { Check, Plus } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
+import { useMoney } from "@/components/use-money";
 import { useUserData } from "@/components/user-data";
+import { usePrices } from "@/features/list/use-prices";
 import { categoryFor } from "@/lib/art";
 import type { CatalogProduct } from "@/lib/catalog";
 import type { Category } from "@/lib/schemas";
+import { itemKey } from "@/lib/shopping-list";
 import { cn } from "@/lib/utils";
 import { ProductDetail, productLabel } from "./product-detail";
 import { ProductPhoto } from "./product-photo";
@@ -21,6 +24,17 @@ export function CatalogList({ products, limit, grid = false, onAdd }: {
   const format = useFormatter();
   const check = useCheck();
   const { data: { items, health } } = useUserData();
+  const money = useMoney();
+  const paid = usePrices();
+  /** Vlastní cena je spolehlivější než opsaná někým jiným. Obojí je minulost, proto se to u ní píše. */
+  const priceOf = (p: CatalogProduct) => {
+    const mine = paid.get(itemKey(productLabel(p)));
+    if (mine !== undefined) return { value: money(mine), from: t("product.catalog.paid") };
+    if (!p.price) return null;
+    const { price, perKg, store, date, discounted } = p.price;
+    const day = format.dateTime(new Date(`${date}T12:00:00Z`), { day: "numeric", month: "numeric" });
+    return { value: perKg ? t("common.perKg", { price: money(price) }) : money(price), from: [store, day, discounted && t("product.prices.discounted")].filter(Boolean).join(", ") };
+  };
   const [open, setOpen] = useState<CatalogProduct | null>(null);
   const careful = (health?.allergies.length ?? 0) + (health?.diets.length ?? 0) > 0;
 
@@ -35,6 +49,7 @@ export function CatalogList({ products, limit, grid = false, onAdd }: {
         {shown.map(({ product: p, disliked }) => {
           const label = productLabel(p);
           const onList = items.some((i) => !i.done && i.name === label);
+          const price = priceOf(p);
           const about = [p.brand, p.quantity].filter(Boolean).join(", ");
           return (
             <li key={p.code} className={cn("flex items-center gap-2", grid ? "rounded-lg bg-card py-2 pr-2 pl-3" : "py-1.5")}>
@@ -43,6 +58,7 @@ export function CatalogList({ products, limit, grid = false, onAdd }: {
                 <span className="min-w-0 flex-1 leading-snug">
                   <strong className="line-clamp-2 font-semibold break-words">{p.name}</strong>
                   {about && <span className="block truncate text-[0.9375rem] text-muted-foreground">{about}</span>}
+                  {price && <span className="block text-[0.9375rem]"><strong className="font-display">{price.value}</strong> <span className="text-muted-foreground">{price.from}</span></span>}
                   {careful && p.allergens === null && <span className="block text-sm font-semibold text-destructive">{t("product.catalog.unverified")}</span>}
                   {disliked.length > 0 && <span className="block text-sm font-semibold text-destructive">{t("rec.disliked", { list: format.list(disliked) })}</span>}
                 </span>

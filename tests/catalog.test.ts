@@ -8,6 +8,7 @@ const { createCatalog, catalog } = await import("@/lib/catalog");
 
 const small = createCatalog({
   date: "2026-12-29", allergens: ["gluten", "milk"], kinds: [["dairy", "máslo"], ["snacks", "sušenky"], ["dairy", "jogurt"]],
+  prices: { "8590000000017": [19.9, "2026-12-20", "Lidl", false, true], "8590000000024": [50, "2020-01-01", "Albert", false, false] },
   products: [
     ["8590000000017", "Máslové sušenky", "Opavia", "100 g", "cs.12", 1, [0, 1], [], "e"],
     ["8590000000024", "Jihočeské", "Madeta", "250 g", null, 0, [1], [], null],
@@ -28,6 +29,13 @@ describe("katalog výrobků", () => {
   it("chybějící alergeny nevydává za výrobek bez alergenů", () => {
     expect(small.search("čerstvé", 1)[0]).toMatchObject({ allergens: null, traces: ["gluten"] });
     expect(small.search("sušenky", 1)[0]).toMatchObject({ allergens: ["gluten", "milk"], department: "snacks" });
+  });
+  it("cenu ukáže s obchodem a datem, starou vynechá", () => {
+    vi.useFakeTimers({ now: new Date("2026-12-29T12:00:00Z") });
+    expect(small.byCode("8590000000017")?.price).toEqual({ price: 19.9, date: "2026-12-20", store: "Lidl", perKg: false, discounted: true });
+    expect(small.byCode("8590000000024")?.price).toBeNull();
+    expect(small.byCode("20724696")?.price).toBeNull();
+    vi.useRealTimers();
   });
   it("skládá adresu fotky i pro krátký kód", () => {
     expect(small.byCode("20724696")?.image).toBe("https://images.openfoodfacts.org/images/products/000/002/072/4696/front_cs.27.200.jpg");
