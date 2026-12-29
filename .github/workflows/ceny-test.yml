@@ -1,0 +1,22 @@
+name: Ceny průzkum
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  ceny:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: |
+          curl -fsSL --retry 3 -o prices.parquet https://huggingface.co/datasets/openfoodfacts/open-prices/resolve/main/prices.parquet
+          ls -la prices.parquet
+          pip install -q duckdb==2.0.1
+          python - <<'PY'
+          import duckdb
+          q = lambda s: print(duckdb.sql(s).fetchall())
+          q("select column_name, column_type from (describe select * from 'prices.parquet')")
+          q("select count(*), count(distinct product_code), min(date), max(date) from 'prices.parquet' where currency='CZK'")
+          q("select count(*), count(distinct product_code) from 'prices.parquet' where currency='CZK' and cast(date as date) > current_date - 365")
+          q("select location_osm_name, count(*) c from 'prices.parquet' where currency='CZK' group by 1 order by c desc limit 25")
+          q("select product_code, price, date, location_osm_name, price_per, price_is_discounted from 'prices.parquet' where currency='CZK' order by date desc limit 12")
+          PY
