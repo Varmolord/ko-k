@@ -578,7 +578,10 @@
       "hint": "Posuň obrázek prstem nebo myší.",
       "use": "Použít",
       "cancel": "Zpět",
-      "failed": "Tenhle obrázek otevřít nejde. Zkus jiný."
+      "failed": "Tenhle obrázek otevřít nejde. Zkus jiný.",
+      "wide": "Šířka",
+      "tall": "Výška",
+      "reset": "Začít znovu"
     }
   },
   "profile": {

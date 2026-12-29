@@ -8,12 +8,21 @@ describe("obrázek karty", () => {
   it("při základní velikosti kartu vyplní, i otočený", () => {
     for (const rotation of [0, 90, 180, 270]) {
       for (const image of [{ width: 3000, height: 1000 }, { width: 1000, height: 3000 }]) {
-        const { scale } = place(image, { ...centered, rotation }, w, h);
+        const { scaleX, scaleY } = place(image, { ...centered, rotation }, w, h);
         const [iw, ih] = rotation % 180 ? [image.height, image.width] : [image.width, image.height];
-        expect(iw * scale).toBeGreaterThanOrEqual(w - 0.01);
-        expect(ih * scale).toBeGreaterThanOrEqual(h - 0.01);
+        expect(iw * scaleX).toBeGreaterThanOrEqual(w - 0.01);
+        expect(ih * scaleY).toBeGreaterThanOrEqual(h - 0.01);
       }
     }
+  });
+  it("šířku a výšku mění zvlášť a po otočení platí pro to, co je vidět", () => {
+    const image = { width: 1000, height: 3000 };
+    for (const rotation of [0, 90]) {
+      const [before, after] = [place(image, { ...centered, rotation }, w, h), place(image, { ...centered, rotation, tall: 0.5 }, w, h)];
+      expect(after.scaleX).toBe(before.scaleX);
+      expect(after.scaleY).toBeCloseTo(before.scaleY / 2);
+    }
+    expect(place(image, { ...centered, wide: 99 }, w, h).scaleX).toBeCloseTo(place(image, centered, w, h).scaleX * 3);
   });
   it("posun nepustí obrázek mimo kartu", () => {
     const image = { width: 1712, height: 1712 / CARD_RATIO };

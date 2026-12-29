@@ -1,10 +1,10 @@
 "use client";
 
-import { RotateCw } from "lucide-react";
+import { RotateCw, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { CARD_RATIO, centered, drawCard, encodeCard, place, ZOOM, type Placement } from "@/lib/card-image";
+import { CARD_RATIO, centered, drawCard, encodeCard, place, STRETCH, ZOOM, type Placement } from "@/lib/card-image";
 
 const WIDTH = 856;
 const STEP = 0.03;
@@ -63,12 +63,23 @@ export function CardCropper({ file, background, onDone, onCancel }: { file: Blob
         }}
         onPointerUp={() => (drag.current = null)} onPointerCancel={() => (drag.current = null)}
       />
-      <div className="flex items-center gap-4">
-        <label className="flex min-h-11 min-w-0 flex-1 items-center gap-3 font-semibold">
-          {t("zoom")}
-          <input type="range" min={ZOOM.min} max={ZOOM.max} step={0.02} value={placement.zoom} onChange={(e) => setPlacement({ ...placement, zoom: Number(e.target.value) })} className="h-11 min-w-0 flex-1 accent-primary" />
-        </label>
-        <Button variant="outline" size="icon" aria-label={t("rotate")} onClick={() => setPlacement({ ...placement, rotation: (placement.rotation + 90) % 360, x: 0, y: 0 })}><RotateCw aria-hidden /></Button>
+      <div className="grid">
+        {([["zoom", ZOOM], ["wide", STRETCH], ["tall", STRETCH]] as const).map(([key, { min, max }]) => (
+          <label key={key} className="grid min-h-11 grid-cols-[5.5rem_1fr_3.25rem] items-center gap-3 font-semibold">
+            {t(key)}
+            {/* Logaritmicky: 100 % je uprostřed roztažení a zmenšování má stejně jemný krok jako zvětšování. */}
+            <input
+              type="range" min={Math.log(min)} max={Math.log(max)} step={0.01} value={Math.log(placement[key])} aria-valuetext={`${Math.round(placement[key] * 100)} %`}
+              onChange={(e) => { const value = Math.exp(Number(e.target.value)); setPlacement({ ...placement, [key]: Math.abs(value - 1) < 0.02 ? 1 : value }); }}
+              className="h-11 w-full min-w-0 accent-primary"
+            />
+            <span aria-hidden className="text-right font-normal text-muted-foreground tabular-nums">{Math.round(placement[key] * 100)} %</span>
+          </label>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => setPlacement({ ...placement, rotation: (placement.rotation + 90) % 360, x: 0, y: 0 })}><RotateCw aria-hidden />{t("rotate")}</Button>
+        <Button variant="outline" onClick={() => setPlacement(centered)}><Undo2 aria-hidden />{t("reset")}</Button>
       </div>
       <p className="text-muted-foreground">{t("hint")}</p>
       <div className="flex flex-wrap gap-3">

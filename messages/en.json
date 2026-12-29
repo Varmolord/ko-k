@@ -578,7 +578,10 @@
       "hint": "Move the picture with your finger or mouse.",
       "use": "Use",
       "cancel": "Back",
-      "failed": "This picture can't be opened. Try another one."
+      "failed": "This picture can't be opened. Try another one.",
+      "wide": "Width",
+      "tall": "Height",
+      "reset": "Start over"
     }
   },
   "profile": {
