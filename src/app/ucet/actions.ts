@@ -367,7 +367,10 @@ export async function importGuest(input: unknown, walletItems: unknown): Promise
     // Bez zapnuté peněženky v účtu zůstanou karty v prohlížeči.
     const wallet = z.array(walletInput).max(300).parse(walletItems);
     if (wallet.length && current.wallet) {
-      check(await supabase.from("wallet_items").upsert(wallet.map((i) => sealedRow(userId, i)), { onConflict: "id", ignoreDuplicates: true }));
+      const move = (items: WalletItem[]) => supabase.from("wallet_items").upsert(items.map((i) => sealedRow(userId, i)), { onConflict: "id", ignoreDuplicates: true });
+      const moved = await move(wallet);
+      // Bez migrace card_images se větší obrázky nevejdou. Karty převedeme aspoň bez nich.
+      check(moved.error?.code === "23514" ? await move(wallet.map((i) => (i.kind === "card" ? { ...i, image: null } : i))) : moved);
     }
     if (guest.health) {
       const saved = await saveHealth({
