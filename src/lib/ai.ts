@@ -310,6 +310,39 @@ export async function askForPantry(image: string, today: string, locale: "cs" | 
   return result.ok ? { ok: true, output: cleanPantry(result.output, today) } : result;
 }
 
+const rescueSchema = z.object({
+  dishes: z.array(z.object({
+    name: z.string(), steps: z.array(z.string()),
+    ingredients: z.array(z.object({ name: z.string(), amountPerPerson: z.number(), unit: z.enum(["g", "ml", "pcs"]), category: categorySchema, allergens: z.array(allergenSchema) })),
+  })),
+});
+export type AiRescue = { name: string; steps: string; ingredients: AiDishLine[] };
+
+/** Jídla na potraviny, které brzy projdou. Posílají se jen jejich názvy. */
+export async function askForRescue(urgent: string[], others: string[], locale: "cs" | "en"): Promise<AiResult<AiRescue[]>> {
+  const result = await ask(
+    rescueSchema,
+    `Navrhni 3 různá běžná domácí jídla, která využijí potraviny z pole "urgent", protože jim končí trvanlivost. Pole je seřazené od nejkratšího data: první jídlo musí použít první potravinu a každé jídlo aspoň jednu z nich.
+Ostatní suroviny ber přednostně z pole "others", co je doma, a dokoupit nech co nejméně. Nekombinuj věci, které k sobě nejdou. Co není jídlo, ignoruj, a když v "urgent" žádné jídlo není, vrať prázdný seznam.
+Piš ${locale === "cs" ? "česky, tykej" : "anglicky"}. "ingredients" jsou všechny suroviny s množstvím na jednoho dospělého, nejvýš 15. Názvy piš obecně, bez značek, a u potravin z obou polí drž stejné slovo. Vodu, sůl a pepř vynech.
+"steps" je postup ve 3 až 7 krátkých krocích. Maso, drůbež, ryby a vejce vždy nech důkladně tepelně upravit. "allergens" vyplň vším, co surovina běžně obsahuje.
+Nikdy netvrď, že je potravina ještě v pořádku, a neuváděj ceny ani obchody.`,
+    { urgent, others },
+    undefined,
+    5000,
+  );
+  if (!result.ok) return result;
+  return {
+    ok: true,
+    output: result.output.dishes.slice(0, 3).flatMap((d) => {
+      const name = short(d.name, 60);
+      const ingredients = d.ingredients.map((i) => ({ name: short(i.name, 50), amount: i.amountPerPerson, unit: i.unit, category: i.category, allergens: i.allergens })).filter((i) => i.name && i.amount > 0 && i.amount <= 2000).slice(0, 15);
+      const steps = d.steps.slice(0, 10).map((s) => short(s, 400)).filter(Boolean).map((s, n) => `${n + 1}. ${s.replace(/^\d+[.)]\s*/, "")}`).join("\n");
+      return name && ingredients.length ? [{ name, steps, ingredients }] : [];
+    }),
+  };
+}
+
 /** Datum z detailu obalu. null = žádné tam čitelné není. */
 export async function askForExpiry(image: string, today: string): Promise<AiResult<{ expires: string; dateKind: PantryItem["dateKind"] } | null>> {
   const result = await ask(

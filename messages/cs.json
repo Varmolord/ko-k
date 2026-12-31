@@ -1015,7 +1015,7 @@
       },
       "ai": {
         "title": "Umělá inteligence",
-        "text": "Když si necháš poradit, pošleme přes Vercel AI Gateway poskytovateli modelu (Google, záložně OpenAI) tvůj text a u tipů také cíle, chutě a to, co máš a nemáš rád. Jméno, e-mail, město, alergie ani diety neposíláme. Kvůli dennímu limitu si u hostů na den pamatujeme otisk adresy zařízení. Stejnou cestou jde fotka jídla, zásob, seznamu, nákupu nebo snímek stránky s produktem, když je necháš přečíst, a text stránky s receptem nebo vložený text receptu, pokud z něj suroviny nejde přečíst jinak. Fotky neukládáme. Nefoť na ně nic soukromého."
+        "text": "Když si necháš poradit, pošleme přes Vercel AI Gateway poskytovateli modelu (Google, záložně OpenAI) tvůj text a u tipů také cíle, chutě a to, co máš a nemáš rád. Jméno, e-mail, město, alergie ani diety neposíláme. Kvůli dennímu limitu si u hostů na den pamatujeme otisk adresy zařízení. Stejnou cestou jde fotka jídla, zásob, seznamu, nákupu nebo snímek stránky s produktem, když je necháš přečíst, a text stránky s receptem nebo vložený text receptu, pokud z něj suroviny nejde přečíst jinak. Na recepty z domácích zásob jdou jen názvy potravin ze spíže. Fotky neukládáme. Nefoť na ně nic soukromého."
       },
       "products": {
         "title": "Data o produktech",
@@ -1971,10 +1971,22 @@
       "codeFailed": "Databáze výrobků neodpovídá. Zkus to za chvíli, nebo zadej věc ručně."
     },
     "cook": {
-      "title": "Co z toho uvařit",
+      "title": "Co uvařit nejdřív",
+      "any": "Co z toho uvařit",
       "have": "Máš {have} z {total} hlavních surovin",
-      "rescues": "Využije: {list}",
-      "note": "Množství uvidíš v receptu. Koření nepočítáme."
+      "rescues": "Sněz: {list}",
+      "note": "Pořadí určuje datum: první je jídlo na to, co projde nejdřív. Koření nepočítáme.",
+      "left": "Na tohle zatím recept nemáme: {list}",
+      "ask": "Vymyslet recepty z toho, co končí",
+      "again": "Vymyslet jiné",
+      "thinking": "Vymýšlím recepty, chvíli to potrvá",
+      "ideas": "Návrhy od AI",
+      "ideasNote": "AI dostane jen názvy potravin ze spíže. Než začneš vařit, zkontroluj, že jsou v pořádku.",
+      "nothing": "Z toho nic rozumného nevyšlo. Zkus to znovu, až ve spíži něco přibude.",
+      "filtered": "Návrhy nesedí k tvým alergiím nebo tomu, co nejíš. Zkus vymyslet jiné.",
+      "off": "AI teď není dostupná.",
+      "limit": "Dnešní limit AI je vyčerpaný. Zítra to půjde znovu.",
+      "failed": "Nepovedlo se to. Zkus to znovu."
     },
     "have": "Doma: {list}",
     "haveSimilar": "Možná máš doma: {list}",
@@ -1988,7 +2000,14 @@
       "emptyHint": "Vyfoť zásoby a pohlídáme, co spotřebovat nejdřív.",
       "count": "{count, plural, one {# věc doma} few {# věci doma} other {# věcí doma}}, nic brzy nevyprší",
       "urgent": "{count, plural, one {# věc spotřebuj co nejdřív} few {# věci spotřebuj co nejdřív} other {# věcí spotřebuj co nejdřív}}",
-      "more": "{count, plural, one {# další} few {# další} other {# dalších}}"
-    }
+      "more": "{count, plural, one {# další} few {# další} other {# dalších}}",
+      "cook": "Uvař: {dish}",
+      "cookWhy": "Sněz včas: {list}"
+    },
+    "steps": "Postup",
+    "back": "Zpět do spíže",
+    "byDate": "do {date}",
+    "today": "dnes",
+    "tomorrow": "do zítřka"
   }
 }

@@ -3,8 +3,11 @@
 import { ChevronRight, Refrigerator } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
+import { Plate } from "@/components/art";
 import { useUserData } from "@/components/user-data";
+import { plateArt } from "@/lib/art";
 import { atHome, freshness } from "@/lib/pantry";
+import { useCookable } from "./cook-from";
 import { usePantry, usePantryFormat } from "./use-pantry";
 
 /** Na úvodu: co spotřebovat nejdřív, nebo pozvánka, dokud je spíž prázdná. */
@@ -13,7 +16,21 @@ export function PantryCard() {
   const format = useFormatter();
   const { today } = useUserData();
   const items = usePantry();
+  const show = usePantryFormat();
+  const first = useCookable(items)[0];
   const urgent = items.filter((i) => ["past", "soon"].includes(freshness(i, today)));
+  if (first?.rescues.length) {
+    return (
+      <Link href={first.dish.href} className="flex items-center gap-4 rounded-lg bg-card p-4 hover:bg-accent">
+        <Plate art={plateArt(first.dish.name, first.dish.raw)} className="size-16" />
+        <span className="min-w-0 flex-1">
+          <strong className="block break-words">{t("cook", { dish: first.dish.name })}</strong>
+          <span className="break-words text-muted-foreground">{t("cookWhy", { list: format.list(first.rescues.slice(0, 3).map((r) => `${r.name.split(",")[0]} (${show.deadline(r, today)})`)) })}</span>
+        </span>
+        <ChevronRight className="size-6 shrink-0 text-primary" aria-hidden />
+      </Link>
+    );
+  }
   return (
     <Link href="/spiz" className="flex items-center gap-4 rounded-lg bg-card p-4 hover:bg-accent">
       <Refrigerator className="size-7 shrink-0 text-primary" aria-hidden />

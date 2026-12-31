@@ -25,5 +25,10 @@ export function usePantryFormat() {
     if (freshness(item, today) === "past") return t(item.dateKind === "best" ? "pantry.pastBest" : "pantry.pastUse", { date });
     return left <= 7 ? t("pantry.inDays", { count: left, date }) : t("pantry.until", { date });
   };
-  return { amount, expiry };
+  /** "dnes", "zítra", "do 3. 1." Prošlou trvanlivost bereme jako dnešek. */
+  const deadline = (item: PantryItem, today: string) => {
+    const left = item.expires ? daysBetween(today, item.expires) : 0;
+    return left <= 0 ? t("pantry.today") : left === 1 ? t("pantry.tomorrow") : t("pantry.byDate", { date: format.dateTime(new Date(`${item.expires}T12:00:00Z`), { day: "numeric", month: "numeric" }) });
+  };
+  return { amount, expiry, deadline };
 }

@@ -29,6 +29,8 @@ export type Plan = {
   ai?: "dish" | "page" | "photo" | "text";
   products?: boolean;
   recipe?: { url: string; host: string; servings: number | null; foreign: boolean };
+  /** Postup, který se s receptem uloží. */
+  steps?: string;
   /** Už uložený recept, znovu ho uložit nejde. */
   saved?: boolean;
 };
@@ -152,6 +154,12 @@ export function ShoppingPlan({ plan, onAgain, againLabel, children }: { plan: Pl
       <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] grid short:static bg-background py-3 sm:justify-items-start lg:bottom-0">
         <Button className="h-13 text-lg" disabled={chosen.length === 0} onClick={add}>{t("shop.addCount", { count: chosen.length })}</Button>
       </div>
+      {plan.steps && (
+        <section className="grid gap-2 rounded-lg bg-card p-5">
+          <h3 className="text-lg">{t("pantry.steps")}</h3>
+          <p className="max-w-prose break-words whitespace-pre-line">{plan.steps}</p>
+        </section>
+      )}
       {children}
       <div className="flex flex-wrap gap-3">
         {usedHere.save.length + usedHere.remove.length > 0 && <Button variant="outline" className="h-13" onClick={cooked}><CookingPot aria-hidden />{t("pantry.cookNow")}</Button>}

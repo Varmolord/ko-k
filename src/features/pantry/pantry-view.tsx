@@ -22,6 +22,7 @@ import { shrinkImage } from "@/lib/shrink-image";
 import { normalizeText } from "@/lib/text";
 import { cn } from "@/lib/utils";
 import { CookFrom } from "./cook-from";
+import { ShoppingPlan, type Plan } from "@/features/shopping/shopping-plan";
 import { toDraft, type Draft } from "./fields";
 import { ItemDialog } from "./item-dialog";
 import { PantryReview } from "./review";
@@ -49,6 +50,7 @@ export function PantryView() {
   const [scanning, setScanning] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [review, setReview] = useState<{ drafts: Draft[]; hint: string } | null>(null);
+  const [plan, setPlan] = useState<Plan | null>(null);
   useEffect(() => {
     void pantryBook.sync();
   }, []);
@@ -88,6 +90,13 @@ export function PantryView() {
     };
     return <div className="grid gap-6"><h1>{t("check")}</h1><PantryReview start={review.drafts} hint={review.hint} onDone={close} onCancel={close} /></div>;
   }
+  if (plan) {
+    const back = () => {
+      setPlan(null);
+      window.scrollTo(0, 0);
+    };
+    return <div className="grid gap-6"><h1 className="sr-only">{t("cook.title")}</h1><ShoppingPlan plan={plan} onAgain={back} againLabel={t("back")} /></div>;
+  }
   return (
     <div className="grid gap-8">
       <div className="grid gap-4">
@@ -106,7 +115,7 @@ export function PantryView() {
         </div>
         <p className="max-w-prose text-muted-foreground">{t("privacy")}</p>
       </div>
-      {items.length > 0 && <Stock items={items} />}
+      {items.length > 0 && <Stock items={items} onPlan={(next) => { setPlan(next); window.scrollTo(0, 0); }} />}
       {scanning && (
         <Dialog open onOpenChange={(open) => !open && setScanning(false)}>
           <DialogContent closeLabel={t("close")}>
@@ -128,7 +137,7 @@ function fromProduct(product: OffProduct) {
   return { name: productLabel(product).slice(0, 80), category, amount: size?.amount ?? 1, unit: size?.unit ?? ("pcs" as const), expires: null, dateKind: null, place: placeFor(category), image: product.image };
 }
 
-function Stock({ items }: { items: PantryItem[] }) {
+function Stock({ items, onPlan }: { items: PantryItem[]; onPlan: (plan: Plan) => void }) {
   const t = useTranslations("pantry");
   const { today } = useUserData();
   const [query, setQuery] = useState("");
@@ -148,7 +157,7 @@ function Stock({ items }: { items: PantryItem[] }) {
   };
   return (
     <>
-      <CookFrom items={items} />
+      <CookFrom items={items} onPlan={onPlan} />
       {items.length >= SEARCH_FROM && <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t("search")} placeholder={t("search")} className="max-w-xl" />}
       <p role="status" className="empty:hidden">{text && shown.length === 0 && t("nothing")}</p>
       <div className="grid gap-8 lg:grid-cols-2 lg:items-start">

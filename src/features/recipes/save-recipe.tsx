@@ -23,7 +23,7 @@ export function SaveRecipe({ plan, name }: { plan: Plan; name: string }) {
     const next = newId();
     void recipeBook.save({
       id: next, name: name.slice(0, 60), raw: plan.raw.slice(0, MAX_LINES), scale: plan.scale === "batches" ? "batches" : "persons",
-      servings: plan.recipe?.servings ?? null, url: plan.recipe?.url ?? null, note: null, ai: plan.ai ?? null, foreign: plan.recipe?.foreign ?? false, savedAt: new Date().toISOString(),
+      servings: plan.recipe?.servings ?? null, url: plan.recipe?.url ?? null, note: plan.steps ?? null, ai: plan.ai ?? null, foreign: plan.recipe?.foreign ?? false, savedAt: new Date().toISOString(),
     });
     setSaved(next);
   };

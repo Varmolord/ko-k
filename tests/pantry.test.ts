@@ -74,12 +74,21 @@ describe("co je doma", () => {
     expect(taken.save).toEqual([{ ...fresh, amount: 900 }]);
     expect(takeFrom([milk], [item("Kokosové mléko", { unit: "ml" })], today)).toEqual({ save: [], remove: [] });
   });
-  it("nabídne jídla podle zásob, napřed ta, co zachrání", () => {
-    const dishes = [{ name: "rizoto", raw: recipeLines("risotto") }, { name: "špagety", raw: recipeLines("bolognese") }];
-    const stock = [item("Rýže"), item("Žampiony", { expires: "2027-01-01" }), item("Cibule"), item("Máslo"), item("Vývar"), item("Těstoviny"), item("Mleté maso"), item("Mrkev")];
-    const found = cookable(dishes, stock, today);
-    expect(found[0]!.dish.name).toBe("rizoto");
-    expect(found[0]!.have).toBeGreaterThanOrEqual(4);
-    expect(cookable(dishes, [item("Rýže")], today)).toEqual([]);
+  const dishes = (["risotto", "bolognese", "pancakes", "lentils"] as const).map((name) => ({ name, raw: recipeLines(name) }));
+  const order = (stock: PantryItem[]) => cookable(dishes, stock, today).map((c) => c.dish.name);
+  it("pořadí jídel určuje datum, ne počet surovin", () => {
+    const home = [item("Rýže"), item("Cibule"), item("Máslo"), item("Těstoviny"), item("Mrkev"), item("Mleté maso", { expires: "2027-01-05" })];
+    expect(order([...home, item("Žampiony", { expires: "2027-01-01" })])[0]).toBe("risotto");
+    expect(order([...home, item("Žampiony", { expires: "2027-01-09" })])[0]).toBe("bolognese");
+  });
+  it("další jídlo řeší to, na co první nestačí", () => {
+    const stock = [item("Žampiony", { expires: "2027-01-01" }), item("Rýže"), item("Cibule"), item("Máslo", { expires: "2027-01-02" }), item("Mléko", { unit: "ml", expires: "2027-01-03" }), item("Mouka"), item("Těstoviny"), item("Mleté maso")];
+    expect(order(stock).slice(0, 2)).toEqual(["risotto", "pancakes"]);
+  });
+  it("na zachránění stačí třetina surovin, jinak polovina, a prošlé maso do jídla nedá", () => {
+    const need = [item("Mleté maso", { expires: "2027-01-01" }), item("Cibule"), item("Mrkev")];
+    expect(order(need)).toEqual(["bolognese"]);
+    expect(order([item("Mleté maso"), item("Cibule"), item("Mrkev")])).toEqual([]);
+    expect(order([item("Mleté maso", { expires: "2026-12-30", dateKind: "use" }), item("Cibule"), item("Mrkev")])).toEqual([]);
   });
 });

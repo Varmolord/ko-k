@@ -1971,10 +1971,22 @@
       "codeFailed": "The product database isn't responding. Try again in a while or enter the item by hand."
     },
     "cook": {
-      "title": "What you can cook",
+      "title": "What to cook first",
+      "any": "What you can cook",
       "have": "You have {have} of {total} main ingredients",
-      "rescues": "Uses up: {list}",
-      "note": "Amounts are in the recipe. Spices aren't counted."
+      "rescues": "Use up: {list}",
+      "note": "Dates set the order: the first dish uses what expires soonest. Spices aren't counted.",
+      "left": "No recipe yet for: {list}",
+      "ask": "Create recipes from what's expiring",
+      "again": "Create different ones",
+      "thinking": "Creating recipes, this takes a moment",
+      "ideas": "AI suggestions",
+      "ideasNote": "AI only gets the names of foods in your pantry. Check they're still good before you cook.",
+      "nothing": "Nothing sensible came out of that. Try again once you add more food.",
+      "filtered": "The suggestions clash with your allergies or dislikes. Try creating different ones.",
+      "off": "AI isn't available now.",
+      "limit": "Today's AI limit is used up. Try again tomorrow.",
+      "failed": "That didn't work. Try again."
     },
     "have": "At home: {list}",
     "haveSimilar": "You may have: {list}",
@@ -1988,7 +2000,14 @@
       "emptyHint": "Photograph your food and we'll track what to use first.",
       "count": "{count, plural, one {# item} other {# items}} at home, nothing expires soon",
       "urgent": "{count, plural, one {Use # item soon} other {Use # items soon}}",
-      "more": "{count} more"
-    }
+      "more": "{count} more",
+      "cook": "Cook: {dish}",
+      "cookWhy": "Use in time: {list}"
+    },
+    "steps": "Method",
+    "back": "Back to pantry",
+    "byDate": "by {date}",
+    "today": "today",
+    "tomorrow": "by tomorrow"
   }
 }

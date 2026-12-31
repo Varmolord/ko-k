@@ -186,15 +186,42 @@ export function takeFrom(lines: (Wanted & Pick<ShoppingLine, "need" | "unit">)[]
 /** Koření a špetky neřešíme, kvůli nim se vařit nepřestává. */
 const minor = (l: RawLine) => (l.ingredient ? ingredientInfo(l.ingredient).category : l.category) === "pantry" && l.perPerson !== null && (l.unit === "pcs" ? l.perPerson <= 1 : l.perPerson <= 10);
 
-export type Cookable<T> = { dish: T; have: number; total: number; /** Co brzy projde a tady se využije. */ rescues: PantryItem[] };
-/** Jídla, na která je doma aspoň polovina hlavních surovin. Napřed ta, co využijí, co brzy projde. */
+/** Jak dlouho dopředu se podle data vybírá, co uvařit. */
+const RESCUE_DAYS = 10;
+/** Co je potřeba sníst, od nejkratšího data. Po datu spotřeby už do jídla nic nedáváme. */
+export const toRescue = (items: PantryItem[], today: string): PantryItem[] =>
+  items.filter((i) => i.expires !== null && usable(i, today) && daysBetween(today, i.expires) <= RESCUE_DAYS).sort(byExpiry);
+
+export type Cookable<T> = {
+  dish: T; have: number; total: number;
+  /** Co brzy projde a tady se využije, od nejkratšího data. */
+  rescues: PantryItem[];
+};
+/**
+ * Co uvařit a v jakém pořadí. Napřed jídla na to, co projde nejdřív: každé další řeší suroviny, které zatím žádné nevyužilo.
+ * Kvůli záchraně stačí mít doma třetinu surovin, jinak polovinu.
+ */
 export function cookable<T extends { raw: RawLine[] }>(dishes: T[], items: PantryItem[], today: string): Cookable<T>[] {
-  return dishes.flatMap((dish): Cookable<T>[] => {
+  const urgent = toRescue(items, today);
+  const all = dishes.flatMap((dish): Cookable<T>[] => {
     const main = dish.raw.filter((l) => !minor(l));
     const found = main.map((l) => atHome(l, items, today).filter((f) => f.sure).map((f) => f.item));
     const have = found.filter((f) => f.length).length;
-    if (have < 2 || have * 2 < main.length) return [];
-    const rescues = [...new Set(found.flat())].filter((i) => freshness(i, today) !== "ok" && freshness(i, today) !== "unknown");
-    return [{ dish, have, total: main.length, rescues }];
-  }).sort((a, b) => b.rescues.length - a.rescues.length || b.have / b.total - a.have / a.total || b.have - a.have);
+    const used = new Set(found.flat());
+    const rescues = urgent.filter((i) => used.has(i));
+    return have >= 1 && (rescues.length ? have * 3 >= main.length : have >= 2 && have * 2 >= main.length) ? [{ dish, have, total: main.length, rescues }] : [];
+  });
+  /** Dnešní datum váží nejvíc, s každým dnem méně. */
+  const weight = (i: PantryItem) => 1 / (1 + Math.max(0, daysBetween(today, i.expires!)));
+  const planned: Cookable<T>[] = [];
+  const covered = new Set<PantryItem>();
+  const gain = (c: Cookable<T>) => c.rescues.filter((i) => !covered.has(i)).reduce((sum, i) => sum + weight(i), 0);
+  let rest = all;
+  while (rest.length) {
+    const best = rest.reduce((a, b) => (gain(b) - gain(a) || b.have / b.total - a.have / a.total || b.have - a.have) > 0 ? b : a);
+    planned.push(best);
+    for (const i of best.rescues) covered.add(i);
+    rest = rest.filter((c) => c !== best);
+  }
+  return planned;
 }
