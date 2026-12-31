@@ -2008,6 +2008,8 @@
     "back": "Zpět do spíže",
     "byDate": "do {date}",
     "today": "dnes",
-    "tomorrow": "do zítřka"
+    "tomorrow": "do zítřka",
+    "planHint": "Co máš doma, jsme odškrtli. Zbytek přidej do seznamu.",
+    "allHome": "Všechno máš doma, můžeš vařit."
   }
 }

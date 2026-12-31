@@ -1015,7 +1015,7 @@
       },
       "ai": {
         "title": "Artificial intelligence",
-        "text": "When you ask for suggestions, we send your text through Vercel AI Gateway to the model provider (Google, OpenAI as backup), and for ideas also your goals, tastes, likes and dislikes. We never send your name, email, city, allergies or diets. To enforce a daily limit, we keep a hash of guests' network address for a day. The same applies to a photo of a dish, list or shopping, or a screenshot of a product page, when you ask us to read it, and to the text of a recipe page or a recipe you paste if the ingredients cannot be read another way. We do not store photos. Keep anything private out of them."
+        "text": "When you ask for suggestions, we send your text through Vercel AI Gateway to the model provider (Google, OpenAI as backup), and for ideas also your goals, tastes, likes and dislikes. We never send your name, email, city, allergies or diets. To enforce a daily limit, we keep a hash of guests' network address for a day. The same applies to a photo of a dish, food at home, list or shopping, or a screenshot of a product page, when you ask us to read it, and to the text of a recipe page or a recipe you paste if the ingredients cannot be read another way. For recipes from food you have at home, only the names from your pantry are sent. We do not store photos. Keep anything private out of them."
       },
       "products": {
         "title": "Product data",
@@ -2008,6 +2008,8 @@
     "back": "Back to pantry",
     "byDate": "by {date}",
     "today": "today",
-    "tomorrow": "by tomorrow"
+    "tomorrow": "by tomorrow",
+    "planHint": "We unticked what you have at home. Add the rest to your list.",
+    "allHome": "You have everything at home, start cooking."
   }
 }

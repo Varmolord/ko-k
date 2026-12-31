@@ -116,7 +116,7 @@ export function ShoppingPlan({ plan, onAgain, againLabel, children }: { plan: Pl
             {plan.recipe?.servings && <p className="text-muted-foreground">{t("recipe.servings", { count: plan.recipe.servings })}</p>}
           </div>
         )}
-        <p className="max-w-prose">{t(plan.products ? "recipe.productsHint" : "shop.dish.resultHint")}</p>
+        <p className="max-w-prose">{t(plan.products ? "recipe.productsHint" : lines.some((l) => home(l)?.missing === 0) ? "pantry.planHint" : "shop.dish.resultHint")}</p>
       </div>
       <ul className="rounded-lg bg-card px-4 py-1 lg:columns-2 lg:gap-10">
         {sorted.map((l) => (
@@ -152,7 +152,9 @@ export function ShoppingPlan({ plan, onAgain, againLabel, children }: { plan: Pl
       </ul>
       <p className="text-muted-foreground">{t("shop.checkLabel")}</p>
       <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] grid short:static bg-background py-3 sm:justify-items-start lg:bottom-0">
-        <Button className="h-13 text-lg" disabled={chosen.length === 0} onClick={add}>{t("shop.addCount", { count: chosen.length })}</Button>
+        {chosen.length === 0 && lines.every((l) => home(l)?.missing === 0)
+          ? <p className="text-lg font-semibold">{t("pantry.allHome")}</p>
+          : <Button className="h-13 text-lg" disabled={chosen.length === 0} onClick={add}>{t("shop.addCount", { count: chosen.length })}</Button>}
       </div>
       {plan.steps && (
         <section className="grid gap-2 rounded-lg bg-card p-5">
