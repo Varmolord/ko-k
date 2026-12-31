@@ -8,6 +8,7 @@ import { clientIp } from "./client-ip";
 import { aiCouponsSchema, type AiCoupon } from "./coupon-draft";
 import { unsupportedLinks, unsupportedNumbers } from "./explain";
 import { onPage } from "./recipe-page";
+import { aiPantrySchema, cleanPantry, parseExpiry, type FoundFood, type PantryItem } from "./pantry";
 import { aiReceiptSchema, cleanReceipt, type Receipt } from "./receipt";
 import { allergenSchema, categorySchema, type Allergen, type Category, type Profile } from "./schemas";
 import { createClient } from "./supabase/server";
@@ -289,6 +290,38 @@ Opisuj jen to, co je čitelné, a nic nedoplňuj. Nikdy neuváděj jméno poklad
     8000,
   );
   return result.ok ? { ok: true, output: cleanReceipt(result.output, today) } : result;
+}
+
+/** Potraviny, které má člověk doma, z fotky lednice, police nebo jednotlivých obalů. */
+export async function askForPantry(image: string, today: string, locale: "cs" | "en"): Promise<AiResult<FoundFood[]>> {
+  const result = await ask(
+    aiPantrySchema,
+    `Na fotce jsou potraviny, které má člověk doma. Vypiš každou, kterou opravdu vidíš, nejvýš 40. Jiné věci vynech. Když tam žádné jídlo není, dej "items" prázdné.
+"name" je obecný název ${locale === "cs" ? "česky" : "anglicky"}, krátce a bez značky, třeba "Polotučné mléko" nebo "Kokosové mléko". "brand" vyplň, jen když je čitelná.
+"count" je počet stejných balení nebo kusů. "packageAmount" a "unit" je hmotnost nebo objem jednoho balení, jen když jsou na obalu čitelné: kg převeď na g, l na ml. Nikdy je neodhaduj podle velikosti ani z vlastních znalostí, jinak null.
+"dateText" je datum spotřeby nebo trvanlivosti opsané přesně tak, jak je vytištěné, třeba "31.12.26" nebo "12/2026". Datum výroby, šarži ani čas neber. Když datum není vidět, je null, nikdy ho neodhaduj.
+"dateKind" je "use" u textu Spotřebujte do, "best" u textu Minimální trvanlivost do, jinak null.
+"place" je "fridge" pro věci do lednice, "freezer" pro mražené, jinak "pantry".
+"category": maso, ryby, uzeniny a mléčné výrobky jsou "dairy", ovoce a zelenina "produce", pečivo "bakery", trvanlivé a koření "pantry", jinak "other". Lidi na fotce ignoruj.`,
+    {},
+    image,
+    5000,
+  );
+  return result.ok ? { ok: true, output: cleanPantry(result.output, today) } : result;
+}
+
+/** Datum z detailu obalu. null = žádné tam čitelné není. */
+export async function askForExpiry(image: string, today: string): Promise<AiResult<{ expires: string; dateKind: PantryItem["dateKind"] } | null>> {
+  const result = await ask(
+    z.object({ dateText: z.string().nullable(), dateKind: z.enum(["use", "best"]).nullable() }),
+    `Na fotce je obal potraviny. Do "dateText" opiš datum spotřeby nebo trvanlivosti přesně tak, jak je vytištěné, třeba "31.12.26" nebo "12/2026". Datum výroby, šarži ani čas neber. Když datum není čitelné, je null, nikdy ho neodhaduj.
+"dateKind" je "use" u textu Spotřebujte do, "best" u textu Minimální trvanlivost do, jinak null.`,
+    {},
+    image,
+  );
+  if (!result.ok) return result;
+  const expires = result.output.dateText ? parseExpiry(result.output.dateText, today) : null;
+  return { ok: true, output: expires ? { expires, dateKind: result.output.dateKind } : null };
 }
 
 const ideasSchema = z.object({

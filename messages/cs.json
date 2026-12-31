@@ -13,7 +13,8 @@
     "wallet": "Peněženka",
     "profile": "Můj profil",
     "shop": "Nakoupit",
-    "add": "Přidat"
+    "add": "Přidat",
+    "pantry": "Spíž"
   },
   "common": {
     "unknown": "neuvedeno",
@@ -101,7 +102,8 @@
       "profile": "Profil",
       "history": "Historie",
       "recipes": "Recepty",
-      "receipt": "Účtenka"
+      "receipt": "Účtenka",
+      "pantry": "Spíž"
     },
     "start": {
       "title": "Nákupy pohromadě",
@@ -939,16 +941,16 @@
     "healthText": "Alergie a diety se smažou. Doporučení pak můžou obsahovat i to, co jíst nesmíš.",
     "export": "Všechna tvoje data v jednom souboru JSON.",
     "exportButton": "Stáhnout moje data",
-    "delete": "Smazáním účtu zmizí profil, alergie, seznamy, historie nákupů, recepty, sdílené ceny, peněženka i záznam souhlasů. Nejde to vrátit.",
+    "delete": "Smazáním účtu zmizí profil, alergie, seznamy, historie nákupů, recepty, spíž, sdílené ceny, peněženka i záznam souhlasů. Nejde to vrátit.",
     "deleteButton": "Smazat účet",
     "deleteTitle": "Opravdu smazat účet?",
     "deleteText": "Smažou se všechna data účtu. Vrátit to nepůjde, případně si je nejdřív stáhni.",
     "deleteWord": "smazat",
     "typeWord": "Pro potvrzení napiš: {word}",
-    "clear": "Profil, seznamy, historie nákupů, recepty a peněženka jsou jen v tomhle prohlížeči.",
+    "clear": "Profil, seznamy, historie nákupů, recepty, spíž a peněženka jsou jen v tomhle prohlížeči.",
     "clearButton": "Smazat data ze zařízení",
     "clearTitle": "Smazat data ze zařízení?",
-    "clearText": "Zmizí profil, alergie, nákupní seznamy, historie, recepty i karty a slevy. Nejde to vrátit.",
+    "clearText": "Zmizí profil, alergie, nákupní seznamy, historie, recepty, spíž i karty a slevy. Nejde to vrátit.",
     "cancel": "Zrušit",
     "failed": "Nepovedlo se to. Zkus to znovu.",
     "purchases": "Historie nákupů",
@@ -997,11 +999,11 @@
       },
       "guest": {
         "title": "Bez účtu",
-        "text": "Profil, seznamy, historie nákupů, recepty i peněženka zůstávají jen v tvém prohlížeči, historie, recepty a peněženka zašifrované. Na server je neposíláme, dokud si nezaložíš účet nebo se nepřihlásíš."
+        "text": "Profil, seznamy, historie nákupů, recepty, spíž i peněženka zůstávají jen v tvém prohlížeči, historie, recepty, spíž a peněženka zašifrované. Na server je neposíláme, dokud si nezaložíš účet nebo se nepřihlásíš."
       },
       "data": {
         "title": "Co ukládáme s účtem",
-        "text": "E-mail, zašifrovaný otisk hesla, chuťový profil s cíli a oblíbenými značkami, nákupní seznamy, historii nákupů s cenami, které zadáš, uložené recepty, zašifrovanou peněženku, hlasy u kupónů a záznam souhlasů. Při přihlášení přes Google nebo Apple také základní údaje, které nám předají, například jméno."
+        "text": "E-mail, zašifrovaný otisk hesla, chuťový profil s cíli a oblíbenými značkami, nákupní seznamy, historii nákupů s cenami, které zadáš, uložené recepty, spíž, zašifrovanou peněženku, hlasy u kupónů a záznam souhlasů. Při přihlášení přes Google nebo Apple také základní údaje, které nám předají, například jméno."
       },
       "health": {
         "title": "Alergie a diety",
@@ -1013,7 +1015,7 @@
       },
       "ai": {
         "title": "Umělá inteligence",
-        "text": "Když si necháš poradit, pošleme přes Vercel AI Gateway poskytovateli modelu (Google, záložně OpenAI) tvůj text a u tipů také cíle, chutě a to, co máš a nemáš rád. Jméno, e-mail, město, alergie ani diety neposíláme. Kvůli dennímu limitu si u hostů na den pamatujeme otisk adresy zařízení. Stejnou cestou jde fotka jídla, seznamu, nákupu nebo snímek stránky s produktem, když je necháš přečíst, a text stránky s receptem nebo vložený text receptu, pokud z něj suroviny nejde přečíst jinak. Fotky neukládáme. Nefoť na ně nic soukromého."
+        "text": "Když si necháš poradit, pošleme přes Vercel AI Gateway poskytovateli modelu (Google, záložně OpenAI) tvůj text a u tipů také cíle, chutě a to, co máš a nemáš rád. Jméno, e-mail, město, alergie ani diety neposíláme. Kvůli dennímu limitu si u hostů na den pamatujeme otisk adresy zařízení. Stejnou cestou jde fotka jídla, zásob, seznamu, nákupu nebo snímek stránky s produktem, když je necháš přečíst, a text stránky s receptem nebo vložený text receptu, pokud z něj suroviny nejde přečíst jinak. Fotky neukládáme. Nefoť na ně nic soukromého."
       },
       "products": {
         "title": "Data o produktech",
@@ -1213,7 +1215,9 @@
       "products": "Procházet produkty",
       "productsHint": "Suroviny a výrobky podle oddělení",
       "receipt": "Vyfotit účtenku",
-      "receiptHint": "Uloží nákup i ceny"
+      "receiptHint": "Uloží nákup i ceny",
+      "pantry": "Moje spíž",
+      "pantryHint": "Vyfoť, co máš doma, i s datem"
     },
     "scan": {
       "hint": "Namiř na čárový kód. Obraz z kamery zůstává v zařízení.",
@@ -1790,7 +1794,9 @@
       "tooOld": "Účtenka je starší než 60 dní, její ceny už ostatním nepomůžou.",
       "unknownStore": "Sdílet jde jen ceny ze známých řetězců.",
       "guest": "S účtem můžeš ceny sdílet i s ostatními."
-    }
+    },
+    "toPantry": "Dát nákup do spíže",
+    "pantryHint": "Velikost známe jen u části věcí a data na účtence nejsou. Doplň je z obalů, nebo to nech na později."
   },
   "facts": {
     "title": "Složení na 100 g nebo 100 ml",
@@ -1879,6 +1885,110 @@
         "look": "U prkénka hledej dřevo z jednoho kusu.",
         "watch": "U lepených a bambusových prkének se ptej na lepidlo."
       }
+    }
+  },
+  "pantry": {
+    "title": "Spíž",
+    "intro": "Vyfoť, co máš doma. Zapíšeme, kolik toho je a do kdy to vydrží, a u receptů pak uvidíš, co už nemusíš kupovat.",
+    "photo": "Vyfotit potraviny",
+    "photoHint": "Lednici, polici nebo obaly s datem",
+    "scan": "Naskenovat kód",
+    "scanHint": "Namiř foťák na čárový kód. Datum pak doplníš.",
+    "manual": "Zadat ručně",
+    "reading": "Čtu fotku, chvíli to potrvá",
+    "searching": "Hledám výrobek",
+    "privacy": "Fotku přečte AI a nikam ji neukládáme. Nefoť na ni lidi ani nic soukromého.",
+    "check": "Zkontroluj, co je na fotce",
+    "checkPhoto": "Čte to AI a může se splést. Hlavně data a množství porovnej s obalem.",
+    "checkCode": "Doplň datum z obalu a zkontroluj množství.",
+    "checkManual": "Stačí název. Zbytek můžeš doplnit později.",
+    "undated": "{count, plural, one {U # věci chybí datum} few {U # věcí chybí datum} other {U # věcí chybí datum}}. Ťukni na ni a datum vyfoť zblízka nebo zadej.",
+    "name": "Název",
+    "noName": "Bez názvu",
+    "amount": "Kolik toho je",
+    "unitLabel": "Jednotka",
+    "units": {
+      "g": "g",
+      "kg": "kg",
+      "ml": "ml",
+      "l": "l",
+      "pcs": "ks"
+    },
+    "unit": {
+      "g": "{amount} g",
+      "kg": "{amount} kg",
+      "ml": "{amount} ml",
+      "l": "{amount} l",
+      "pcs": "{amount} ks"
+    },
+    "badAmount": "Zadej číslo, třeba 500 nebo 1,5.",
+    "expires": "Datum na obalu",
+    "dateKind": "Co je u data",
+    "kinds": {
+      "unknown": "Nevím",
+      "use": "Spotřebujte do",
+      "best": "Minimální trvanlivost do"
+    },
+    "photoDate": "Vyfotit datum",
+    "readingDate": "Čtu datum",
+    "dateNotFound": "Datum jsme nepřečetli. Vyfoť ho zblízka, nebo ho zadej.",
+    "place": "Kde to je",
+    "places": {
+      "fridge": "Lednice",
+      "pantry": "Spíž",
+      "freezer": "Mrazák"
+    },
+    "incomplete": "Doplň název a množství",
+    "drop": "Vynechat: {name}",
+    "save": "{count, plural, one {Uložit # věc} few {Uložit # věci} other {Uložit # věcí}}",
+    "saveOne": "Uložit",
+    "saved": "{count, plural, one {Ve spíži přibyla # věc} few {Ve spíži přibyly # věci} other {Ve spíži přibylo # věcí}}",
+    "cancel": "Zrušit",
+    "close": "Zavřít",
+    "full": "Do spíže se vejde nejvýš {max} věcí.",
+    "edit": "upravit",
+    "editHint": "Uprav, kolik zbývá, nebo změň datum.",
+    "used": "Spotřebováno",
+    "usedItem": "Spotřebováno: {name}",
+    "usedUp": "Spotřebováno: {name}",
+    "toList": "Dát na seznam",
+    "noAmount": "množství neuvedeno",
+    "noDate": "Bez data",
+    "until": "Do {date}",
+    "inDays": "{count, plural, =0 {Vyprší dnes} =1 {Vyprší zítra} few {Vyprší za # dny} other {Vyprší za # dní}} ({date})",
+    "pastUse": "Prošlo {date}, raději nejez",
+    "pastBest": "Trvanlivost skončila {date}, před jídlem zkontroluj",
+    "urgent": "Spotřebuj co nejdřív",
+    "search": "Hledat ve spíži",
+    "nothing": "Nic takového ve spíži není.",
+    "problem": {
+      "off": "Čtení fotek teď nejde. Naskenuj kód, nebo zadej věc ručně.",
+      "limit": "Dnešní limit AI je vyčerpaný. Naskenuj kód, nebo zadej věc ručně.",
+      "failed": "Fotku se nepovedlo přečíst. Zkus to znovu.",
+      "nothing": "Na fotce jsme žádné jídlo nenašli. Zkus ji vyfotit zblízka a na světle.",
+      "unreadable": "Tenhle obrázek nejde otevřít. Zkus jinou fotku.",
+      "code": "Výrobek s tímhle kódem neznáme. Zadej ho ručně nebo vyfoť.",
+      "codeFailed": "Databáze výrobků neodpovídá. Zkus to za chvíli, nebo zadej věc ručně."
+    },
+    "cook": {
+      "title": "Co z toho uvařit",
+      "have": "Máš {have} z {total} hlavních surovin",
+      "rescues": "Využije: {list}",
+      "note": "Množství uvidíš v receptu. Koření nepočítáme."
+    },
+    "have": "Doma: {list}",
+    "haveSimilar": "Možná máš doma: {list}",
+    "cookNow": "Uvařeno, odečíst ze spíže",
+    "cooked": "{count, plural, one {Odečteno u # věci ve spíži} few {Odečteno u # věcí ve spíži} other {Odečteno u # věcí ve spíži}}",
+    "haveAtHome": "Tohle už máš doma:",
+    "openPantry": "Otevřít spíž",
+    "card": {
+      "title": "Spíž",
+      "empty": "Co máš doma?",
+      "emptyHint": "Vyfoť zásoby a pohlídáme, co spotřebovat nejdřív.",
+      "count": "{count, plural, one {# věc doma} few {# věci doma} other {# věcí doma}}, nic brzy nevyprší",
+      "urgent": "{count, plural, one {# věc spotřebuj co nejdřív} few {# věci spotřebuj co nejdřív} other {# věcí spotřebuj co nejdřív}}",
+      "more": "{count, plural, one {# další} few {# další} other {# dalších}}"
     }
   }
 }

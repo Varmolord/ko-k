@@ -1,5 +1,6 @@
 import { purchaseHistory } from "./purchase-history";
 import { purchaseLog } from "./purchase-log";
+import { pantryBook } from "./pantry-book";
 import { recipeBook } from "./recipe-book";
 import { emptyUserData, userDataSchema, type UserData } from "./schemas";
 
@@ -38,6 +39,7 @@ export const guestStore = {
       void purchaseHistory.clearGuest();
       void purchaseLog.clearGuest();
       void recipeBook.clearGuest();
+      void pantryBook.clearGuest();
     }
     const text = data && JSON.stringify(userDataSchema.parse(data));
     memory = null;

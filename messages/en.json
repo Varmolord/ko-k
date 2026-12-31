@@ -13,7 +13,8 @@
     "wallet": "Wallet",
     "profile": "My profile",
     "shop": "Shop",
-    "add": "Add"
+    "add": "Add",
+    "pantry": "Pantry"
   },
   "common": {
     "unknown": "not stated",
@@ -101,7 +102,8 @@
       "profile": "Profile",
       "history": "History",
       "recipes": "Recipes",
-      "receipt": "Receipt"
+      "receipt": "Receipt",
+      "pantry": "Pantry"
     },
     "start": {
       "title": "All your shopping in one place",
@@ -939,16 +941,16 @@
     "healthText": "Your allergies and diets will be deleted. Recommendations may then include things you must not eat.",
     "export": "All your data in one JSON file.",
     "exportButton": "Download my data",
-    "delete": "Deleting your account removes your profile, allergies, lists, purchase history, recipes, shared prices, wallet and consent record. This can't be undone.",
+    "delete": "Deleting your account removes your profile, allergies, lists, purchase history, recipes, pantry, shared prices, wallet and consent record. This can't be undone.",
     "deleteButton": "Delete account",
     "deleteTitle": "Really delete your account?",
     "deleteText": "All account data will be deleted. This can't be undone, so download it first if you need it.",
     "deleteWord": "delete",
     "typeWord": "To confirm, type: {word}",
-    "clear": "Your profile, lists, purchase history, recipes and wallet are stored in this browser only.",
+    "clear": "Your profile, lists, purchase history, recipes, pantry and wallet are stored in this browser only.",
     "clearButton": "Delete data from device",
     "clearTitle": "Delete data from this device?",
-    "clearText": "This removes your profile, allergies, shopping lists, history, recipes, cards and deals. It can't be undone.",
+    "clearText": "This removes your profile, allergies, shopping lists, history, recipes, pantry, cards and deals. It can't be undone.",
     "cancel": "Cancel",
     "failed": "That didn't work. Try again.",
     "purchases": "Purchase history",
@@ -997,11 +999,11 @@
       },
       "guest": {
         "title": "Without an account",
-        "text": "Your profile, lists, purchase history, recipes and wallet stay in your browser, the history, recipes and wallet encrypted. We don't send them to the server until you create an account or sign in."
+        "text": "Your profile, lists, purchase history, recipes, pantry and wallet stay in your browser, the history, recipes, pantry and wallet encrypted. We don't send them to the server until you create an account or sign in."
       },
       "data": {
         "title": "What we store with an account",
-        "text": "E-mail, a hashed password, taste profile with goals and favourite brands, shopping lists, purchase history with the prices you enter, saved recipes, encrypted wallet, coupon votes and a record of consents. When you sign in with Google or Apple, also the basic details they pass on, such as your name."
+        "text": "E-mail, a hashed password, taste profile with goals and favourite brands, shopping lists, purchase history with the prices you enter, saved recipes, pantry, encrypted wallet, coupon votes and a record of consents. When you sign in with Google or Apple, also the basic details they pass on, such as your name."
       },
       "health": {
         "title": "Allergies and diets",
@@ -1213,7 +1215,9 @@
       "products": "Browse products",
       "productsHint": "Ingredients and products by department",
       "receipt": "Photograph a receipt",
-      "receiptHint": "Saves the purchase and prices"
+      "receiptHint": "Saves the purchase and prices",
+      "pantry": "My pantry",
+      "pantryHint": "Photograph what you have, dates included"
     },
     "scan": {
       "hint": "Point at the barcode. The camera image stays on your device.",
@@ -1790,7 +1794,9 @@
       "tooOld": "The receipt is more than 60 days old, so its prices won't help others.",
       "unknownStore": "Only prices from known chains can be shared.",
       "guest": "With an account you can also share prices with others."
-    }
+    },
+    "toPantry": "Put this shopping in the pantry",
+    "pantryHint": "We only know some sizes, and receipts have no dates. Add them from the packages, or leave it for later."
   },
   "facts": {
     "title": "Composition per 100 g or 100 ml",
@@ -1879,6 +1885,110 @@
         "look": "For a chopping board, look for a single piece of wood.",
         "watch": "With glued and bamboo boards, ask about the glue."
       }
+    }
+  },
+  "pantry": {
+    "title": "Pantry",
+    "intro": "Take a photo of what you have at home. We'll note how much there is and how long it lasts, and recipes will show what you needn't buy.",
+    "photo": "Photograph food",
+    "photoHint": "Fridge, shelf, or packages with dates",
+    "scan": "Scan a barcode",
+    "scanHint": "Point the camera at the barcode. You'll add the date next.",
+    "manual": "Enter by hand",
+    "reading": "Reading the photo, this takes a moment",
+    "searching": "Looking up the product",
+    "privacy": "AI reads the photo and we never store it. Keep people and private things out of it.",
+    "check": "Check what's in the photo",
+    "checkPhoto": "AI read this and can be wrong. Compare dates and amounts with the package.",
+    "checkCode": "Add the date from the package and check the amount.",
+    "checkManual": "A name is enough. You can add the rest later.",
+    "undated": "{count, plural, one {# item has no date} other {# items have no date}}. Tap it to photograph the date up close or enter it.",
+    "name": "Name",
+    "noName": "No name",
+    "amount": "How much there is",
+    "unitLabel": "Unit",
+    "units": {
+      "g": "g",
+      "kg": "kg",
+      "ml": "ml",
+      "l": "l",
+      "pcs": "pcs"
+    },
+    "unit": {
+      "g": "{amount} g",
+      "kg": "{amount} kg",
+      "ml": "{amount} ml",
+      "l": "{amount} l",
+      "pcs": "{amount} pcs"
+    },
+    "badAmount": "Enter a number, such as 500 or 1.5.",
+    "expires": "Date on the package",
+    "dateKind": "Label by the date",
+    "kinds": {
+      "unknown": "Not sure",
+      "use": "Use by",
+      "best": "Best before"
+    },
+    "photoDate": "Photograph the date",
+    "readingDate": "Reading the date",
+    "dateNotFound": "We couldn't read the date. Take a closer photo or enter it.",
+    "place": "Where it is",
+    "places": {
+      "fridge": "Fridge",
+      "pantry": "Pantry",
+      "freezer": "Freezer"
+    },
+    "incomplete": "Add a name and amount",
+    "drop": "Leave out: {name}",
+    "save": "{count, plural, one {Save # item} other {Save # items}}",
+    "saveOne": "Save",
+    "saved": "{count, plural, one {# item added to your pantry} other {# items added to your pantry}}",
+    "cancel": "Cancel",
+    "close": "Close",
+    "full": "The pantry holds up to {max} items.",
+    "edit": "edit",
+    "editHint": "Update what's left or change the date.",
+    "used": "Used up",
+    "usedItem": "Used up: {name}",
+    "usedUp": "Used up: {name}",
+    "toList": "Add to list",
+    "noAmount": "amount not stated",
+    "noDate": "No date",
+    "until": "Until {date}",
+    "inDays": "{count, plural, =0 {Expires today} =1 {Expires tomorrow} other {Expires in # days}} ({date})",
+    "pastUse": "Expired {date}, better not eat it",
+    "pastBest": "Best before {date} has passed, check before eating",
+    "urgent": "Use these first",
+    "search": "Search the pantry",
+    "nothing": "Nothing like that in your pantry.",
+    "problem": {
+      "off": "Photo reading isn't available now. Scan a barcode or enter the item by hand.",
+      "limit": "Today's AI limit is used up. Scan a barcode or enter the item by hand.",
+      "failed": "The photo couldn't be read. Try again.",
+      "nothing": "We found no food in the photo. Try a closer photo in good light.",
+      "unreadable": "This image can't be opened. Try another photo.",
+      "code": "We don't know this barcode. Enter the item by hand or take a photo.",
+      "codeFailed": "The product database isn't responding. Try again in a while or enter the item by hand."
+    },
+    "cook": {
+      "title": "What you can cook",
+      "have": "You have {have} of {total} main ingredients",
+      "rescues": "Uses up: {list}",
+      "note": "Amounts are in the recipe. Spices aren't counted."
+    },
+    "have": "At home: {list}",
+    "haveSimilar": "You may have: {list}",
+    "cookNow": "Cooked, take it from the pantry",
+    "cooked": "{count, plural, one {Updated # pantry item} other {Updated # pantry items}}",
+    "haveAtHome": "You already have:",
+    "openPantry": "Open pantry",
+    "card": {
+      "title": "Pantry",
+      "empty": "What do you have at home?",
+      "emptyHint": "Photograph your food and we'll track what to use first.",
+      "count": "{count, plural, one {# item} other {# items}} at home, nothing expires soon",
+      "urgent": "{count, plural, one {Use # item soon} other {Use # items soon}}",
+      "more": "{count} more"
     }
   }
 }

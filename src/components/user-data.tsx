@@ -10,6 +10,7 @@ import { guestStore } from "@/lib/guest-store";
 import { guestWallet } from "@/lib/guest-wallet";
 import { activeList } from "@/lib/active-list";
 import { purchaseLog } from "@/lib/purchase-log";
+import { pantryBook } from "@/lib/pantry-book";
 import { recipeBook } from "@/lib/recipe-book";
 import { emptyUserData, MAX_LISTS, type Health, type Profile, type UserData, type UserList, type WalletItem } from "@/lib/schemas";
 import { itemActions, newId, storeActions, type ItemActions } from "@/lib/item-actions";
@@ -70,8 +71,8 @@ type UserDataContext = ItemActions & {
 
 const Context = createContext<UserDataContext | null>(null);
 
-/** Co vzniká v zařízení a s účtem se dorovná: historie nákupů a recepty. */
-const syncedLogs = [purchaseLog, recipeBook];
+/** Co vzniká v zařízení a s účtem se dorovná: historie nákupů, recepty a spíž. */
+const syncedLogs = [purchaseLog, recipeBook, pantryBook];
 const noSubscription = () => () => {};
 const noList = () => null;
 

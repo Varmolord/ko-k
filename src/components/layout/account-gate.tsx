@@ -13,6 +13,7 @@ import { guidedSections } from "@/components/layout/nav-items";
 import { guestStore } from "@/lib/guest-store";
 import { guestWallet } from "@/lib/guest-wallet";
 import { purchaseLog } from "@/lib/purchase-log";
+import { pantryBook } from "@/lib/pantry-book";
 import { recipeBook } from "@/lib/recipe-book";
 import { hasUserData } from "@/lib/schemas";
 
@@ -23,7 +24,8 @@ export function AccountGate({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const guestPurchases = useSyncExternalStore(purchaseLog.subscribe, purchaseLog.hasGuestData, () => false);
   const guestRecipes = useSyncExternalStore(recipeBook.subscribe, recipeBook.hasGuestData, () => false);
-  const waiting = account !== null && !account.needsTerms && (hasUserData(guest) || guestPurchases || guestRecipes || (walletStatus === "ok" && guestWalletItems.length > 0));
+  const guestPantry = useSyncExternalStore(pantryBook.subscribe, pantryBook.hasGuestData, () => false);
+  const waiting = account !== null && !account.needsTerms && (hasUserData(guest) || guestPurchases || guestRecipes || guestPantry || (walletStatus === "ok" && guestWalletItems.length > 0));
 
   /** Bez průvodce aplikace neví, co člověku nabízet. Profil zůstává přístupný, ať jde účet spravovat i smazat. */
   const router = useRouter();

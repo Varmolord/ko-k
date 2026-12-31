@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { usePurchases } from "@/components/use-prices";
 import { useUserData } from "@/components/user-data";
 import type { ArtName } from "@/lib/art";
+import { PantryCard } from "@/features/pantry/pantry-card";
 import { ProductShelf } from "@/features/products/product-shelf";
 import { purchaseHistory } from "@/lib/purchase-history";
 import { RestockDialog } from "./restock-dialog";
@@ -52,6 +53,7 @@ export function HomeView() {
       </div>
       <div className="grid gap-6 empty:hidden lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:*:only:col-span-2">
         <JoinedLists />
+        <PantryCard />
         <ListDeals />
         <ExpiringDeals />
         {(!profile.onboardedAt || !profile.goals.length) && (

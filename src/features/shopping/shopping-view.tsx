@@ -6,10 +6,11 @@ import { useTranslations } from "next-intl";
 import { ModeNav } from "@/components/mode-nav";
 import { useUserData } from "@/components/user-data";
 import type { Craving } from "@/lib/schemas";
+import type { RecipeId } from "@/lib/recipes";
 import { CravingMode } from "./craving-mode";
 import { DishMode } from "./dish-mode";
 
-export function ShoppingView({ mode, craving, recipe, photo }: { mode: "dish" | "craving"; craving: Craving | null; recipe: string | null; photo: boolean }) {
+export function ShoppingView({ mode, craving, recipe, photo, dish }: { mode: "dish" | "craving"; craving: Craving | null; recipe: string | null; photo: boolean; dish: RecipeId | null }) {
   const t = useTranslations("shop");
   const { ready, data: { profile, health } } = useUserData();
   const options = [
@@ -30,7 +31,7 @@ export function ShoppingView({ mode, craving, recipe, photo }: { mode: "dish" | 
               <Link href="/pruvodce" className="font-semibold text-primary underline underline-offset-4">{t("setUp")}</Link>
             </p>
           )}
-          {mode === "dish" ? <DishMode link={recipe} photoFirst={photo} /> : <CravingMode craving={craving} />}
+          {mode === "dish" ? <DishMode link={recipe} photoFirst={photo} dish={dish} /> : <CravingMode craving={craving} />}
         </>
       )}
     </div>

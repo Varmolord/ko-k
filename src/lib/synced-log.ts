@@ -65,12 +65,16 @@ export function syncedLog<T extends { id: string }>({ storageKey, schema, endpoi
       return d.cleared || d.unsent.length + d.removed.length > 0;
     },
     /** Přidá nebo přepíše záznam. */
-    async save(item: T) {
-      await record.change((d) => ({ ...d, items: trim([item, ...d.items.filter((p) => p.id !== item.id)]), removed: without(d.removed, [item.id]), unsent: [...without(d.unsent, [item.id]), item.id] }));
-      void log.sync();
-    },
-    async remove(id: string) {
-      await record.change((d) => ({ ...d, items: d.items.filter((p) => p.id !== id), unsent: without(d.unsent, [id]), removed: [...without(d.removed, [id]), id].slice(-1000) }));
+    save: (item: T) => log.change([item], []),
+    remove: (id: string) => log.change([], [id]),
+    /** Víc změn najednou, odejdou jedním požadavkem. */
+    async change(items: T[], remove: string[]) {
+      const ids = items.map((i) => i.id);
+      const gone = new Set([...ids, ...remove]);
+      await record.change((d) => ({
+        ...d, items: trim([...items, ...d.items.filter((p) => !gone.has(p.id))]),
+        unsent: [...without(d.unsent, [...gone]), ...ids], removed: [...without(d.removed, [...gone]), ...remove].slice(-1000),
+      }));
       void log.sync();
     },
     async clearAll() {

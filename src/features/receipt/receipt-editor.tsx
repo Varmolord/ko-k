@@ -19,6 +19,7 @@ import { categoryFor } from "@/lib/art";
 import { parsePrice } from "@/lib/basket";
 import type { CatalogProduct } from "@/lib/catalog";
 import { newId } from "@/lib/item-actions";
+import { packSize, placeFor, type FoundFood } from "@/lib/pantry";
 import { purchaseLog } from "@/lib/purchase-log";
 import { boughtFromList, receiptGap, samePurchase, unitPrice } from "@/lib/receipt";
 import type { Category, Purchase } from "@/lib/schemas";
@@ -27,11 +28,20 @@ import { LineDialog } from "./line-dialog";
 export type EditedLine = Omit<ReadLine, "sure"> & { id: string; product: CatalogProduct | null };
 export type SavedReceipt = {
   purchase: string; store: string | null; branch: string | null; date: string; count: number;
+  /** Jídlo z účtenky, které jde rovnou dát do spíže. */
+  food: FoundFood[];
   /** Věci s potvrzeným výrobkem, jejichž cenu jde sdílet. */
   shareable: { code: string; price: number; discounted: boolean }[];
 };
 export const lineName = (l: EditedLine) => (l.product ? productLabel(l.product) : l.name);
 export const lineCategory = (l: EditedLine): Category => l.product?.department ?? categoryFor(l.name) ?? "other";
+
+/** Datum na účtence není. Velikost balení známe z výrobku nebo z názvu, u váženého zboží ne. */
+function toFood(l: EditedLine): FoundFood {
+  const category = lineCategory(l);
+  const size = l.weighed ? null : packSize(l.product?.quantity ?? null) ?? packSize(l.name);
+  return { name: lineName(l).slice(0, 80), category, amount: l.weighed ? null : (size?.amount ?? 1) * l.quantity, unit: l.weighed ? "g" : size?.unit ?? "pcs", expires: null, dateKind: null, place: placeFor(category), image: l.product?.image ?? null };
+}
 
 /** Kontrola přečtené účtenky. Nic se neuloží, dokud to člověk nepotvrdí. */
 export function ReceiptEditor({ receipt, onSaved, onCancel }: { receipt: ReadReceipt; onSaved: (saved: SavedReceipt) => void; onCancel: () => void }) {
@@ -74,7 +84,7 @@ export function ReceiptEditor({ receipt, onSaved, onCancel }: { receipt: ReadRec
     void purchaseLog.save(purchase);
     if (tick && onList.length) removeItems(onList.map((i) => i.id));
     onSaved({
-      purchase: purchase.id, store: where, branch: branch.trim() || null, date, count: lines.length,
+      purchase: purchase.id, store: where, branch: branch.trim() || null, date, count: lines.length, food: lines.filter((l) => lineCategory(l) !== "household").map(toFood),
       shareable: lines.flatMap((l) => (l.product && !l.weighed ? [{ code: l.product.code, price: unitPrice(l), discounted: l.discounted }] : [])),
     });
   };

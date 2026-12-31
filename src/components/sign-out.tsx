@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/button";
 import { useUserData } from "@/components/user-data";
 import { isEmpty } from "@/lib/list-sync";
 import { purchaseLog } from "@/lib/purchase-log";
+import { pantryBook } from "@/lib/pantry-book";
 import { recipeBook } from "@/lib/recipe-book";
 import { clearDevice } from "@/lib/offline-store";
 
-const unsaved = () => purchaseLog.pending() || recipeBook.pending();
+const unsaved = () => purchaseLog.pending() || recipeBook.pending() || pantryBook.pending();
 
 /** Odhlášení smaže ze zařízení offline kopii. Neuložené změny nejdřív zkusí odeslat. */
 export function SignOut({ variant }: { variant: "outline" | "ghost" }) {
@@ -20,7 +21,7 @@ export function SignOut({ variant }: { variant: "outline" | "ghost" }) {
   const click = async () => {
     if (state !== "unsaved" && list && (!isEmpty(list.state.outbox) || unsaved())) {
       setState("pending");
-      await Promise.all([list.store.refresh(), purchaseLog.sync(), recipeBook.sync()]);
+      await Promise.all([list.store.refresh(), purchaseLog.sync(), recipeBook.sync(), pantryBook.sync()]);
       if (!isEmpty(list.store.get().outbox) || unsaved()) return setState("unsaved");
     }
     setState("pending");

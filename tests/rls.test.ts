@@ -43,6 +43,7 @@ beforeAll(async () => {
   await as(ANNA, "insert into list_sync default values");
   await as(ANNA, "insert into lists (id, name) values ($1, 'Chata')", [CHATA]);
   await as(ANNA, `insert into purchases (id, bought_on, items) values (gen_random_uuid(), '2026-12-29', '[{"name":"Mléko"}]')`);
+  await as(ANNA, "insert into pantry (id, name, data) values (gen_random_uuid(), 'Mléko', '{}')");
   await as(ANNA, "insert into recipes (id, name, data) values (gen_random_uuid(), 'Bábovka', '{}')");
   await as(ANNA, "insert into consents (kind, granted, version) values ('prices', true, 'v1')");
   await as(ANNA, "insert into shared_prices (purchase_id, code, price, store, bought_on) values (gen_random_uuid(), '8590000000999', 10, 'Lidl', current_date)");
@@ -50,7 +51,7 @@ beforeAll(async () => {
   await as(ANNA, "insert into coupon_votes (coupon_id, worked) values ('feed:1', true)");
 });
 
-const tables = ["profiles", "health_profiles", "consents", "list_items", "wallet_items", "coupon_votes", "list_sync", "lists", "purchases", "list_members", "recipes", "shared_prices"];
+const tables = ["profiles", "health_profiles", "consents", "list_items", "wallet_items", "coupon_votes", "list_sync", "lists", "purchases", "list_members", "recipes", "shared_prices", "pantry"];
 
 describe("RLS", () => {
   it("je zapnuté na každé tabulce", async () => {
@@ -76,7 +77,7 @@ describe("RLS", () => {
       ...["coupon_votes", "health_profiles", "list_items"].map((t) => ({ t, g: "authenticated", p: all })),
       { t: "list_members", g: "authenticated", p: "DELETE,SELECT" },
       { t: "list_sync", g: "authenticated", p: "INSERT,SELECT,UPDATE" },
-      ...["lists", "profiles", "purchases", "recipes", "wallet_items"].map((t) => ({ t, g: "authenticated", p: all })),
+      ...["lists", "profiles", "pantry", "purchases", "recipes", "wallet_items"].map((t) => ({ t, g: "authenticated", p: all })),
       { t: "shared_prices", g: "authenticated", p: "DELETE,INSERT,SELECT" },
       { t: "consents", g: "authenticated", p: "SELECT" },
     ].sort((x, y) => x.t.localeCompare(y.t)));
@@ -413,7 +414,7 @@ describe("zpevňující migrace", () => {
       await fresh.exec(all);
       await fresh.exec(all);
       expect(await schema(fresh), `po ${done} migracích`).toEqual(expected);
-      expect((await fresh.query(TRIGGERS)).rows).toHaveLength(8);
+      expect((await fresh.query(TRIGGERS)).rows).toHaveLength(9);
       expect((await fresh.query("select 1 from public.list_items")).rows).toHaveLength(done ? 1 : 0);
       await fresh.close();
     }

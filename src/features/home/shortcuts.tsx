@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CookingPot, History, Minus, Plus, ReceiptText, ScanBarcode, Scale, Sparkles, Tag, TicketPercent, UserRound, Wallet, type LucideIcon } from "lucide-react";
+import { BookOpen, CookingPot, History, Minus, Plus, Refrigerator, ReceiptText, ScanBarcode, Scale, Sparkles, Tag, TicketPercent, UserRound, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
@@ -18,6 +18,7 @@ const targets: Record<Shortcut, { href: string; icon: LucideIcon }> = {
   history: { href: "/historie", icon: History },
   receipt: { href: "/uctenka", icon: ReceiptText },
   recipes: { href: "/recepty", icon: BookOpen },
+  pantry: { href: "/spiz", icon: Refrigerator },
   profile: { href: "/profil", icon: UserRound },
 };
 /** Na počítači tolik sloupců, aby řady vyšly plné. Když to nejde, poslední tlačítko se roztáhne. */

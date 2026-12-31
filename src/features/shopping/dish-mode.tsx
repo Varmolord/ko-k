@@ -17,7 +17,7 @@ import { typedLink } from "@/lib/find-link";
 import { aiToRaw } from "@/lib/ingredient-lines";
 import type { OffProduct } from "@/lib/open-food-facts";
 import { readCode } from "@/lib/read-code";
-import { findRecipe, parseDish, recipeIds, recipeLines } from "@/lib/recipes";
+import { findRecipe, parseDish, recipeIds, recipeLines, type RecipeId } from "@/lib/recipes";
 import { shrinkImage } from "@/lib/shrink-image";
 import { normalizeText } from "@/lib/text";
 import { MyRecipesLink } from "@/features/recipes/my-recipes-link";
@@ -31,13 +31,13 @@ type State =
   /** Výrobek podle čárového kódu na fotce. Fotka čeká, kdyby ji uživatel chtěl přečíst celou. */
   | { step: "product"; product: OffProduct; image: string; added: string | null };
 
-export function DishMode({ link, photoFirst }: { link: string | null; photoFirst: boolean }) {
+export function DishMode({ link, photoFirst, dish: known }: { link: string | null; photoFirst: boolean; dish: RecipeId | null }) {
   const t = useTranslations("shop");
   const r = useTranslations("recipe");
   const names = useTranslations("dishes");
   const { addItem, data: { profile } } = useUserData();
   const [text, setText] = useState(link ?? "");
-  const [state, setState] = useState<State>(link ? { step: "pending", from: "link" } : { step: "start" });
+  const [state, setState] = useState<State>(known ? { step: "plan", plan: { name: names(known), raw: recipeLines(known), scale: "persons", count: profile.householdSize ?? 2 } } : link ? { step: "pending", from: "link" } : { step: "start" });
   const field = useRef<HTMLInputElement>(null);
   const photo = useRef<HTMLDivElement>(null);
 

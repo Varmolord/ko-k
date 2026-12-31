@@ -1,12 +1,15 @@
 "use client";
 
-import { Camera } from "lucide-react";
+import { Camera, Refrigerator } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { readReceipt, type ReadReceipt, type ReceiptProblem } from "@/app/uctenka/actions";
 import { Button } from "@/components/ui/button";
 import { useUserData } from "@/components/user-data";
+import { toDraft } from "@/features/pantry/fields";
+import { PantryReview } from "@/features/pantry/review";
 import { FileButton } from "@/features/wallet/file-button";
 import { shrinkImage } from "@/lib/shrink-image";
 import { ReceiptEditor, type SavedReceipt } from "./receipt-editor";
@@ -30,6 +33,8 @@ export function ReceiptView() {
   const [problem, setProblem] = useState<ReceiptProblem | "unreadable" | null>(null);
   const [receipt, setReceipt] = useState<ReadReceipt | null>(null);
   const [saved, setSaved] = useState<SavedReceipt | null>(null);
+  const [stocking, setStocking] = useState(false);
+  const router = useRouter();
   if (!ready) return <h1>{t("title")}</h1>;
 
   const read = async (file: File) => {
@@ -50,9 +55,18 @@ export function ReceiptView() {
   const again = () => {
     setReceipt(null);
     setSaved(null);
+    setStocking(false);
   };
 
-  if (saved) return <div className="grid gap-6"><h1>{t("done")}</h1><ShareStep saved={saved} onAgain={again} /></div>;
+  if (saved && stocking) {
+    return (
+      <div className="grid gap-6">
+        <h1>{t("toPantry")}</h1>
+        <PantryReview start={saved.food.slice(0, 100).map(toDraft)} hint={t("pantryHint")} onDone={() => router.push("/spiz")} onCancel={() => setStocking(false)} />
+      </div>
+    );
+  }
+  if (saved) return <div className="grid gap-6"><h1>{t("done")}</h1>{saved.food.length > 0 && <Button variant="outline" className="h-13 justify-self-start" onClick={() => { setStocking(true); window.scrollTo(0, 0); }}><Refrigerator aria-hidden />{t("toPantry")}</Button>}<ShareStep saved={saved} onAgain={again} /></div>;
   if (receipt) return <div className="grid gap-6"><h1>{t("check")}</h1><ReceiptEditor receipt={receipt} onSaved={(s) => { setSaved(s); window.scrollTo(0, 0); }} onCancel={again} /></div>;
   return (
     <div className="grid gap-6">

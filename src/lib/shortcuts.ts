@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Rychlá tlačítka na úvodu. Výběr i pořadí si uživatel nastaví a zůstává v zařízení. */
-export const shortcutSchema = z.enum(["cards", "compare", "deals", "cook", "scan", "craving", "coupons", "history", "receipt", "recipes", "profile"]);
+export const shortcutSchema = z.enum(["cards", "compare", "deals", "cook", "scan", "craving", "coupons", "history", "receipt", "recipes", "pantry", "profile"]);
 export type Shortcut = z.infer<typeof shortcutSchema>;
 export const defaultShortcuts: Shortcut[] = ["cards", "compare", "deals", "cook"];
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, Minus, Plus, Sparkles } from "lucide-react";
+import { Ban, CookingPot, Minus, Plus, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -9,9 +9,13 @@ import { Button } from "@/components/ui/button";
 import { useFoodLabel } from "@/components/use-food-label";
 import { useUserData } from "@/components/user-data";
 import { plateArt } from "@/lib/art";
-import { buildShopping, type RawLine, type ShoppingLine } from "@/lib/recipes";
+import { buildShopping, shoppingAmount, type RawLine, type ShoppingLine } from "@/lib/recipes";
 import { categorySchema } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
+import { usePantry, usePantryFormat } from "@/features/pantry/use-pantry";
+import { notice } from "@/components/notice";
+import { stockFor, takeFrom } from "@/lib/pantry";
+import { pantryBook } from "@/lib/pantry-book";
 import { SaveRecipe } from "@/features/recipes/save-recipe";
 
 export type Plan = {
@@ -34,9 +38,11 @@ export function ShoppingPlan({ plan, onAgain, againLabel, children }: { plan: Pl
   const t = useTranslations();
   const format = useFormatter();
   const food = useFoodLabel();
-  const { addDish, data: { profile, health } } = useUserData();
+  const { addDish, today, data: { profile, health } } = useUserData();
+  const pantry = usePantry();
+  const show = usePantryFormat();
   const [count, setCount] = useState(plan.count);
-  /** Co uživatel sám přepnul. Jinak platí výchozí: vše kromě toho, co nemá rád. */
+  /** Co uživatel sám přepnul. Jinak platí výchozí: vše kromě toho, co nemá rád nebo má doma. */
   const [changed, setChanged] = useState<Record<string, boolean>>({});
   const [added, setAdded] = useState<number | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -45,16 +51,26 @@ export function ShoppingPlan({ plan, onAgain, againLabel, children }: { plan: Pl
   const lines = buildShopping(plan.raw, plan.scale === "none" ? 1 : count, profile, health);
   const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   const name = (l: ShoppingLine) => capital(l.ingredient ? food.ingredient(l.ingredient) : l.name);
+  // U věcí vyfocených k nákupu zásoby neodečítáme, ty člověk chce koupit.
+  const stock = new Map(plan.products ? [] : lines.map((l) => [l.key, stockFor(l, pantry, today)]));
+  const home = (l: ShoppingLine) => stock.get(l.key) ?? null;
   const banned = (l: ShoppingLine) => l.allergens.length + l.diets.length > 0;
-  const checked = (l: ShoppingLine) => !banned(l) && (changed[l.key] ?? !l.disliked);
+  const checked = (l: ShoppingLine) => !banned(l) && (changed[l.key] ?? (!l.disliked && home(l)?.missing !== 0));
   const chosen = lines.filter(checked);
   const sorted = categorySchema.options.flatMap((c) => lines.filter((l) => l.category === c));
   const title = capital(plan.name);
 
   const add = () => {
     // Bez množství jde na seznam jeden kus: koupit se má, kolik přesně, nevíme.
-    addDish(title, chosen.map((l) => ({ name: name(l), category: l.category, amount: l.need ?? 1, unit: l.need === null ? "pcs" : l.unit })));
+    addDish(title, chosen.map((l) => ({ name: name(l), category: l.category, amount: home(l)?.missing || l.need || 1, unit: l.need === null ? "pcs" : l.unit })));
     setAdded(chosen.length);
+  };
+
+  const usedHere = takeFrom(lines.filter((l) => !banned(l)), plan.products ? [] : pantry, today);
+  const cooked = () => {
+    const before = [...usedHere.save, ...usedHere.remove].map((i) => pantry.find((p) => p.id === i.id)!);
+    void pantryBook.change(usedHere.save, usedHere.remove.map((i) => i.id));
+    notice.show(t("pantry.cooked", { count: before.length }), { label: t("comfort.undo"), run: () => void pantryBook.change(before, []) });
   };
 
   const again = againLabel ?? t("recipe.again");
@@ -123,9 +139,10 @@ export function ShoppingPlan({ plan, onAgain, againLabel, children }: { plan: Pl
                 <span className="min-w-0 flex-1">
                   <span className={cn("font-semibold break-words", !checked(l) && "text-muted-foreground")}>{name(l)}</span>
                   {l.note && <span className="block text-muted-foreground">{t("recipe.note", { amount: l.note })}</span>}
+                  {home(l) && <span className="block font-semibold text-positive">{t(home(l)!.sure ? "pantry.have" : "pantry.haveSimilar", { list: format.list(home(l)!.items.slice(0, 2).map((i) => (i.amount === null ? i.name : `${i.name} ${show.amount(i.amount, i.unit)}`))) })}</span>}
                   {l.disliked && <span className="block text-muted-foreground">{t("shop.disliked")}</span>}
                 </span>
-                {l.amount !== null && <span className="shrink-0 font-semibold tabular-nums text-muted-foreground">{t(`shop.unit.${l.unit}`, { amount: format.number(l.amount) })}</span>}
+                {l.amount !== null && <span className="shrink-0 font-semibold tabular-nums text-muted-foreground">{t(`shop.unit.${l.unit}`, { amount: format.number(home(l)?.missing ? shoppingAmount(home(l)!.missing!, l.unit) : l.amount) })}</span>}
               </label>
             )}
           </li>
@@ -137,6 +154,7 @@ export function ShoppingPlan({ plan, onAgain, againLabel, children }: { plan: Pl
       </div>
       {children}
       <div className="flex flex-wrap gap-3">
+        {usedHere.save.length + usedHere.remove.length > 0 && <Button variant="outline" className="h-13" onClick={cooked}><CookingPot aria-hidden />{t("pantry.cookNow")}</Button>}
         {!plan.saved && plan.scale !== "none" && <SaveRecipe plan={plan} name={title} />}
         <Button variant="ghost" className="h-13" onClick={onAgain}>{again}</Button>
       </div>

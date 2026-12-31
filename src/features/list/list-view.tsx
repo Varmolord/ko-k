@@ -13,6 +13,7 @@ import type { WalletCoupon } from "@/lib/deals";
 import { sharedLists } from "@/lib/offline-store";
 import { isMembership } from "@/lib/list-api";
 import { Invites } from "@/components/invites";
+import { HaveAtHome } from "@/features/pantry/pantry-card";
 import { ProductShelf } from "@/features/products/product-shelf";
 import { AddButton, AddDialog } from "@/features/add/add-button";
 import { Cheapest } from "./cheapest";
@@ -59,6 +60,7 @@ export function ListView({ shopping }: { shopping: boolean }) {
         title={lists.active?.name ?? t("title")} items={items} state={list?.state} actions={user}
         note={
           <>
+            <HaveAtHome />
             {shared.length > 0 && (
               <ul className="flex flex-wrap gap-2">
                 {shared.map((token, i) => (
